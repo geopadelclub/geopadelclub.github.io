@@ -132,7 +132,7 @@ const I18N = {
     "reservar.codigo-hint":
       "Mínimo 6 caracteres. Lo necesitarás para ver y cancelar tus reservas.",
     "reservar.consentimiento":
-      'He leído y acepto la <a href="privacidad" target="_blank" rel="noopener">política de privacidad</a>. Usaremos tu nombre y teléfono solo para gestionar tus reservas.',
+      'He leído y acepto la <a href="privacidad" target="_blank" rel="noopener noreferrer">política de privacidad</a>. Usaremos tu nombre y teléfono solo para gestionar tus reservas.',
     "reservar.confirmar": "Confirmar reserva",
     "reservar.booking": "Reservando...",
     "reservar.checking": "Comprobando...",
@@ -204,6 +204,9 @@ const I18N = {
       "Ese hueco no está libre la próxima semana. Elige otra hora.",
     "reservar.creandoCuenta": "Creando cuenta...",
     "reservar.cuentaCreada": "Cuenta creada. Ya puedes ver tus reservas.",
+    "reservar.nuevaFecha": "Nueva fecha",
+    "reservar.nuevaHora": "Nueva hora",
+    "reservar.guardarCambios": "Guardar cambios",
 
     "reservar.waitlist.cta": "Avísame si se libera",
     "reservar.waitlist.promptShort":
@@ -404,7 +407,7 @@ const I18N = {
     "reservar.codigo-hint":
       "At least 6 characters. You will need it to view and cancel your bookings.",
     "reservar.consentimiento":
-      'I have read and accept the <a href="privacidad" target="_blank" rel="noopener">privacy policy</a>. We will only use your name and phone to manage your bookings.',
+      'I have read and accept the <a href="privacidad" target="_blank" rel="noopener noreferrer">privacy policy</a>. We will only use your name and phone to manage your bookings.',
     "reservar.confirmar": "Confirm booking",
     "reservar.booking": "Booking...",
     "reservar.checking": "Checking...",
@@ -474,6 +477,9 @@ const I18N = {
       "That time isn't free next week. Pick another slot.",
     "reservar.creandoCuenta": "Creating account...",
     "reservar.cuentaCreada": "Account created. You can now see your bookings.",
+    "reservar.nuevaFecha": "New date",
+    "reservar.nuevaHora": "New time",
+    "reservar.guardarCambios": "Save changes",
 
     "reservar.waitlist.cta": "Notify me if it frees up",
     "reservar.waitlist.promptShort":

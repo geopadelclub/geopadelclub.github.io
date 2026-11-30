@@ -65,9 +65,9 @@ function iniciarTurnstile(hostId) {
   if (!host) return;
   host.hidden = false;
   const render = () => {
-    if (ts.id !== null || !window.turnstile) return;
+    if (ts.id !== null || !window.turnstile || !ts.hostId) return;
     try {
-      ts.id = window.turnstile.render("#" + hostId, {
+      ts.id = window.turnstile.render("#" + ts.hostId, {
         sitekey: TURNSTILE_SITEKEY,
         callback: (token) => {
           ts.token = token;
@@ -84,7 +84,7 @@ function iniciarTurnstile(hostId) {
     }
   };
   if (window.turnstile) render();
-  else {
+  else if (!document.querySelector('script[src*="turnstile/v0/api.js"]')) {
     const s = document.createElement("script");
     s.src =
       "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
@@ -250,8 +250,8 @@ function textoError(e) {
       return en ? "Enter your full name." : "Escribe tu nombre y apellidos.";
     case "codigo_formato":
       return en
-        ? "The code must be 4-30 characters."
-        : "El código debe tener entre 4 y 30 caracteres.";
+        ? "The code must be 6-30 characters."
+        : "El código debe tener entre 6 y 30 caracteres.";
     case "codigo_incorrecto":
       if (en)
         return e.restantes === 1
@@ -306,6 +306,10 @@ function textoError(e) {
       return en
         ? "Pending payment. Call club."
         : "Tienes un pago pendiente. Llama al club.";
+    case "reservas_pagadas":
+      return en
+        ? "You have future paid bookings. Call the club."
+        : "Tienes reservas futuras pagadas. Llama al club.";
     case "no_cancelable":
       return motivoTexto(e.motivo);
     case "no_modificable":
@@ -326,7 +330,6 @@ function textoError(e) {
         : "Algo ha fallado. Llámanos al 646 05 99 62.";
   }
 }
-
 function setStep(n) {
   document.querySelectorAll(".cl-step").forEach((el) => {
     const step = parseInt(el.dataset.step, 10);
@@ -336,7 +339,6 @@ function setStep(n) {
     else el.removeAttribute("aria-current");
   });
 }
-
 function renderDiasScroll() {
   const cont = document.getElementById("clDias");
   if (!cont) return;
@@ -782,11 +784,14 @@ async function confirmarReserva() {
       return toast(t("reservar.toast.privacy-required"), "warn");
     codigo = c1;
   }
-  if (TURNSTILE_SITEKEY && !ts.token)
-    return toast(t("reservar.toast.captcha"), "warn");
   const btn = document.getElementById("btnConfirmar");
   setBusy(btn, true, SPIN + t("reservar.booking"));
   try {
+    const token = TURNSTILE_SITEKEY ? await esperarTokenTurnstile() : "";
+    if (TURNSTILE_SITEKEY && !token) {
+      toast(t("reservar.toast.captcha"), "warn");
+      return;
+    }
     const res = await llamarEdge("reservar", {
       p_telefono: flujo.tel,
       p_nombre: nombre,
@@ -795,7 +800,7 @@ async function confirmarReserva() {
       p_hora: sel.hora,
       p_duracion: sel.dur,
       p_num_pistas: sel.numPistas || 1,
-      turnstile: ts.token,
+      turnstile: token,
       consentimiento:
         flujo.fase === "nuevo" && document.getElementById("clConsent").checked,
     });
@@ -851,7 +856,6 @@ async function confirmarReserva() {
     reiniciarTurnstile();
   }
 }
-
 function mostrarExito(reservas) {
   const lista = Array.isArray(reservas) ? reservas : [reservas];
   ultimaReserva = lista[0];
@@ -925,44 +929,6 @@ function mostrarResena() {
   bloque.hidden = false;
 }
 
-async function guardarEmail() {
-  const input = document.getElementById("clEmail");
-  const msg = document.getElementById("msgEmail");
-  const btn = document.getElementById("btnEnviarEmail");
-  const email = input.value.trim();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    msg.style.color = "var(--red)";
-    msg.innerText = t("reservar.emailInvalido");
-    return;
-  }
-  if (!flujo.tel || !flujo.codigo) return;
-  setBusy(btn, true, SPIN + t("reservar.guardando"));
-  try {
-    const r = await rpc("gp_guardar_email_cliente", {
-      p_ident: flujo.tel,
-      p_codigo: flujo.codigo,
-      p_email: email,
-    });
-    if (!r || !r.ok) throw new Error("no_guardado");
-    flujo.email = email;
-    try {
-      localStorage.setItem("gp-email-" + flujo.tel, email);
-    } catch (e) {}
-    msg.style.color = "var(--green)";
-    msg.innerText = t("reservar.emailGuardado");
-    btn.dataset.enviado = "1";
-    btn.disabled = true;
-    btn.innerHTML = `<i class="ri-check-line" aria-hidden="true"></i><span>${t("reservar.emailGuardadoBtn")}</span>`;
-    input.disabled = true;
-  } catch (err) {
-    console.error(err);
-    msg.style.color = "var(--red)";
-    msg.innerText = t("reservar.emailError");
-  } finally {
-    if (btn.dataset.enviado !== "1") setBusy(btn, false);
-  }
-}
-
 async function compartir() {
   if (!ultimaReserva) return;
   const r = ultimaReserva;
@@ -988,14 +954,55 @@ async function compartir() {
     }
   }
 }
+async function guardarEmail() {
+  const input = document.getElementById("clEmail");
+  const msg = document.getElementById("msgEmail");
+  const btn = document.getElementById("btnEnviarEmail");
+  const email = input.value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    msg.style.color = "var(--red)";
+    msg.innerText = t("reservar.emailInvalido");
+    return;
+  }
+  if (!flujo.tel || !flujo.codigo) return;
+  setBusy(btn, true, SPIN + t("reservar.guardando"));
+  try {
+    const r = await llamarEdge("guardar_email", {
+      p_ident: flujo.tel,
+      p_codigo: flujo.codigo,
+      p_email: email,
+    });
+    if (!r || !r.ok) {
+      msg.style.color = "var(--red)";
+      msg.innerText = r && r.error ? textoError(r) : t("reservar.emailError");
+      return;
+    }
+    flujo.email = email;
+    try {
+      localStorage.setItem("gp-email-" + flujo.tel, email);
+    } catch (e) {}
+    msg.style.color = "var(--green)";
+    msg.innerText = t("reservar.emailGuardado");
+    btn.dataset.enviado = "1";
+    btn.disabled = true;
+    btn.innerHTML = `<i class="ri-check-line" aria-hidden="true"></i><span>${t("reservar.emailGuardadoBtn")}</span>`;
+    input.disabled = true;
+  } catch (err) {
+    console.error(err);
+    msg.style.color = "var(--red)";
+    msg.innerText = t("reservar.emailError");
+  } finally {
+    if (btn.dataset.enviado !== "1") setBusy(btn, false);
+  }
+}
+
 async function suscribirPush() {
   if (!ultimaReserva) return;
   if (!VAPID_PUBLIC_KEY) return;
-  const ahora = new Date();
   const [a, m, d] = ultimaReserva.fecha.split("-").map(Number);
   const [hh, mm] = ultimaReserva.hora.split(":").map(Number);
-  const inicio = new Date(a, m - 1, d, hh, mm);
-  if (inicio.getTime() - ahora.getTime() < 2 * 60 * 60 * 1000)
+  const inicioUTC = Date.UTC(a, m - 1, d, hh, mm);
+  if (inicioUTC - ahoraMadrid().msUTC < 2 * 60 * 60 * 1000)
     return toast(t("reservar.toast.push-soon"), "warn");
   if (!("serviceWorker" in navigator) || !("PushManager" in window))
     return toast(t("reservar.toast.push-unsupported"), "warn");
@@ -1024,7 +1031,6 @@ async function suscribirPush() {
     toast(t("reservar.toast.push-error") + (err.message || err), "err");
   }
 }
-
 function cambiarPestana(tab) {
   document
     .querySelectorAll(".tab-content")
@@ -1106,6 +1112,33 @@ async function misEntrarExistente() {
   if (!cod) return toast(t("reservar.toast.code-empty"), "warn");
   await cargarMisReservas(mis.tel, cod);
 }
+async function cargarMisReservas(ident, codigo) {
+  const btn = document.getElementById("misBtnEntrar");
+  const msg = document.getElementById("msgMis");
+  setBusy(btn, true, SPIN + t("mis-reservas.cargando"));
+  msg.innerText = "";
+  msg.className = "msg-inline";
+  try {
+    const res = await conReintento(() =>
+      llamarEdge("mis_reservas", { p_ident: ident, p_codigo: codigo }),
+    );
+    if (!res || !res.ok) {
+      cuenta = null;
+      msg.className = "msg-inline msg-error";
+      msg.innerText = textoError(res);
+      return;
+    }
+    cuenta = { ident, codigo, nombre: res.nombre };
+    window.__misReservasCache = res.reservas || [];
+    document.getElementById("misCodigo").value = "";
+    dibujarMisReservas(res);
+    mostrarMis(true);
+  } catch (e) {
+    errorRed(e);
+  } finally {
+    setBusy(btn, false);
+  }
+}
 async function misCrearCuenta() {
   const nombre = document
     .getElementById("misNombre")
@@ -1126,6 +1159,7 @@ async function misCrearCuenta() {
       p_telefono: mis.tel,
       p_nombre: nombre,
       p_codigo: c1,
+      consentimiento: true,
     });
     if (!r || !r.ok) {
       toast(textoError(r), "err");
@@ -1139,22 +1173,24 @@ async function misCrearCuenta() {
     setBusy(btn, false);
   }
 }
+
 function agruparReservas(lista) {
   const out = [];
   const seen = {};
   lista.forEach((r) => {
     if (r.serie) {
-      if (!seen[r.serie]) {
-        seen[r.serie] = {
+      const clave = `${r.serie}|${r.pista}|${r.hora}`;
+      if (!seen[clave]) {
+        seen[clave] = {
           ...r,
           ids: [r.id],
           fechas: [r.fecha],
           repeticion: true,
         };
-        out.push(seen[r.serie]);
+        out.push(seen[clave]);
       } else {
-        seen[r.serie].ids.push(r.id);
-        seen[r.serie].fechas.push(r.fecha);
+        seen[clave].ids.push(r.id);
+        seen[clave].fechas.push(r.fecha);
       }
     } else {
       out.push({ ...r, ids: [r.id], fechas: [r.fecha], repeticion: false });
@@ -1162,6 +1198,7 @@ function agruparReservas(lista) {
   });
   return out;
 }
+
 function dibujarMisReservas(data) {
   document.getElementById("misHola").innerHTML = t("mis-reservas.hola", {
     nombre: `<b>${esc(data.nombre)}</b>`,
@@ -1205,7 +1242,7 @@ function dibujarMisReservas(data) {
               ? ""
               : `<button type="button" class="btn-add gray" data-modificar="${esc(g.id)}"><i class="ri-edit-line" aria-hidden="true"></i>${t("mis-reservas.modificar")}</button>`;
             acciones = g.motivo
-              ? `<div class="cl-res-acciones"><p class="cl-hint">${esc(motivoTexto(g.motivo))}</p>${repetir}</div>`
+              ? `<p class="cl-hint" style="margin-bottom:8px">${esc(motivoTexto(g.motivo))}</p><div class="cl-res-acciones">${repetir}</div>`
               : `<div class="cl-res-acciones"><button type="button" class="btn-add danger" data-cancelar="${esc(g.id)}"><i class="ri-delete-bin-line" aria-hidden="true"></i>${t("mis-reservas.cancelar")}</button>${modificar}${repetir}</div>`;
           }
           return `<article class="cl-res"><div class="cl-res-top"><b>${fechaTxt}</b><div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">${entidadChip} ${tipoChip} ${confirmada}</div></div><div class="cl-res-info"><span><i class="ri-time-line" aria-hidden="true"></i>${esc(g.hora)} – ${fin}</span><span><i class="ri-map-pin-line" aria-hidden="true"></i>${esc(g.pista)}</span><span><i class="ri-money-euro-circle-line" aria-hidden="true"></i>${eur(g.precio)}</span></div>${acciones}</article>`;
@@ -1213,33 +1250,7 @@ function dibujarMisReservas(data) {
         .join("")
     : `<p class="cl-empty">${t("mis-reservas.vacio")}</p>`;
 }
-async function cargarMisReservas(ident, codigo) {
-  const btn = document.getElementById("misBtnEntrar");
-  const msg = document.getElementById("msgMis");
-  setBusy(btn, true, SPIN + t("mis-reservas.cargando"));
-  msg.innerText = "";
-  msg.className = "msg-inline";
-  try {
-    const res = await conReintento(() =>
-      llamarEdge("mis_reservas", { p_ident: ident, p_codigo: codigo }),
-    );
-    if (!res || !res.ok) {
-      cuenta = null;
-      msg.className = "msg-inline msg-error";
-      msg.innerText = textoError(res);
-      return;
-    }
-    cuenta = { ident, codigo, nombre: res.nombre };
-    window.__misReservasCache = res.reservas || [];
-    document.getElementById("misCodigo").value = "";
-    dibujarMisReservas(res);
-    mostrarMis(true);
-  } catch (e) {
-    errorRed(e);
-  } finally {
-    setBusy(btn, false);
-  }
-}
+
 async function repetirReserva(btn) {
   if (!cuenta) return;
   flujo.tel = cuenta.ident;
@@ -1264,6 +1275,8 @@ async function repetirReserva(btn) {
       (o) => o.dur === sel.dur,
     );
     sel.precio = Number((op && op.precio) || 0);
+    sel.numPistasDisponibles = Number((op && op.libres) || 1);
+    sel.numPistas = 1;
     renderHuecos();
     mostrarPaso2();
   } else {
@@ -1271,7 +1284,6 @@ async function repetirReserva(btn) {
     renderHuecos();
   }
 }
-
 function rellenarDuracionesModificar() {
   const el = document.getElementById("modDuracion");
   if (!el) return;
@@ -1636,14 +1648,17 @@ document.getElementById("misLista").addEventListener("click", async (e) => {
     modSlotsCache = [];
   });
   document.getElementById("modFecha").addEventListener("change", () => {
+    document.getElementById("modMsg").innerText = "";
     cargarHorasModificar();
   });
   document.getElementById("modDuracion").addEventListener("change", () => {
+    document.getElementById("modMsg").innerText = "";
     cargarHorasModificar();
   });
   document.getElementById("modHoras").addEventListener("click", (e) => {
     const b = e.target.closest("[data-mod-hora]");
     if (!b || b.disabled) return;
+    document.getElementById("modMsg").innerText = "";
     document
       .querySelectorAll("#modHoras .cl-slot")
       .forEach((x) => x.classList.remove("active"));
@@ -1681,10 +1696,11 @@ document.getElementById("misLista").addEventListener("click", async (e) => {
     const min = timeToMin(hora);
     const objetivo = Date.UTC(y, m - 1, d, Math.floor(min / 60), min % 60);
     const horas = (objetivo - ahoraMadrid().msUTC) / 3600000;
-    if (horas < 24) {
+    const limiteHoras = Number(cfg.cancelar_horas) || 24;
+    if (horas < limiteHoras) {
       const ok = await customConfirm(
-        `Esta reserva quedará a menos de 24 h del partido.\n\nDespués de guardar NO podrás modificar ni cancelar online (solo llamando al club).\n\n¿Continuar?`,
-        "Cambio a menos de 24 h",
+        `Esta reserva quedará a menos de ${limiteHoras} h del partido.\n\nDespués de guardar NO podrás modificar ni cancelar online (solo llamando al club).\n\n¿Continuar?`,
+        `Cambio a menos de ${limiteHoras} h`,
       );
       if (!ok) return;
     }
@@ -1722,7 +1738,6 @@ document.getElementById("misLista").addEventListener("click", async (e) => {
     }
   });
 })();
-
 setInterval(refrescarHuecosSiToca, 6e4);
 window.addEventListener("online", () => {
   estadoRed();

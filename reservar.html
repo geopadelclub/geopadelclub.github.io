@@ -303,7 +303,7 @@
               <a
                 href="https://wa.me/34646059962?text=Hola%2C%20he%20olvidado%20mi%20c%C3%B3digo%20de%20Geopadel"
                 target="_blank"
-                rel="noopener"
+                rel="noopener noreferrer"
                 class="cl-link"
               >
                 <i class="ri-whatsapp-line" aria-hidden="true"></i>
@@ -574,7 +574,7 @@
               <a
                 href="https://wa.me/34646059962?text=Hola%2C%20he%20olvidado%20mi%20c%C3%B3digo%20de%20Geopadel"
                 target="_blank"
-                rel="noopener"
+                rel="noopener noreferrer"
                 class="cl-link"
               >
                 <i class="ri-whatsapp-line" aria-hidden="true"></i>
@@ -738,7 +738,9 @@
         <div class="modal-header-bar">
           <h4>
             <span class="gp-modal-brand">GEOPADEL</span> ·
-            <span id="modTitulo">Modificar reserva</span>
+            <span id="modTitulo" data-i18n="mis-reservas.modificar"
+              >Modificar reserva</span
+            >
           </h4>
           <button
             type="button"
@@ -753,26 +755,38 @@
           <div id="modActual" class="mod-actual"></div>
 
           <div class="form-group">
-            <label for="modFecha">Nueva fecha</label>
+            <label for="modFecha" data-i18n="reservar.nuevaFecha"
+              >Nueva fecha</label
+            >
             <input type="date" id="modFecha" />
           </div>
 
           <div class="form-group">
-            <label for="modDuracion">Duración</label>
+            <label for="modDuracion" data-i18n="reservar.duracion"
+              >Duración</label
+            >
             <select id="modDuracion"></select>
           </div>
 
-          <label class="mod-hora-label">Nueva hora</label>
+          <label class="mod-hora-label" data-i18n="reservar.nuevaHora"
+            >Nueva hora</label
+          >
           <div id="modHoras" class="cl-slots" aria-live="polite"></div>
 
           <div id="modMsg" class="msg-inline" aria-live="polite"></div>
         </div>
         <div class="modal-footer-bar">
-          <button type="button" class="btn-add gray" id="modCancelar">
+          <button
+            type="button"
+            class="btn-add gray"
+            id="modCancelar"
+            data-i18n="modal.cancel"
+          >
             Cancelar
           </button>
           <button type="button" class="btn-add blue" id="modGuardar">
-            <i class="ri-save-line" aria-hidden="true"></i>Guardar cambios
+            <i class="ri-save-line" aria-hidden="true"></i
+            ><span data-i18n="reservar.guardarCambios">Guardar cambios</span>
           </button>
         </div>
       </form>
