@@ -10,7 +10,8 @@ const CT_DIAS = [
   ],
   CT_HORAS_MAX = 48;
 let ctCache = { usuario: null, data: undefined },
-  ctResolver = null;
+  ctResolver = null,
+  ctUsuarioObjetivo = null;
 const ctMin = (e) => {
     const [t, n] = String(e || "")
       .split(":")
@@ -24,7 +25,7 @@ const ctMin = (e) => {
   },
   ctNum = (e) => String(Number(e)).replace(".", ",");
 function ctUsuario() {
-  return usuarioSesion ? usuarioSesion.user : null;
+  return ctUsuarioObjetivo || (usuarioSesion ? usuarioSesion.user : null);
 }
 function ctMinutosDia(e) {
   if (!e || !e.on) return 0;
@@ -40,23 +41,21 @@ function ctMinutosDia(e) {
 function ctMinutosSemana(e) {
   return CT_DIAS.reduce((t, [n]) => t + ctMinutosDia(e && e[n]), 0);
 }
-async function cargarContrato(e) {
-  const t = ctUsuario();
+async function cargarContrato(e, usuarioCustom) {
+  const t = usuarioCustom || ctUsuario();
   if (!t || !supabaseClient) return null;
   if (!e && ctCache.usuario === t && ctCache.data !== undefined)
     return ctCache.data;
-  const { data: n, error: r } = await supabaseClient
-    .from("contratos_jornada")
-    .select("usuario,horas_semanales,horario,notas,vigente_desde,created_at")
-    .eq("usuario", t)
-    .order("created_at", { ascending: !1 })
-    .order("id", { ascending: !1 })
-    .limit(1);
+  const { data: res, error: r } = await supabaseClient.rpc(
+    "gp_obtener_contrato",
+    { p_usuario: t },
+  );
   if (r) {
     console.error(r);
     throw r;
   }
-  ctCache = { usuario: t, data: (n && n[0]) || null };
+  if (!res || !res.ok) throw new Error((res && res.error) || "sin_permiso");
+  ctCache = { usuario: t, data: res.contrato || null };
   return ctCache.data;
 }
 function ctJornadaDeContrato(e, t) {
@@ -157,17 +156,26 @@ function ctActualizar() {
     ? `Según el horario: ${ctHoras(e)} a la semana`
     : "Marca los días y las horas que trabajas";
 }
-async function abrirContrato(e) {
+async function abrirContrato(e, usuarioCustom) {
+  ctUsuarioObjetivo = usuarioCustom || null;
   cargarModalContrato();
   let t = null;
   try {
-    t = await cargarContrato(!1);
-  } catch (e) {
-    toast("No se pudo cargar tu contrato: " + (e.message || e), "err");
+    t = await cargarContrato(!0, ctUsuarioObjetivo);
+  } catch (err) {
+    toast("No se pudo cargar el contrato: " + (err.message || err), "err");
     return !1;
   }
+  const nombreObj =
+    ctUsuarioObjetivo && typeof fxNombre === "function"
+      ? fxNombre(ctUsuarioObjetivo)
+      : ctUsuarioObjetivo || "";
   $("ctObligatorio").hidden = !e;
-  $("ctTitulo").innerText = t ? "Modificar mi contrato" : "Tu contrato";
+  $("ctTitulo").innerText = ctUsuarioObjetivo
+    ? `Contrato · ${nombreObj}`
+    : t
+      ? "Modificar mi contrato"
+      : "Tu contrato";
   $("ctHoras").value = t ? t.horas_semanales : "";
   $("ctNotas").value = t && t.notas ? t.notas : "";
   $("ctDesde").value = fechaLocalISO();
@@ -179,6 +187,7 @@ async function abrirContrato(e) {
 }
 function cerrarContrato(e) {
   cerrarOverlay("modalContrato");
+  ctUsuarioObjetivo = null;
   if (ctResolver) {
     const t = ctResolver;
     ctResolver = null;
@@ -265,21 +274,24 @@ async function guardarContrato() {
   );
   try {
     const usuarioActual = ctUsuario(),
-      { error: errInsert } = await supabaseClient
-        .from("contratos_jornada")
-        .insert({
-          usuario: usuarioActual,
-          horas_semanales: Math.round(horas * 10) / 10,
-          horario: horarioLimpio,
-          notas: notas || null,
-          vigente_desde: desde,
-          declarado_por: usuarioActual,
-        });
+      esEdicionJefa = !!ctUsuarioObjetivo,
+      { data: resGuardar, error: errInsert } = await supabaseClient.rpc(
+        "gp_guardar_contrato",
+        {
+          p_usuario: usuarioActual,
+          p_horas_semanales: Math.round(horas * 10) / 10,
+          p_horario: horarioLimpio,
+          p_notas: notas || null,
+          p_vigente_desde: desde,
+        },
+      );
     if (errInsert) throw errInsert;
+    if (!resGuardar || !resGuardar.ok)
+      throw new Error((resGuardar && resGuardar.error) || "sin_permiso");
     ctCache = { usuario: null, data: undefined };
     toast("Contrato guardado");
     cerrarContrato(!0);
-    dibujarContratoResumen();
+    if (!esEdicionJefa) dibujarContratoResumen();
     if (typeof fxAplicarContrato === "function") fxAplicarContrato();
   } catch (err) {
     console.error(err);

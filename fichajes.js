@@ -33,15 +33,17 @@ function fxRango(e) {
   ];
 }
 function aplicarPermisosFichajes() {
-  const e = typeof esJefa === "function" && esJefa(),
-    t = $("fxEmpleadoBox");
-  if (t) t.style.display = e ? "" : "none";
+  const e = typeof esJefa === "function" && esJefa();
+  ["fxEmpleadoBox", "fxSubsanar", "fxContratoEmp"].forEach((id) => {
+    const el = $(id);
+    if (el) el.style.display = e ? "" : "none";
+  });
   [
     ["cardFichar", e],
     ["cardContrato", e],
-  ].forEach(([e, t]) => {
-    const n = $(e);
-    if (n) n.style.display = t ? "none" : "";
+  ].forEach(([id, ocultar]) => {
+    const n = $(id);
+    if (n) n.style.display = ocultar ? "none" : "";
   });
 }
 async function fxCargarEmpleados() {
@@ -97,32 +99,37 @@ function fxCalcular(e, t, n, r) {
   };
   Object.keys(i).forEach((e) => {
     const t = i[e]
-      .map((e) => ({ tipo: e.tipo, t: new Date(fxTs(e)) }))
+      .map((e) => ({
+        tipo: e.tipo,
+        t: new Date(fxTs(e)),
+        subsanado: !!e.subsanado,
+      }))
       .filter((e) => !isNaN(e.t.getTime()))
       .sort((e, t) => e.t - t.t);
     let n = null;
     t.forEach((t) => {
       if (t.tipo === "Entrada") {
-        if (n) s(e, n).incid.push(`Entrada ${fxHora(n)} sin salida`);
-        n = t.t;
+        if (n) s(e, n.t).incid.push(`Entrada ${fxHora(n.t)} sin salida`);
+        n = t;
       } else if (t.tipo === "Salida") {
-        if (n && t.t - n <= FX_MAX_TRAMO_MIN * 6e4)
-          s(e, n).tramos.push({
-            ini: n,
+        if (n && t.t - n.t <= FX_MAX_TRAMO_MIN * 6e4)
+          s(e, n.t).tramos.push({
+            ini: n.t,
             fin: t.t,
-            min: Math.round((t.t - n) / 6e4),
+            min: Math.round((t.t - n.t) / 6e4),
+            subsanado: !!(n.subsanado || t.subsanado),
           });
         else {
-          if (n) s(e, n).incid.push(`Entrada ${fxHora(n)} sin salida`);
+          if (n) s(e, n.t).incid.push(`Entrada ${fxHora(n.t)} sin salida`);
           s(e, t.t).incid.push(`Salida ${fxHora(t.t)} sin entrada`);
         }
         n = null;
       }
     });
     if (n) {
-      const t = s(e, n);
-      if (o - n.getTime() <= FX_MAX_TRAMO_MIN * 6e4) t.enCurso = !0;
-      else t.incid.push(`Entrada ${fxHora(n)} sin salida`);
+      const t = s(e, n.t);
+      if (o - n.t.getTime() <= FX_MAX_TRAMO_MIN * 6e4) t.enCurso = !0;
+      else t.incid.push(`Entrada ${fxHora(n.t)} sin salida`);
     }
   });
   const l = Object.values(a).filter((e) => e.fecha >= t && e.fecha <= n);
@@ -181,8 +188,8 @@ function fxCalcular(e, t, n, r) {
 const fxTramosTxt = (e) =>
     e.tramos
       .map(
-        (e) =>
-          `${fxHora(e.ini)}–${fxHora(e.fin)}${fechaLocalISO(e.fin) !== fechaLocalISO(e.ini) ? " (+1 día)" : ""}`,
+        (t) =>
+          `${fxHora(t.ini)}–${fxHora(t.fin)}${fechaLocalISO(t.fin) !== fechaLocalISO(t.ini) ? " (+1 día)" : ""}${t.subsanado ? " (subsanado)" : ""}`,
       )
       .join(" · ") +
     (e.enCurso ? (e.tramos.length ? " · " : "") + "en curso" : ""),
@@ -301,7 +308,7 @@ async function fxGenerar() {
       { data: filas, error: errLeer } = await leerTodo(() => {
         let q = supabaseClient
           .from("fichajes")
-          .select("empleado,tipo,created_at")
+          .select("empleado,tipo,created_at,subsanado")
           .gte("created_at", desdeDate.toISOString())
           .lt("created_at", hastaDate.toISOString())
           .order("created_at", { ascending: !0 });
@@ -486,7 +493,7 @@ async function fxImprimir() {
   }
 }
 function fxAplicarContrato() {
-  if (!esJefa() && $("fxDesde").value) fxGenerar();
+  if ($("fxDesde") && $("fxDesde").value) fxGenerar();
 }
 async function entrarFichajes() {
   aplicarPermisosFichajes();
@@ -498,9 +505,134 @@ async function entrarFichajes() {
   if (esPersonal() && !fxEmpleadosListos) await fxCargarEmpleados();
   fxGenerar();
 }
+async function fxAbrirSubsanacion() {
+  if (!esJefa()) return;
+  if (!fxEmpleadosListos) await fxCargarEmpleados();
+  const opcionesEmp = Object.entries(fxEmpleados)
+    .filter(([u]) => !fxJefas.has(u))
+    .map(([u, nom]) => `<option value="${esc(u)}">${esc(nom)}</option>`)
+    .join("");
+  if (!opcionesEmp) return toast("No hay empleados activos", "warn");
+
+  let dlg = $("modalSubsanarFichaje");
+  if (!dlg) {
+    const wrap = document.createElement("div");
+    wrap.innerHTML = `
+      <dialog id="modalSubsanarFichaje" class="modal-overlay" aria-labelledby="subFichTitulo">
+        <div class="modal-card-double small">
+          <div class="modal-header-bar">
+            <h4><span class="gp-modal-brand">GEOPADEL</span> · <span id="subFichTitulo">Subsanar incidencia de fichaje</span></h4>
+            <button type="button" class="modal-close" id="btnCerrarSubFich" aria-label="Cerrar"><i class="ri-close-line" aria-hidden="true"></i></button>
+          </div>
+          <div class="modal-single-body">
+            <p class="limp-leyenda">Registra una entrada o salida omitida sin modificar ni borrar los fichajes anteriores. Quedará marcada como <b>subsanada</b> y auditada en el historial.</p>
+            <div class="form-group mt-10">
+              <label for="subEmp">Empleado</label>
+              <select id="subEmp" class="toolbar-select"></select>
+            </div>
+            <div class="form-inline my-12">
+              <label>Tipo
+                <select id="subTipo" class="toolbar-select">
+                  <option value="Salida">Salida</option>
+                  <option value="Entrada">Entrada</option>
+                </select>
+              </label>
+              <label>Fecha<input type="date" id="subFecha" /></label>
+              <label>Hora<input type="time" id="subHora" /></label>
+            </div>
+            <div class="form-group">
+              <label for="subMotivo">Motivo de la incidencia (obligatorio)</label>
+              <input type="text" id="subMotivo" maxlength="200" placeholder="Ej. Olvido de fichar salida al cierre del turno" />
+            </div>
+            <div id="msgSubFich" class="msg-inline" aria-live="polite"></div>
+          </div>
+          <div class="modal-footer-bar">
+            <button type="button" id="btnGuardarSubFich" class="btn-add blue"><i class="ri-check-line" aria-hidden="true"></i>Registrar subsanación</button>
+            <button type="button" id="btnCancelarSubFich" class="btn-add gray">Cancelar</button>
+          </div>
+        </div>
+      </dialog>`.trim();
+    dlg = wrap.firstChild;
+    document.body.appendChild(dlg);
+    $("btnCerrarSubFich").addEventListener("click", () =>
+      cerrarOverlay("modalSubsanarFichaje"),
+    );
+    $("btnCancelarSubFich").addEventListener("click", () =>
+      cerrarOverlay("modalSubsanarFichaje"),
+    );
+    $("btnGuardarSubFich").addEventListener("click", async () => {
+      const msg = $("msgSubFich");
+      const emp = $("subEmp").value;
+      const tipo = $("subTipo").value;
+      const fecha = $("subFecha").value;
+      const hora = $("subHora").value;
+      const motivo = $("subMotivo").value.trim();
+      if (!emp || !fecha || !hora) {
+        msg.style.color = "var(--red)";
+        msg.innerText = "Completa empleado, fecha y hora.";
+        return;
+      }
+      if (motivo.length < 5) {
+        msg.style.color = "var(--red)";
+        msg.innerText = "Escribe un motivo de al menos 5 caracteres.";
+        return;
+      }
+      const btn = $("btnGuardarSubFich");
+      setBusy(btn, !0, "Guardando...");
+      try {
+        const { data, error } = await supabaseClient.rpc(
+          "gp_subsanar_fichaje",
+          {
+            p_empleado: emp,
+            p_tipo: tipo,
+            p_fecha: fecha,
+            p_hora: hora,
+            p_motivo: motivo,
+          },
+        );
+        if (error) throw error;
+        if (!data || !data.ok) {
+          msg.style.color = "var(--red)";
+          msg.innerText =
+            data?.error === "fecha_futura"
+              ? "No se puede registrar un fichaje futuro."
+              : "No se pudo registrar (" + (data?.error || "error") + ")";
+          return;
+        }
+        cerrarOverlay("modalSubsanarFichaje");
+        toast("Incidencia subsanada y registrada en auditoría");
+        fxGenerar();
+      } catch (err) {
+        msg.style.color = "var(--red)";
+        msg.innerText = "Error: " + (err.message || err);
+      } finally {
+        setBusy(btn, !1);
+      }
+    });
+  }
+
+  $("subEmp").innerHTML = opcionesEmp;
+  if ($("fxEmpleado")?.value) $("subEmp").value = $("fxEmpleado").value;
+  $("subFecha").value = fechaLocalISO();
+  $("subHora").value = "";
+  $("subMotivo").value = "";
+  $("msgSubFich").innerText = "";
+  abrirOverlay("modalSubsanarFichaje");
+}
+
 $("fxVer").addEventListener("click", fxGenerar);
 $("fxCsv").addEventListener("click", fxExportarCSV);
 $("fxImprimir").addEventListener("click", fxImprimir);
+if ($("fxSubsanar"))
+  $("fxSubsanar").addEventListener("click", fxAbrirSubsanacion);
+if ($("fxContratoEmp")) {
+  $("fxContratoEmp").addEventListener("click", () => {
+    const emp = $("fxEmpleado")?.value;
+    if (!emp)
+      return toast("Selecciona primero un empleado en el desplegable", "warn");
+    abrirContrato(!1, emp);
+  });
+}
 $("fxAtajos").addEventListener("click", (e) => {
   const t = e.target.closest("button[data-fx]");
   if (!t) return;
