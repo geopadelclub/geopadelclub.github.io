@@ -551,32 +551,6 @@
   color: var(--primary);
 }
 
-.cl-numpistas {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-top: 10px;
-  padding-top: 10px;
-  border-top: 1px solid var(--border);
-  width: 100%;
-}
-
-.cl-numpistas span {
-  font-weight: 700;
-  font-size: 14px;
-}
-
-.cl-numpistas select {
-  padding: 6px 10px;
-  border-radius: 6px;
-  border: 1.5px solid var(--border);
-  font-size: 14px;
-  font-weight: 700;
-  background: var(--surface);
-  color: var(--text);
-}
-
 .cl-step2-header {
   display: flex;
   align-items: center;
@@ -1148,4 +1122,104 @@
 
 .repetir-icon {
   color: var(--primary);
+}
+.cl-pistas-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  width: 100%;
+}
+
+.cl-pistas-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cl-pistas-header span {
+  font-weight: 800;
+  font-size: 13px;
+  color: var(--heading);
+}
+
+.cl-pistas-header small {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.cl-pistas-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+
+.cl-pista-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--heading);
+  font-size: 13px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    transform 0.1s;
+}
+
+.cl-pista-btn:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-2);
+}
+
+.cl-pista-btn:active {
+  transform: scale(0.97);
+}
+
+.cl-pista-btn:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.cl-pista-btn.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+}
+
+.cl-pista-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cl-pista-tag {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  opacity: 0.85;
+  flex: 0 0 auto;
+}
+
+.cl-pista-check {
+  font-size: 16px;
+  flex: 0 0 auto;
+  color: var(--muted);
+}
+
+.cl-pista-btn.active .cl-pista-check {
+  color: var(--on-primary);
 }

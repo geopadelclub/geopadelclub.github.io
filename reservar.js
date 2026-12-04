@@ -15,6 +15,8 @@ let sel = {
   precio: 0,
   numPistas: 1,
   numPistasDisponibles: 1,
+  pistasDisponibles: [],
+  pistasSeleccionadas: [],
 };
 let flujo = { fase: "tel", tel: "", codigo: "", nombre: "", email: "" };
 let mis = { tel: "", codigo: "", nombre: "" };
@@ -28,6 +30,18 @@ let ts = { id: null, token: "", hostId: null };
 const TTL_HUECOS = 3e4;
 let modReserva = null;
 let modSlotsCache = [];
+
+function obtenerPistasOpcion(op) {
+  if (!op) return [];
+  const raw = Array.isArray(op.pistas)
+    ? op.pistas
+    : Array.isArray(op.pistas_libres)
+      ? op.pistas_libres
+      : [];
+  return raw
+    .map((p) => (typeof p === "string" ? p : p && (p.pista || p.nombre || "")))
+    .filter(Boolean);
+}
 
 function fechaDesdeISO(iso) {
   const [y, m, d] = iso.split("-").map(Number);
@@ -468,6 +482,8 @@ function renderHuecos() {
 
   if (sel.hora && !todos.some((s) => s.hora === sel.hora && s.op)) {
     sel.hora = null;
+    sel.pistasDisponibles = [];
+    sel.pistasSeleccionadas = [];
     document.getElementById("cardStep2").hidden = true;
     setStep(1);
   }
@@ -603,51 +619,113 @@ async function enviarWaitlist() {
   }
 }
 
+function renderSelectorPistasStep2() {
+  const disponibles = sel.pistasDisponibles || [];
+  if (!disponibles.length) return "";
+
+  const multiples = disponibles.length > 1;
+  const titulo = multiples
+    ? t("reservar.pistas.label")
+    : t("reservar.pistas.una");
+  const hint = multiples ? `<small>${t("reservar.pistas.hint")}</small>` : "";
+
+  const botones = disponibles
+    .map((pista) => {
+      const activa = sel.pistasSeleccionadas.includes(pista);
+      const icono = activa ? "ri-checkbox-line" : "ri-checkbox-blank-line";
+      return `<button type="button" class="cl-pista-btn${activa ? " active" : ""}" data-pista="${esc(pista)}" aria-pressed="${activa}">
+        <span class="cl-pista-name">${esc(pista)}</span>
+        <i class="${icono} cl-pista-check" aria-hidden="true"></i>
+      </button>`;
+    })
+    .join("");
+
+  return `<div class="cl-pistas-box">
+    <div class="cl-pistas-header">
+      <span>${titulo}</span>
+      ${hint}
+    </div>
+    <div id="clPistasGrid" class="cl-pistas-grid" role="group" aria-label="${esc(titulo)}">
+      ${botones}
+    </div>
+  </div>`;
+}
+
+function renderResumenPaso2() {
+  if (
+    sel.pistasDisponibles.length &&
+    (!sel.pistasSeleccionadas.length ||
+      !sel.pistasSeleccionadas.every((p) => sel.pistasDisponibles.includes(p)))
+  ) {
+    sel.pistasSeleccionadas = [sel.pistasDisponibles[0]];
+  }
+  sel.numPistas = sel.pistasSeleccionadas.length || 1;
+
+  const actualizarTotalHtml = () => {
+    const n = sel.pistasSeleccionadas.length || 1;
+    const total = sel.precio * n;
+    const txt =
+      n > 1
+        ? `${eur(total)} <small>(${n} × ${eur(sel.precio)})</small>`
+        : eur(total);
+    const elTotal = document.getElementById("clPrecioTotal");
+    if (elTotal) {
+      elTotal.innerHTML = `<i class="ri-money-euro-circle-line" aria-hidden="true"></i>${txt}`;
+    }
+  };
+
+  const totalInicial = sel.precio * sel.numPistas;
+  const totalTxt =
+    sel.numPistas > 1
+      ? `${eur(totalInicial)} <small>(${sel.numPistas} × ${eur(sel.precio)})</small>`
+      : eur(totalInicial);
+
+  document.getElementById("clResumen").innerHTML = `
+    <span><i class="ri-calendar-event-line" aria-hidden="true"></i>${esc(fechaWeb(sel.fecha))}</span>
+    <span><i class="ri-time-line" aria-hidden="true"></i>${esc(sel.hora)} – ${minToTimeStr(timeToMin(sel.hora) + sel.dur)}</span>
+    <span id="clPrecioTotal"><i class="ri-money-euro-circle-line" aria-hidden="true"></i>${totalTxt}</span>
+    ${renderSelectorPistasStep2()}
+  `;
+
+  const gridPistas = document.getElementById("clPistasGrid");
+  if (gridPistas) {
+    gridPistas.addEventListener("click", (e) => {
+      const btn = e.target.closest(".cl-pista-btn[data-pista]");
+      if (!btn) return;
+      const pista = btn.dataset.pista;
+      const idx = sel.pistasSeleccionadas.indexOf(pista);
+      if (idx >= 0) {
+        if (sel.pistasSeleccionadas.length === 1) {
+          toast(t("reservar.toast.choose-court"), "warn");
+          return;
+        }
+        sel.pistasSeleccionadas.splice(idx, 1);
+      } else {
+        sel.pistasSeleccionadas.push(pista);
+      }
+      sel.numPistas = sel.pistasSeleccionadas.length;
+
+      gridPistas.querySelectorAll(".cl-pista-btn").forEach((b) => {
+        const activa = sel.pistasSeleccionadas.includes(b.dataset.pista);
+        b.classList.toggle("active", activa);
+        b.setAttribute("aria-pressed", activa ? "true" : "false");
+        const ic = b.querySelector(".cl-pista-check");
+        if (ic) {
+          ic.className = `${activa ? "ri-checkbox-line" : "ri-checkbox-blank-line"} cl-pista-check`;
+        }
+      });
+      actualizarTotalHtml();
+    });
+  }
+}
+
 function mostrarPaso2() {
   document.getElementById("cardDatos").hidden = true;
   document.getElementById("cardStep2").hidden = false;
   document.getElementById("cardOk").hidden = true;
   setStep(2);
-  const libres = sel.numPistasDisponibles || 1;
-  let selectorHtml = "";
-  if (libres > 1) {
-    const ops = Array.from({ length: libres }, (_, i) => i + 1)
-      .map(
-        (n) =>
-          `<option value="${n}"${n === (sel.numPistas || 1) ? " selected" : ""}>${n}</option>`,
-      )
-      .join("");
-    selectorHtml = `<div class="cl-numpistas">
-      <span>${t("reservar.numPistas.label")}</span>
-      <select id="clNumPistas">${ops}</select>
-    </div>`;
-  }
-  const total = sel.precio * (sel.numPistas || 1);
-  const totalTxt =
-    sel.numPistas > 1
-      ? `${eur(total)} <small>(${sel.numPistas} × ${eur(sel.precio)})</small>`
-      : eur(total);
-  document.getElementById("clResumen").innerHTML = `
-    <span><i class="ri-calendar-event-line" aria-hidden="true"></i>${esc(fechaWeb(sel.fecha))}</span>
-    <span><i class="ri-time-line" aria-hidden="true"></i>${esc(sel.hora)} – ${minToTimeStr(timeToMin(sel.hora) + sel.dur)}</span>
-    <span id="clPrecioTotal"><i class="ri-money-euro-circle-line" aria-hidden="true"></i>${totalTxt}</span>
-    ${selectorHtml}
-  `;
-  if (libres > 1) {
-    const selEl = document.getElementById("clNumPistas");
-    if (selEl)
-      selEl.addEventListener("change", () => {
-        const n = parseInt(selEl.value, 10) || 1;
-        sel.numPistas = n;
-        const t2 = sel.precio * n;
-        const txt =
-          n > 1
-            ? `${eur(t2)} <small>(${n} × ${eur(sel.precio)})</small>`
-            : eur(t2);
-        document.getElementById("clPrecioTotal").innerHTML =
-          `<i class="ri-money-euro-circle-line" aria-hidden="true"></i>${txt}`;
-      });
-  }
+
+  renderResumenPaso2();
   renderBloques();
   document
     .getElementById("cardStep2")
@@ -759,9 +837,14 @@ async function entrarExistente() {
 }
 async function confirmarReserva() {
   if (!sel.hora) return toast(t("reservar.toast.choose-hour"), "warn");
+  if (sel.pistasDisponibles.length > 0 && !sel.pistasSeleccionadas.length) {
+    return toast(t("reservar.toast.choose-court"), "warn");
+  }
   if (!horaReservable(sel.fecha, sel.hora)) {
     toast(textoAntelacion() + t("reservar.antelacion-llama"), "err");
     sel.hora = null;
+    sel.pistasDisponibles = [];
+    sel.pistasSeleccionadas = [];
     document.getElementById("cardStep2").hidden = true;
     setStep(1);
     renderHuecos();
@@ -792,6 +875,9 @@ async function confirmarReserva() {
       toast(t("reservar.toast.captcha"), "warn");
       return;
     }
+    const pistasEnviar = sel.pistasSeleccionadas.length
+      ? sel.pistasSeleccionadas
+      : undefined;
     const res = await llamarEdge("reservar", {
       p_telefono: flujo.tel,
       p_nombre: nombre,
@@ -799,7 +885,8 @@ async function confirmarReserva() {
       p_fecha: sel.fecha,
       p_hora: sel.hora,
       p_duracion: sel.dur,
-      p_num_pistas: sel.numPistas || 1,
+      p_num_pistas: pistasEnviar ? pistasEnviar.length : sel.numPistas || 1,
+      p_pistas: pistasEnviar,
       turnstile: token,
       consentimiento:
         flujo.fase === "nuevo" && document.getElementById("clConsent").checked,
@@ -812,6 +899,8 @@ async function confirmarReserva() {
         (res.error === "sin_disponibilidad" || res.error === "hora_pasada")
       ) {
         sel.hora = null;
+        sel.pistasDisponibles = [];
+        sel.pistasSeleccionadas = [];
         document.getElementById("cardStep2").hidden = true;
         setStep(1);
         cargarHuecos();
@@ -839,12 +928,16 @@ async function confirmarReserva() {
     if (/antelacion_insuficiente/i.test(msg)) {
       toast(textoAntelacion() + t("reservar.antelacion-llama"), "err");
       sel.hora = null;
+      sel.pistasDisponibles = [];
+      sel.pistasSeleccionadas = [];
       document.getElementById("cardStep2").hidden = true;
       setStep(1);
       cargarHuecos();
     } else if (err && err.code === "23P01") {
       toast(textoError({ error: "sin_disponibilidad" }), "err");
       sel.hora = null;
+      sel.pistasDisponibles = [];
+      sel.pistasSeleccionadas = [];
       document.getElementById("cardStep2").hidden = true;
       setStep(1);
       cargarHuecos();
@@ -858,7 +951,11 @@ async function confirmarReserva() {
 }
 function mostrarExito(reservas) {
   const lista = Array.isArray(reservas) ? reservas : [reservas];
-  ultimaReserva = lista[0];
+  const pistasUnicas = [...new Set(lista.map((r) => r.pista).filter(Boolean))];
+  ultimaReserva = {
+    ...lista[0],
+    pista: pistasUnicas.join(", "),
+  };
   document.getElementById("cardDatos").hidden = true;
   document.getElementById("cardStep2").hidden = true;
   const total = lista.reduce((s, r) => s + (Number(r.precio) || 0), 0);
@@ -1230,14 +1327,14 @@ function dibujarMisReservas(data) {
               if (fechas[i] >= hoy && (idx < 0 || fechas[i] < fechas[idx]))
                 idx = i;
             }
-            const repetir = `<button type="button" class="btn-add gray" data-repetir="${esc(g.id)}" data-fecha="${esc(g.fecha)}" data-hora="${esc(g.hora)}" data-dur="${esc(g.duracion)}"><i class="ri-repeat-line" aria-hidden="true"></i>${t("mis-reservas.repetir")}</button>`;
+            const repetir = `<button type="button" class="btn-add gray" data-repetir="${esc(g.id)}" data-fecha="${esc(g.fecha)}" data-hora="${esc(g.hora)}" data-dur="${esc(g.duracion)}" data-pista="${esc(g.pista)}"><i class="ri-repeat-line" aria-hidden="true"></i>${t("mis-reservas.repetir")}</button>`;
             fechaTxt = `<span class="repetir-fechas-txt"><i class="ri-repeat-line repetir-icon"></i> ${t("mis-reservas.todos")} ${fechas.length} semanas</span>`;
             acciones =
               idx >= 0
                 ? `<div class="cl-res-acciones"><button type="button" class="btn-add danger" data-cancelar="${esc(ids[idx])}"><i class="ri-delete-bin-line" aria-hidden="true"></i>${t("mis-reservas.cancelar")} (${esc(fechaWeb(fechas[idx]))})</button>${repetir}</div><p class="cl-hint">${t("mis-reservas.recurrente", { n: fechas.length })}</p>`
                 : `<div class="cl-res-acciones">${repetir}</div><p class="cl-hint">${t("mis-reservas.recurrente", { n: fechas.length })}</p>`;
           } else {
-            const repetir = `<button type="button" class="btn-add gray" data-repetir="${esc(g.id)}" data-fecha="${esc(g.fecha)}" data-hora="${esc(g.hora)}" data-dur="${esc(g.duracion)}"><i class="ri-repeat-line" aria-hidden="true"></i>${t("mis-reservas.repetir")}</button>`;
+            const repetir = `<button type="button" class="btn-add gray" data-repetir="${esc(g.id)}" data-fecha="${esc(g.fecha)}" data-hora="${esc(g.hora)}" data-dur="${esc(g.duracion)}" data-pista="${esc(g.pista)}"><i class="ri-repeat-line" aria-hidden="true"></i>${t("mis-reservas.repetir")}</button>`;
             const modificar = g.motivo
               ? ""
               : `<button type="button" class="btn-add gray" data-modificar="${esc(g.id)}"><i class="ri-edit-line" aria-hidden="true"></i>${t("mis-reservas.modificar")}</button>`;
@@ -1266,6 +1363,7 @@ async function repetirReserva(btn) {
   while (f < hoy) f = sumarDiasISO(f, 7);
   const r = await seleccionarDia(f, true);
   const hora = btn.dataset.hora;
+  const pistaPreferida = btn.dataset.pista || "";
   const existe = (r || []).some(
     (s) => s.hora === hora && (s.opciones || []).some((o) => o.dur === sel.dur),
   );
@@ -1274,15 +1372,60 @@ async function repetirReserva(btn) {
     const op = (r.find((s) => s.hora === hora).opciones || []).find(
       (o) => o.dur === sel.dur,
     );
+    const pistas = obtenerPistasOpcion(op);
     sel.precio = Number((op && op.precio) || 0);
-    sel.numPistasDisponibles = Number((op && op.libres) || 1);
-    sel.numPistas = 1;
+    sel.pistasDisponibles = pistas;
+    sel.pistasSeleccionadas =
+      pistaPreferida && pistas.includes(pistaPreferida)
+        ? [pistaPreferida]
+        : pistas.length
+          ? [pistas[0]]
+          : [];
+    sel.numPistasDisponibles = pistas.length || Number((op && op.libres) || 1);
+    sel.numPistas = sel.pistasSeleccionadas.length || 1;
     renderHuecos();
     mostrarPaso2();
   } else {
     toast(t("reservar.toast.noSlotNextWeek"), "warn");
     renderHuecos();
   }
+}
+function abrirModalModificar(r) {
+  const dlg = document.getElementById("modalModificarReserva");
+  if (!dlg || !r) return;
+  modReserva = r;
+  modSlotsCache = [];
+
+  const fin = minToTimeStr(timeToMin(r.hora) + r.duracion);
+  document.getElementById("modActual").innerHTML =
+    `${esc(fechaWeb(r.fecha))} · ${esc(r.hora)} – ${fin} · ${esc(r.pista)} (${eur(r.precio)})` +
+    `<small>${esc(duracionTxt(r.duracion))}</small>`;
+
+  const inpFecha = document.getElementById("modFecha");
+  const hoy = fechaLocalISO();
+  inpFecha.min = hoy;
+  inpFecha.max = sumarDiasISO(hoy, cfg.dias_max || 30);
+  inpFecha.value = r.fecha;
+
+  rellenarDuracionesModificar();
+  const selDur = document.getElementById("modDuracion");
+  if (selDur && !cfg.duraciones.includes(r.duracion)) {
+    selDur.insertAdjacentHTML(
+      "afterbegin",
+      `<option value="${r.duracion}" selected>${esc(duracionTxt(r.duracion))}</option>`,
+    );
+  }
+
+  const msg = document.getElementById("modMsg");
+  if (msg) msg.innerText = "";
+
+  const wrapPistas = document.getElementById("modPistaWrap");
+  const contPistas = document.getElementById("modPistas");
+  if (wrapPistas) wrapPistas.hidden = true;
+  if (contPistas) contPistas.innerHTML = "";
+
+  dlg.showModal();
+  cargarHorasModificar();
 }
 function rellenarDuracionesModificar() {
   const el = document.getElementById("modDuracion");
@@ -1295,8 +1438,67 @@ function rellenarDuracionesModificar() {
     el.value = String(modReserva.duracion);
 }
 
+function renderPistasModificar(hora) {
+  const wrap = document.getElementById("modPistaWrap");
+  const cont = document.getElementById("modPistas");
+  if (!wrap || !cont || !modReserva || !hora) {
+    if (wrap) wrap.hidden = true;
+    return;
+  }
+
+  const fecha = document.getElementById("modFecha").value;
+  const dur =
+    parseInt(document.getElementById("modDuracion").value, 10) ||
+    modReserva.duracion;
+  const slot = modSlotsCache.find((s) => s.hora === hora);
+  const op = slot ? (slot.opciones || []).find((o) => o.dur === dur) : null;
+  const pistas = [...obtenerPistasOpcion(op)];
+
+  const esMismaFechaYHora =
+    fecha === modReserva.fecha && hora === modReserva.hora;
+  if (
+    esMismaFechaYHora &&
+    modReserva.pista &&
+    !pistas.includes(modReserva.pista)
+  ) {
+    pistas.unshift(modReserva.pista);
+  }
+
+  if (!pistas.length) {
+    wrap.hidden = true;
+    cont.innerHTML = "";
+    return;
+  }
+
+  const previa = cont.querySelector(".cl-pista-btn.active");
+  const pistaPrevia = previa ? previa.dataset.pista : null;
+  const seleccionada =
+    pistaPrevia && pistas.includes(pistaPrevia)
+      ? pistaPrevia
+      : pistas.includes(modReserva.pista)
+        ? modReserva.pista
+        : pistas[0];
+
+  cont.innerHTML = pistas
+    .map((pista) => {
+      const activa = pista === seleccionada;
+      const esActual = esMismaFechaYHora && pista === modReserva.pista;
+      const tag = esActual
+        ? `<span class="cl-pista-tag">${esc(t("reservar.pistaActual"))}</span>`
+        : "";
+      return `<button type="button" class="cl-pista-btn${activa ? " active" : ""}" data-pista="${esc(pista)}" aria-pressed="${activa}">
+        <span class="cl-pista-name">${esc(pista)}</span>
+        ${tag}
+      </button>`;
+    })
+    .join("");
+
+  wrap.hidden = false;
+}
+
 async function cargarHorasModificar() {
   const cont = document.getElementById("modHoras");
+  const wrapPistas = document.getElementById("modPistaWrap");
   if (!cont || !modReserva) return;
   const fecha = document.getElementById("modFecha").value;
   const dur =
@@ -1304,10 +1506,12 @@ async function cargarHorasModificar() {
     modReserva.duracion;
   if (!fecha) {
     cont.innerHTML = `<p class="cl-empty">Elige una fecha</p>`;
+    if (wrapPistas) wrapPistas.hidden = true;
     return;
   }
 
   cont.innerHTML = `<p class="cl-empty">${t("reservar.searching")}</p>`;
+  if (wrapPistas) wrapPistas.hidden = true;
   try {
     const data = await rpc("web_disponibilidad", { p_fecha: fecha });
     if (!data || !data.ok) {
@@ -1347,7 +1551,7 @@ async function cargarHorasModificar() {
     .map((s) => {
       if (s.esActual) {
         const precio = s.op ? s.op.precio : modReserva.precio;
-        return `<button type="button" class="cl-slot active" data-mod-hora="${esc(s.hora)}">${esc(s.hora)}<span>${eur(precio)} · actual</span></button>`;
+        return `<button type="button" class="cl-slot active" data-mod-hora="${esc(s.hora)}">${esc(s.hora)}<span>${eur(precio)} · ${esc(t("reservar.pistaActual"))}</span></button>`;
       }
       if (s.op && s.op.libres > 0) {
         const libres = s.op.libres || 1;
@@ -1366,36 +1570,18 @@ async function cargarHorasModificar() {
     const s = cont.querySelector(`[data-mod-hora="${modReserva.hora}"]`);
     if (s && !s.disabled) s.classList.add("active");
   }
-}
 
-function abrirModalModificar(g) {
-  if (!g) return;
-  modReserva = {
-    id: g.id,
-    fecha: g.fecha,
-    hora: g.hora,
-    duracion: g.duracion,
-    pista: g.pista,
-    precio: g.precio,
-  };
-  document.getElementById("modActual").innerHTML = `
-    <div>${esc(fechaWeb(g.fecha))} · ${esc(g.hora)} · ${esc(duracionTxt(g.duracion))}</div>
-    <small>Pista ${esc(g.pista)}</small>
-  `;
-  const inp = document.getElementById("modFecha");
-  inp.min = fechaLocalISO();
-  inp.max = sumarDiasISO(fechaLocalISO(), cfg.dias_max || 30);
-  inp.value = g.fecha;
-  rellenarDuracionesModificar();
-  document.getElementById("modMsg").innerText = "";
-  cargarHorasModificar();
-  const dlg = document.getElementById("modalModificarReserva");
-  if (dlg && !dlg.open) dlg.showModal();
+  const activa = cont.querySelector(".cl-slot.active");
+  if (activa) renderPistasModificar(activa.dataset.modHora);
 }
 
 function cerrarModalModificar() {
   const dlg = document.getElementById("modalModificarReserva");
   if (dlg && dlg.open) dlg.close();
+  const wrap = document.getElementById("modPistaWrap");
+  const cont = document.getElementById("modPistas");
+  if (wrap) wrap.hidden = true;
+  if (cont) cont.innerHTML = "";
   modReserva = null;
   modSlotsCache = [];
 }
@@ -1451,10 +1637,20 @@ document.getElementById("clSlots").addEventListener("click", (e) => {
   }
   const slot = e.target.closest(".cl-slot[data-hora]");
   if (!slot) return;
-  sel.hora = slot.dataset.hora;
-  sel.precio = Number(slot.dataset.precio) || 0;
-  sel.numPistasDisponibles = Number(slot.dataset.libres) || 1;
-  sel.numPistas = 1;
+  const hora = slot.dataset.hora;
+  const slotObj = slotsDia.find((s) => s.hora === hora);
+  const op = slotObj
+    ? (slotObj.opciones || []).find((o) => o.dur === sel.dur)
+    : null;
+  const pistas = obtenerPistasOpcion(op);
+
+  sel.hora = hora;
+  sel.precio = Number((op && op.precio) || slot.dataset.precio) || 0;
+  sel.pistasDisponibles = pistas;
+  sel.pistasSeleccionadas = pistas.length ? [pistas[0]] : [];
+  sel.numPistasDisponibles = pistas.length || Number(slot.dataset.libres) || 1;
+  sel.numPistas = sel.pistasSeleccionadas.length || 1;
+
   renderHuecos();
   mostrarPaso2();
 });
@@ -1633,7 +1829,6 @@ document.getElementById("misLista").addEventListener("click", async (e) => {
     setBusy(canc, false);
   }
 });
-
 (function initModalModificar() {
   const dlg = document.getElementById("modalModificarReserva");
   if (!dlg) return;
@@ -1663,7 +1858,21 @@ document.getElementById("misLista").addEventListener("click", async (e) => {
       .querySelectorAll("#modHoras .cl-slot")
       .forEach((x) => x.classList.remove("active"));
     b.classList.add("active");
+    renderPistasModificar(b.dataset.modHora);
   });
+  const modPistasEl = document.getElementById("modPistas");
+  if (modPistasEl) {
+    modPistasEl.addEventListener("click", (e) => {
+      const b = e.target.closest(".cl-pista-btn[data-pista]");
+      if (!b) return;
+      document.getElementById("modMsg").innerText = "";
+      modPistasEl.querySelectorAll(".cl-pista-btn").forEach((x) => {
+        const activa = x === b;
+        x.classList.toggle("active", activa);
+        x.setAttribute("aria-pressed", activa ? "true" : "false");
+      });
+    });
+  }
   document.getElementById("modGuardar").addEventListener("click", async () => {
     if (!modReserva || !cuenta) return;
     const msg = document.getElementById("modMsg");
@@ -1671,6 +1880,9 @@ document.getElementById("misLista").addEventListener("click", async (e) => {
     const dur = parseInt(document.getElementById("modDuracion").value, 10);
     const selEl = document.querySelector("#modHoras .cl-slot.active");
     const hora = selEl ? selEl.dataset.modHora : null;
+    const pistaEl = document.querySelector("#modPistas .cl-pista-btn.active");
+    const nuevaPista = pistaEl ? pistaEl.dataset.pista : null;
+
     if (!fecha || !hora) {
       msg.style.color = "var(--red)";
       msg.innerText = t("reservar.toast.choose-hour");
@@ -1686,7 +1898,8 @@ document.getElementById("misLista").addEventListener("click", async (e) => {
     const esMismoSlot =
       fecha === modReserva.fecha &&
       hora === modReserva.hora &&
-      dur === modReserva.duracion;
+      dur === modReserva.duracion &&
+      (!nuevaPista || nuevaPista === modReserva.pista);
     if (esMismoSlot) {
       msg.style.color = "var(--muted)";
       msg.innerText = "No has cambiado nada.";
@@ -1707,14 +1920,17 @@ document.getElementById("misLista").addEventListener("click", async (e) => {
     const btn = document.getElementById("modGuardar");
     setBusy(btn, true, SPIN + "Guardando...");
     try {
-      const res = await llamarEdge("modificar", {
+      const payload = {
         p_ident: cuenta.ident,
         p_codigo: cuenta.codigo,
         p_reserva_id: modReserva.id,
         p_nueva_fecha: fecha,
         p_nueva_hora: hora,
         p_nueva_duracion: dur,
-      });
+      };
+      if (nuevaPista) payload.p_nueva_pista = nuevaPista;
+
+      const res = await llamarEdge("modificar", payload);
       if (!res || !res.ok) {
         msg.style.color = "var(--red)";
         msg.innerText = textoError(res);
@@ -1761,6 +1977,17 @@ document.addEventListener("idioma-cambiado", () => {
   marcarDiaActivo();
   renderDuraciones();
   renderHuecos();
+  if (!document.getElementById("cardStep2").hidden && sel.hora) {
+    renderResumenPaso2();
+    renderBloques();
+    const rawTel = document.getElementById("clTel").value.trim();
+    const hint = document.getElementById("telHint");
+    if (rawTel && hint) {
+      hint.textContent = telefonoValido(rawTel)
+        ? t("reservar.valid-phone")
+        : t("reservar.invalid-phone");
+    }
+  }
   if (waitlistHora) {
     const telPrev = document.getElementById("clWaitlistTel");
     const valorTel = telPrev ? telPrev.value : "";
