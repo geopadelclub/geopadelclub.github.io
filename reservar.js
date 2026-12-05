@@ -54,16 +54,28 @@ const antMin = () =>
   Number.isFinite(Number(cfg.anticipacion_min))
     ? Number(cfg.anticipacion_min)
     : 30;
+function antelacionParaHora(fecha, hora) {
+  const base = antMin();
+  const slotObj =
+    (fecha === sel.fecha ? slotsDia || [] : []).find((s) => s.hora === hora) ||
+    (modSlotsCache || []).find((s) => s.hora === hora);
+  if (slotObj && Number.isFinite(Number(slotObj.antelacion_min))) {
+    return Number(slotObj.antelacion_min);
+  }
+  return base;
+}
 function horaReservable(fecha, hora) {
   const [y, m, d] = fecha.split("-").map(Number);
   const min = timeToMin(hora);
   const objetivo = Date.UTC(y, m - 1, d, Math.floor(min / 60), min % 60);
-  return objetivo - ahoraMadrid().msUTC >= antMin() * 60000;
+  return (
+    objetivo - ahoraMadrid().msUTC >= antelacionParaHora(fecha, hora) * 60000
+  );
 }
-function textoAntelacion() {
-  return t("reservar.antelacion", { min: duracionTxt(antMin()) });
+function textoAntelacion(fecha = sel.fecha, hora = sel.hora) {
+  const mins = fecha && hora ? antelacionParaHora(fecha, hora) : antMin();
+  return t("reservar.antelacion", { min: duracionTxt(mins) });
 }
-
 function iniciarTurnstile(hostId) {
   if (!TURNSTILE_SITEKEY) return;
   if (ts.id !== null && ts.hostId === hostId) return;
@@ -841,7 +853,10 @@ async function confirmarReserva() {
     return toast(t("reservar.toast.choose-court"), "warn");
   }
   if (!horaReservable(sel.fecha, sel.hora)) {
-    toast(textoAntelacion() + t("reservar.antelacion-llama"), "err");
+    toast(
+      textoAntelacion(sel.fecha, sel.hora) + t("reservar.antelacion-llama"),
+      "err",
+    );
     sel.hora = null;
     sel.pistasDisponibles = [];
     sel.pistasSeleccionadas = [];
@@ -926,7 +941,10 @@ async function confirmarReserva() {
   } catch (err) {
     const msg = String((err && err.message) || "");
     if (/antelacion_insuficiente/i.test(msg)) {
-      toast(textoAntelacion() + t("reservar.antelacion-llama"), "err");
+      toast(
+        textoAntelacion(sel.fecha, sel.hora) + t("reservar.antelacion-llama"),
+        "err",
+      );
       sel.hora = null;
       sel.pistasDisponibles = [];
       sel.pistasSeleccionadas = [];
@@ -1891,8 +1909,7 @@ document.getElementById("misLista").addEventListener("click", async (e) => {
     if (!horaReservable(fecha, hora)) {
       msg.style.color = "var(--red)";
       msg.innerText =
-        t("reservar.antelacion", { min: duracionTxt(antMin()) }) +
-        t("reservar.antelacion-llama");
+        textoAntelacion(fecha, hora) + t("reservar.antelacion-llama");
       return;
     }
     const esMismoSlot =
