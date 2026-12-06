@@ -160,65 +160,71 @@ async function initHuecos() {
   }
   renderHuecos();
 }
-let _aperturaFestivos = [];
-let _aperturaFestivosCargados = false;
+let _estadoClubRemoto = null;
+let _estadoClubFallback = false;
 
-async function cargarFestivosApertura() {
-  if (_aperturaFestivosCargados) return;
+async function actualizarEstadoClubRemoto() {
   try {
-    const r = await fetch(SUPABASE_URL + "/rest/v1/rpc/web_config", {
+    const r = await fetch(SUPABASE_URL + "/rest/v1/rpc/web_estado_club", {
       method: "POST",
       headers: { ...SB_HEADERS, "Content-Type": "application/json" },
       body: JSON.stringify({}),
     });
-    if (!r.ok) return;
+    if (!r.ok) throw new Error("HTTP " + r.status);
     const d = await r.json();
-    if (d && Array.isArray(d.festivos)) {
-      _aperturaFestivos = d.festivos;
-      _aperturaFestivosCargados = true;
+    if (d && d.ok && typeof d.abierto === "boolean") {
+      _estadoClubRemoto = {
+        abierto: d.abierto,
+        tipo: d.tipo,
+        hora: Number(d.hora),
+      };
+      _estadoClubFallback = false;
       pintarEstadoApertura();
     }
   } catch (e) {
-    console.warn("No se pudieron cargar los festivos para el chip:", e);
+    console.warn("No se pudo consultar el estado del club:", e);
+    if (!_estadoClubRemoto) {
+      _estadoClubFallback = true;
+      pintarEstadoApertura();
+    }
   }
 }
 
-function calcularEstadoApertura() {
+function calcularEstadoAperturaFallback() {
   const ahora = ahoraMadrid();
   const min = ahora.minutos;
   const dow = new Date(Date.UTC(ahora.y, ahora.m - 1, ahora.d, 12)).getUTCDay();
-  const esFestivo = _aperturaFestivos.includes(ahora.fecha);
-  const esFinde = dow === 0 || dow === 5 || dow === 6 || esFestivo;
-  const cierre = esFinde ? 22 * 60 : 23 * 60 + 30;
-  const mananaIni = 9 * 60;
-  const mananaFin = 14 * 60;
-  const tardeIni = 17 * 60;
-  const tardeFin = cierre;
-  if (min >= mananaIni && min < mananaFin)
-    return { abierto: true, tipo: "cierra", hora: mananaFin };
-  if (min >= tardeIni && min < tardeFin)
-    return { abierto: true, tipo: "cierra", hora: tardeFin };
-  if (min < mananaIni) return { abierto: false, tipo: "abre", hora: mananaIni };
-  if (min >= mananaFin && min < tardeIni)
-    return { abierto: false, tipo: "abre", hora: tardeIni };
-  return { abierto: false, tipo: "abre_manana", hora: mananaIni };
+  const cierre = dow === 0 || dow === 5 || dow === 6 ? 22 * 60 : 23 * 60 + 30;
+  if (min >= 540 && min < 840)
+    return { abierto: true, tipo: "cierra", hora: 840 };
+  if (min >= 1020 && min < cierre)
+    return { abierto: true, tipo: "cierra", hora: cierre };
+  if (min < 540) return { abierto: false, tipo: "abre", hora: 540 };
+  if (min >= 840 && min < 1020)
+    return { abierto: false, tipo: "abre", hora: 1020 };
+  return { abierto: false, tipo: "abre_manana", hora: 540 };
 }
 
 function pintarEstadoApertura() {
   const el = document.getElementById("estadoApertura");
   if (!el) return;
-  const st = calcularEstadoApertura();
+  if (!_estadoClubRemoto && !_estadoClubFallback) {
+    el.hidden = true;
+    return;
+  }
+  const st = _estadoClubRemoto || calcularEstadoAperturaFallback();
   const hora = minToTimeStr(st.hora);
   const titulo = st.abierto ? t("apertura.abierto") : t("apertura.cerrado");
   const detalle = t("apertura." + st.tipo, { hora });
+  el.hidden = false;
   el.className = "estado-apertura " + (st.abierto ? "abierto" : "cerrado");
   el.innerHTML = `<span class="dot" aria-hidden="true"></span><b>${esc(titulo)}</b> · ${esc(detalle)}`;
 }
 
 function iniciarEstadoApertura() {
   pintarEstadoApertura();
-  cargarFestivosApertura();
-  setInterval(pintarEstadoApertura, 60000);
+  actualizarEstadoClubRemoto();
+  setInterval(actualizarEstadoClubRemoto, 60000);
 }
 
 if (document.readyState === "loading") {
