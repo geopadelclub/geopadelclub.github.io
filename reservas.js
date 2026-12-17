@@ -2922,46 +2922,134 @@ async function crearBloqueo() {
   setBusy(
     btn,
     true,
-    '<i class="ri-loader-4-line ri-spin" aria-hidden="true"></i>Guardando...',
+    '<i class="ri-loader-4-line ri-spin" aria-hidden="true"></i>Comprobando...',
   );
-  let ok = 0;
-  let solape = 0;
-  let conReserva = 0;
-  let errores = 0;
-  for (const p of pistas) {
-    const { error } = await supabaseClient.from("bloqueos_pistas").insert({
-      pista: p,
-      fecha,
-      hora_inicio: ini,
-      hora_fin: fin,
-      motivo: motivo || null,
-    });
-    if (!error) ok++;
-    else if (error.code === "23P03") solape++;
-    else if (error.code === "23P04") conReserva++;
-    else {
-      errores++;
-      console.error(error);
-    }
-  }
-  setBusy(btn, false);
-  const partes = [];
-  if (ok)
-    partes.push(`${ok} ${ok === 1 ? "pista bloqueada" : "pistas bloqueadas"}`);
-  if (solape) partes.push(`${solape} ya tenían bloqueo`);
-  if (conReserva) partes.push(`${conReserva} tenían reservas`);
-  if (errores) partes.push(`${errores} fallos`);
-  if (partes.length)
-    toast(
-      partes.join(" · "),
-      errores || solape || conReserva ? "warn" : "ok",
-      6000,
+
+  try {
+    // Excluir pistas que ya tienen un bloqueo solapado en ese tramo
+    const pistasSinBloqueo = pistas.filter(
+      (p) =>
+        !(datosLocales.bloqueos || []).some(
+          (b) =>
+            b.pista === p &&
+            iniMin < timeToMin(String(b.hora_fin).slice(0, 5)) &&
+            finMin > timeToMin(String(b.hora_inicio).slice(0, 5)),
+        ),
     );
-  if (ok) {
-    $("bloqueoIni").value = "";
-    $("bloqueoFin").value = "";
-    $("bloqueoMotivo").value = "";
-    cargarReservasHoy();
+
+    let eliminarReservas = false;
+    if (pistasSinBloqueo.length > 0) {
+      let q = supabaseClient
+        .from("reservas")
+        .select(
+          "id, pista, hora_inicio, duracion_min, cliente, tipo_reserva, serie",
+        )
+        .eq("fecha", fecha)
+        .or(FILTRO_NO_CANCELADA);
+      if (pista) q = q.eq("pista", pista);
+
+      const { data: resDia, error: errQ } = await q;
+      if (errQ) {
+        toast("Error al comprobar reservas: " + errQ.message, "err");
+        return;
+      }
+
+      const conflictos = (resDia || []).filter((r) => {
+        if (!pistasSinBloqueo.includes(r.pista)) return false;
+        const rIni = timeToMin(String(r.hora_inicio).slice(0, 5));
+        const rFin = rIni + (parseInt(r.duracion_min, 10) || 90);
+        return iniMin < rFin && finMin > rIni;
+      });
+
+      if (conflictos.length > 0) {
+        conflictos.sort(
+          (a, b) =>
+            String(a.pista).localeCompare(String(b.pista)) ||
+            String(a.hora_inicio).localeCompare(String(b.hora_inicio)),
+        );
+        const detalle = conflictos
+          .map((r) => {
+            const esSerieOPena =
+              r.tipo_reserva === "Pena" || Boolean(String(r.serie || "").trim());
+            const accion = esSerieOPena
+              ? "se cancelará solo esta sesión (peña/serie)"
+              : "se eliminará";
+            return `• ${r.pista} · ${String(r.hora_inicio).slice(0, 5)} – ${r.cliente} → ${accion}`;
+          })
+          .join("\n");
+
+        setBusy(btn, false);
+        const confirmar = await customConfirm(
+          `Hay ${conflictos.length} ${conflictos.length === 1 ? "reserva" : "reservas"} en ese horario:\n\n${detalle}\n\nSi continúas, se devolverán los pagos registrados (si los hubiera) y se bloquearán las pistas.\n\n¿Bloquear de todas formas?`,
+          "Reservas solapadas",
+        );
+        if (!confirmar) return;
+
+        eliminarReservas = true;
+        setBusy(
+          btn,
+          true,
+          '<i class="ri-loader-4-line ri-spin" aria-hidden="true"></i>Guardando...',
+        );
+      }
+    }
+
+    const { data, error } = await supabaseClient.rpc("bloquear_pistas_panel", {
+      p_pistas: pistas,
+      p_fecha: fecha,
+      p_hora_inicio: ini,
+      p_hora_fin: fin,
+      p_motivo: motivo || null,
+      p_eliminar_reservas: eliminarReservas,
+    });
+
+    if (error) {
+      toast("No se pudo bloquear: " + error.message, "err");
+      return;
+    }
+    if (!data || data.ok === false) {
+      toast(
+        data && data.error === "sin_permiso"
+          ? "No tienes permiso para bloquear pistas"
+          : "No se pudo realizar el bloqueo",
+        "err",
+      );
+      return;
+    }
+
+    const ok = Number(data.bloqueadas) || 0;
+    const solape = Number(data.solape) || 0;
+    const eliminadas = Number(data.eliminadas) || 0;
+    const canceladas = Number(data.canceladas) || 0;
+
+    const partes = [];
+    if (ok)
+      partes.push(
+        `${ok} ${ok === 1 ? "pista bloqueada" : "pistas bloqueadas"}`,
+      );
+    if (eliminadas)
+      partes.push(
+        `${eliminadas} ${eliminadas === 1 ? "reserva eliminada" : "reservas eliminadas"}`,
+      );
+    if (canceladas)
+      partes.push(
+        `${canceladas} de peña/serie ${canceladas === 1 ? "cancelada" : "canceladas"}`,
+      );
+    if (solape) partes.push(`${solape} ya tenían bloqueo`);
+
+    if (partes.length) {
+      toast(partes.join(" · "), solape ? "warn" : "ok", 6000);
+    }
+
+    if (ok) {
+      $("bloqueoIni").value = "";
+      $("bloqueoFin").value = "";
+      $("bloqueoMotivo").value = "";
+      cargarReservasHoy();
+      if (eliminadas || canceladas) cargarCajaHoy();
+    }
+  } finally {
+    setBusy(btn, false);
   }
 }
 
