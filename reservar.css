@@ -518,8 +518,15 @@
   color: var(--text);
 }
 
-.cl-waitlist-turnstile {
-  min-height: 65px;
+.cl-waitlist-turnstile,
+#cfTurnstile {
+  min-height: 0;
+  margin: 0;
+}
+
+.cl-waitlist-turnstile.is-interactive,
+#cfTurnstile.is-interactive {
+  margin: 8px 0 12px;
 }
 
 .cl-waitlist-actions {
@@ -887,11 +894,6 @@
 .cl-privacidad a {
   color: var(--blue);
   font-weight: 700;
-}
-
-#cfTurnstile {
-  margin: 8px 0 12px;
-  min-height: 65px;
 }
 
 .cl-legal {

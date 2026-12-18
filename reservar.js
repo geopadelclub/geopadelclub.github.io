@@ -23,10 +23,21 @@ let mis = { tel: "", codigo: "", nombre: "" };
 let cuenta = null;
 let slotsDia = [];
 let reqHuecos = 0;
+let reqWaitlist = 0;
+let reqConfirmar = 0;
 let cacheHuecos = { fecha: null, t: 0, data: null };
 let waitlistHora = null;
 let ultimaReserva = null;
-let ts = { id: null, token: "", hostId: null };
+let ts = {
+  id: null,
+  token: "",
+  hostId: null,
+  executing: false,
+  interactive: false,
+  onError: null,
+  seq: 0,
+  cancelWait: null,
+};
 const TTL_HUECOS = 3e4;
 let modReserva = null;
 let modSlotsCache = [];
@@ -50,17 +61,25 @@ function fechaDesdeISO(iso) {
 const fechaWeb = (iso) => fechaBonita(iso, true);
 const idioma = () =>
   typeof _idioma !== "undefined" && _idioma === "en" ? "en-GB" : "es-ES";
-const antMin = () =>
-  Number.isFinite(Number(cfg.anticipacion_min))
-    ? Number(cfg.anticipacion_min)
-    : 30;
+const antMin = () => {
+  const raw = cfg.anticipacion_min;
+  if (typeof raw !== "number" && typeof raw !== "string") return 30;
+  if (typeof raw === "string" && raw.trim() === "") return 30;
+  const n = Number(raw);
+  return Number.isFinite(n) ? n : 30;
+};
 function antelacionParaHora(fecha, hora) {
   const base = antMin();
   const slotObj =
     (fecha === sel.fecha ? slotsDia || [] : []).find((s) => s.hora === hora) ||
     (modSlotsCache || []).find((s) => s.hora === hora);
-  if (slotObj && Number.isFinite(Number(slotObj.antelacion_min))) {
-    return Number(slotObj.antelacion_min);
+  const raw = slotObj ? slotObj.antelacion_min : null;
+  if (
+    typeof raw === "number" ||
+    (typeof raw === "string" && raw.trim() !== "")
+  ) {
+    const n = Number(raw);
+    if (Number.isFinite(n)) return n;
   }
   return base;
 }
@@ -76,6 +95,35 @@ function textoAntelacion(fecha = sel.fecha, hora = sel.hora) {
   const mins = fecha && hora ? antelacionParaHora(fecha, hora) : antMin();
   return t("reservar.antelacion", { min: duracionTxt(mins) });
 }
+function setTurnstileHint(texto) {
+  if (!ts.hostId) return;
+  const host = document.getElementById(ts.hostId);
+  if (host) host.classList.toggle("is-interactive", !!texto);
+  const el = document.getElementById(ts.hostId + "Hint");
+  if (!el) return;
+  el.textContent = texto || "";
+  el.hidden = !texto;
+}
+
+function cancelarEsperaTurnstile() {
+  ts.seq += 1;
+  ts.executing = false;
+  ts.interactive = false;
+  ts.onError = null;
+  if (ts.cancelWait) {
+    const cancelar = ts.cancelWait;
+    ts.cancelWait = null;
+    cancelar();
+  }
+  setTurnstileHint("");
+}
+
+function limpiarEstadoTurnstile() {
+  cancelarEsperaTurnstile();
+  ts.id = null;
+  ts.token = "";
+}
+
 function iniciarTurnstile(hostId) {
   if (!TURNSTILE_SITEKEY) return;
   if (ts.id !== null && ts.hostId === hostId) return;
@@ -83,8 +131,9 @@ function iniciarTurnstile(hostId) {
     try {
       window.turnstile.remove(ts.id);
     } catch (e) {}
-    ts.id = null;
-    ts.token = "";
+    limpiarEstadoTurnstile();
+  } else if (ts.hostId && ts.hostId !== hostId) {
+    limpiarEstadoTurnstile();
   }
   ts.hostId = hostId;
   const host = document.getElementById(hostId);
@@ -95,14 +144,35 @@ function iniciarTurnstile(hostId) {
     try {
       ts.id = window.turnstile.render("#" + ts.hostId, {
         sitekey: TURNSTILE_SITEKEY,
+        execution: "execute",
+        appearance: "interaction-only",
         callback: (token) => {
           ts.token = token;
+          ts.executing = false;
+          ts.interactive = false;
+          setTurnstileHint("");
+        },
+        "before-interactive-callback": () => {
+          ts.interactive = true;
+          setTurnstileHint(t("reservar.captcha.pendiente"));
+          const h = ts.hostId ? document.getElementById(ts.hostId) : null;
+          if (h) h.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        },
+        "after-interactive-callback": () => {
+          ts.interactive = false;
+          setTurnstileHint("");
         },
         "expired-callback": () => {
           ts.token = "";
+          ts.executing = false;
+          ts.interactive = false;
         },
         "error-callback": () => {
           ts.token = "";
+          ts.executing = false;
+          ts.interactive = false;
+          setTurnstileHint("");
+          if (ts.onError) ts.onError();
         },
       });
     } catch (e) {
@@ -110,16 +180,25 @@ function iniciarTurnstile(hostId) {
     }
   };
   if (window.turnstile) render();
-  else if (!document.querySelector('script[src*="turnstile/v0/api.js"]')) {
-    const s = document.createElement("script");
-    s.src =
-      "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
-    s.async = true;
-    s.onload = render;
-    document.head.appendChild(s);
+  else {
+    const existente = document.querySelector(
+      'script[src*="turnstile/v0/api.js"]',
+    );
+    if (existente) {
+      existente.addEventListener("load", render, { once: true });
+    } else {
+      const s = document.createElement("script");
+      s.src =
+        "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+      s.async = true;
+      s.onload = render;
+      document.head.appendChild(s);
+    }
   }
 }
+
 function reiniciarTurnstile() {
+  cancelarEsperaTurnstile();
   ts.token = "";
   if (window.turnstile && ts.id !== null) {
     try {
@@ -127,22 +206,75 @@ function reiniciarTurnstile() {
     } catch (e) {}
   }
 }
-async function esperarTokenTurnstile(timeoutMs = 15000) {
+
+async function esperarTokenTurnstile(timeoutMs = 20000, seq = null) {
+  if (ts.cancelWait) {
+    const cancelar = ts.cancelWait;
+    ts.cancelWait = null;
+    cancelar();
+  }
+  const miSeq = seq !== null ? seq : ++ts.seq;
   if (ts.token) return ts.token;
-  return new Promise((resolve) => {
-    const start = Date.now();
-    const iv = setInterval(() => {
-      if (ts.token) {
-        clearInterval(iv);
-        resolve(ts.token);
-      } else if (Date.now() - start > timeoutMs) {
-        clearInterval(iv);
-        resolve("");
+  const lanzar = () => {
+    if (ts.seq !== miSeq) return;
+    if (window.turnstile && ts.id !== null && !ts.executing) {
+      try {
+        ts.executing = true;
+        window.turnstile.execute(ts.id);
+      } catch (e) {
+        ts.executing = false;
       }
+    }
+  };
+  lanzar();
+  return new Promise((resolve) => {
+    let elapsed = 0;
+    const inicioTotal = Date.now();
+    let errored = false;
+    let terminado = false;
+    let iv = null;
+    const finalizar = (valor) => {
+      if (terminado) return;
+      terminado = true;
+      if (iv !== null) {
+        clearInterval(iv);
+        iv = null;
+      }
+      if (ts.seq === miSeq) {
+        ts.onError = null;
+        ts.cancelWait = null;
+      }
+      resolve(valor);
+    };
+    ts.onError = () => {
+      errored = true;
+    };
+    ts.cancelWait = () => finalizar("");
+    iv = setInterval(() => {
+      if (ts.seq !== miSeq) {
+        finalizar("");
+        return;
+      }
+      if (ts.token) {
+        finalizar(ts.token);
+        return;
+      }
+      if (errored) {
+        finalizar("");
+        return;
+      }
+      if (!ts.interactive) elapsed += 200;
+      if (elapsed > timeoutMs || Date.now() - inicioTotal > 120000) {
+        ts.executing = false;
+        ts.interactive = false;
+        setTurnstileHint("");
+        finalizar("");
+        return;
+      }
+      lanzar();
     }, 200);
   });
 }
-
 async function llamarEdge(accion, args, timeoutMs = 20000) {
   const ctrl = new AbortController();
   const tid = setTimeout(() => ctrl.abort(), timeoutMs);
@@ -533,8 +665,8 @@ function renderHuecos() {
     })
     .join("");
 }
-
 function abrirWaitlist(hora) {
+  reqWaitlist += 1;
   waitlistHora = hora;
   if (ts.hostId === "cfTurnstileWaitlist") {
     if (ts.id !== null) {
@@ -542,8 +674,7 @@ function abrirWaitlist(hora) {
         window.turnstile.remove(ts.id);
       } catch (e) {}
     }
-    ts.id = null;
-    ts.token = "";
+    limpiarEstadoTurnstile();
     ts.hostId = null;
   }
   const form = document.getElementById("clWaitlistForm");
@@ -556,6 +687,7 @@ function abrirWaitlist(hora) {
       <label for="clWaitlistTel">${t("reservar.telefono")}</label>
       <input type="tel" id="clWaitlistTel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="600 123 456" />
     </div>
+    <p id="cfTurnstileWaitlistHint" class="cl-hint-info" aria-live="polite" hidden></p>
     <div id="cfTurnstileWaitlist" class="cl-waitlist-turnstile" hidden></div>
     <div class="cl-waitlist-actions">
       <button type="button" class="btn-add blue" id="clWaitlistEnviar">${t("reservar.waitlist.enviar")}</button>
@@ -584,7 +716,18 @@ function abrirWaitlist(hora) {
   }, 100);
 }
 function cerrarWaitlist() {
+  reqWaitlist += 1;
   waitlistHora = null;
+  const btnEnviar = document.getElementById("clWaitlistEnviar");
+  if (btnEnviar && btnEnviar.disabled) setBusy(btnEnviar, false);
+  const btnCancel = document.getElementById("clWaitlistCancelar");
+  if (btnCancel) btnCancel.disabled = false;
+  if (
+    ts.hostId === "cfTurnstileWaitlist" &&
+    (ts.executing || ts.interactive || ts.token || ts.cancelWait)
+  ) {
+    reiniciarTurnstile();
+  }
   const form = document.getElementById("clWaitlistForm");
   if (form) form.hidden = true;
 }
@@ -592,7 +735,8 @@ async function enviarWaitlist() {
   const telInput = document.getElementById("clWaitlistTel");
   const msg = document.getElementById("clWaitlistMsg");
   const btn = document.getElementById("clWaitlistEnviar");
-  if (!telInput || !msg || !btn) return;
+  const btnCancel = document.getElementById("clWaitlistCancelar");
+  if (!telInput || !msg || !btn || btn.disabled) return;
   const raw = telInput.value.trim();
   if (!telefonoValido(raw)) {
     msg.style.color = "var(--red)";
@@ -600,37 +744,52 @@ async function enviarWaitlist() {
     return;
   }
   if (!waitlistHora) return;
-  const token = await esperarTokenTurnstile();
-  if (!token) {
-    msg.style.color = "var(--red)";
-    msg.textContent = t("reservar.toast.captcha");
-    return;
-  }
+  const horaEnviar = waitlistHora;
+  const fechaEnviar = sel.fecha;
+  const durEnviar = sel.dur;
+  const miReq = ++reqWaitlist;
+  const miTsSeq = ++ts.seq;
+  msg.textContent = "";
   setBusy(btn, true, SPIN + t("reservar.waitlist.enviando"));
   try {
+    const token = await esperarTokenTurnstile(20000, miTsSeq);
+    if (miReq !== reqWaitlist || ts.seq !== miTsSeq) return;
+    if (!token) {
+      msg.style.color = "var(--red)";
+      msg.textContent = t("reservar.toast.captcha");
+      return;
+    }
+    if (btnCancel) btnCancel.disabled = true;
     const res = await llamarEdge("lista_espera", {
-      p_fecha: sel.fecha,
-      p_hora: waitlistHora,
-      p_duracion: sel.dur,
+      p_fecha: fechaEnviar,
+      p_hora: horaEnviar,
+      p_duracion: durEnviar,
       p_telefono: normalizarTelefono(raw),
       turnstile: token,
     });
     if (!res || !res.ok) {
-      msg.style.color = "var(--red)";
-      msg.textContent = t("reservar.waitlist.error") + textoError(res);
-      reiniciarTurnstile();
+      if (miReq === reqWaitlist && msg.isConnected) {
+        msg.style.color = "var(--red)";
+        msg.textContent = t("reservar.waitlist.error") + textoError(res);
+      }
       return;
     }
     toast(t("reservar.waitlist.saved"));
-    cerrarWaitlist();
+    if (miReq === reqWaitlist) cerrarWaitlist();
   } catch (e) {
-    errorRed(e);
+    if (miReq === reqWaitlist) errorRed(e);
   } finally {
-    setBusy(btn, false);
-    reiniciarTurnstile();
+    if (btn.isConnected && miReq === reqWaitlist && btn.disabled) {
+      setBusy(btn, false);
+    }
+    if (btnCancel && btnCancel.isConnected && miReq === reqWaitlist) {
+      btnCancel.disabled = false;
+    }
+    if (ts.seq === miTsSeq) {
+      reiniciarTurnstile();
+    }
   }
 }
-
 function renderSelectorPistasStep2() {
   const disponibles = sel.pistasDisponibles || [];
   if (!disponibles.length) return "";
@@ -767,6 +926,17 @@ function renderBloques() {
   }
 }
 function volverPaso1() {
+  reqConfirmar += 1;
+  const btnConfirmar = document.getElementById("btnConfirmar");
+  if (btnConfirmar && btnConfirmar.disabled) setBusy(btnConfirmar, false);
+  const btnVolver = document.getElementById("btnVolverPaso1");
+  if (btnVolver) btnVolver.disabled = false;
+  if (
+    ts.hostId === "cfTurnstile" &&
+    (ts.executing || ts.interactive || ts.token || ts.cancelWait)
+  ) {
+    reiniciarTurnstile();
+  }
   document.getElementById("cardStep2").hidden = true;
   document.getElementById("cardDatos").hidden = false;
   setStep(1);
@@ -779,6 +949,17 @@ function volverPaso1() {
   }, 350);
 }
 function resetFlujo() {
+  reqConfirmar += 1;
+  const btnConfirmar = document.getElementById("btnConfirmar");
+  if (btnConfirmar && btnConfirmar.disabled) setBusy(btnConfirmar, false);
+  const btnVolver = document.getElementById("btnVolverPaso1");
+  if (btnVolver) btnVolver.disabled = false;
+  if (
+    ts.hostId === "cfTurnstile" &&
+    (ts.executing || ts.interactive || ts.token || ts.cancelWait)
+  ) {
+    reiniciarTurnstile();
+  }
   flujo.fase = "tel";
   flujo.codigo = "";
   flujo.nombre = "";
@@ -883,30 +1064,52 @@ async function confirmarReserva() {
     codigo = c1;
   }
   const btn = document.getElementById("btnConfirmar");
+  const btnVolver = document.getElementById("btnVolverPaso1");
+  if (!btn || btn.disabled) return;
+  const fechaEnviar = sel.fecha;
+  const horaEnviar = sel.hora;
+  const durEnviar = sel.dur;
+  const pistasEnviar = sel.pistasSeleccionadas.length
+    ? [...sel.pistasSeleccionadas]
+    : undefined;
+  const numPistasEnviar = pistasEnviar
+    ? pistasEnviar.length
+    : sel.numPistas || 1;
+  const telEnviar = flujo.tel;
+  const consentimiento =
+    flujo.fase === "nuevo" && document.getElementById("clConsent").checked;
+  const miReq = ++reqConfirmar;
+  const miTsSeq = TURNSTILE_SITEKEY ? ++ts.seq : null;
   setBusy(btn, true, SPIN + t("reservar.booking"));
   try {
-    const token = TURNSTILE_SITEKEY ? await esperarTokenTurnstile() : "";
+    const token = TURNSTILE_SITEKEY
+      ? await esperarTokenTurnstile(20000, miTsSeq)
+      : "";
+    if (
+      miReq !== reqConfirmar ||
+      (miTsSeq !== null && ts.seq !== miTsSeq)
+    ) {
+      return;
+    }
     if (TURNSTILE_SITEKEY && !token) {
       toast(t("reservar.toast.captcha"), "warn");
       return;
     }
-    const pistasEnviar = sel.pistasSeleccionadas.length
-      ? sel.pistasSeleccionadas
-      : undefined;
+    if (btnVolver) btnVolver.disabled = true;
     const res = await llamarEdge("reservar", {
-      p_telefono: flujo.tel,
+      p_telefono: telEnviar,
       p_nombre: nombre,
       p_codigo: codigo,
-      p_fecha: sel.fecha,
-      p_hora: sel.hora,
-      p_duracion: sel.dur,
-      p_num_pistas: pistasEnviar ? pistasEnviar.length : sel.numPistas || 1,
+      p_fecha: fechaEnviar,
+      p_hora: horaEnviar,
+      p_duracion: durEnviar,
+      p_num_pistas: numPistasEnviar,
       p_pistas: pistasEnviar,
       turnstile: token,
-      consentimiento:
-        flujo.fase === "nuevo" && document.getElementById("clConsent").checked,
+      consentimiento,
     });
     if (!res || !res.ok) {
+      if (miReq !== reqConfirmar) return;
       console.error("[reservar] respuesta fallida:", res);
       toast(textoError(res), "err");
       if (
@@ -935,14 +1138,15 @@ async function confirmarReserva() {
     flujo.fase = "listo";
     flujo.nombre = arr[0].nombre;
     flujo.codigo = codigo;
-    cuenta = { ident: flujo.tel, codigo, nombre: arr[0].nombre };
+    cuenta = { ident: telEnviar, codigo, nombre: arr[0].nombre };
     if (res.email) flujo.email = res.email;
     mostrarExito(arr);
   } catch (err) {
+    if (miReq !== reqConfirmar) return;
     const msg = String((err && err.message) || "");
     if (/antelacion_insuficiente/i.test(msg)) {
       toast(
-        textoAntelacion(sel.fecha, sel.hora) + t("reservar.antelacion-llama"),
+        textoAntelacion(fechaEnviar, horaEnviar) + t("reservar.antelacion-llama"),
         "err",
       );
       sel.hora = null;
@@ -963,8 +1167,15 @@ async function confirmarReserva() {
       errorRed(err);
     }
   } finally {
-    setBusy(btn, false);
-    reiniciarTurnstile();
+    if (miReq === reqConfirmar && btn.disabled) {
+      setBusy(btn, false);
+    }
+    if (miReq === reqConfirmar && btnVolver) {
+      btnVolver.disabled = false;
+    }
+    if (miTsSeq !== null && ts.seq === miTsSeq) {
+      reiniciarTurnstile();
+    }
   }
 }
 function mostrarExito(reservas) {

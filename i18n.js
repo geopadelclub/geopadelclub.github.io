@@ -14,6 +14,8 @@ const I18N = {
     "hero.subtitulo":
       "Consulta disponibilidad al instante, elige tu hora y juega. El pago se realiza cómodamente en el club.",
     "hero.cta": "Reservar pista ahora",
+	"reservar.captcha.pendiente":
+  "Verificación de seguridad: completa la casilla para terminar. Se enviará automáticamente al marcarla.",
     "hero.verTienda": "Ver la tienda",
     "hero.benefit1": "9 pistas",
     "hero.benefit2": "Pago en el club",
@@ -346,6 +348,8 @@ const I18N = {
     "pista3.titulo": "Courts 2 to 9",
     "pista3.texto":
       "The rest of our courts, maintained daily in perfect condition.",
+	  "reservar.captcha.pendiente":
+  "Security check: complete the box to finish. Your request will be sent automatically once checked.",
     "bar.titulo": "Bar Area",
     "bar.texto":
       "Have a beer with your tapa while watching the best padel matches on TV or listening to music.",
