@@ -292,6 +292,7 @@ async function mostrarPanelAdmin() {
     iniciarRecordatorioFichaje();
   await cargarDatosGlobales();
   if (typeof entrarResumen === "function") await entrarResumen();
+  if (!esEntrenador() && typeof cargarTurnos === "function") cargarTurnos(!0);
 }
 
 function aplicarPermisosRol() {
@@ -474,6 +475,14 @@ const refrescar = {
   deudas: debounce(() => cargarDeudas(), 500),
   limpiezas: debounce(() => cargarLimpiezas(!1), 500),
   clientes: debounce(() => cargarClientes(), 800),
+  turnos: debounce(() => {
+    if (
+      usuarioSesion &&
+      !esEntrenador() &&
+      typeof cargarTurnos === "function"
+    )
+      cargarTurnos(!0);
+  }, 500),
 };
 const _cancelacionesAvisadas = new Set();
 function avisarCancelacionWeb(e) {
@@ -556,12 +565,23 @@ function iniciarSuscripcionRealtime() {
       { event: "*", schema: "public", table: "bloqueos_pistas" },
       refrescar.reservas,
     )
+    .on(
+      "postgres_changes",
+      { event: "*", schema: "public", table: "turnos" },
+      refrescar.turnos,
+    )
+    .on(
+      "postgres_changes",
+      { event: "*", schema: "public", table: "turnos_peticiones" },
+      refrescar.turnos,
+    )
     .subscribe((e) => {
       if (e === "SUBSCRIBED") {
         mostrarFlashSync();
         if (canalConError) {
           canalConError = !1;
           cargarDatosGlobales();
+          refrescar.turnos();
         }
       } else if (e === "CHANNEL_ERROR" || e === "TIMED_OUT") canalConError = !0;
     });
@@ -627,8 +647,10 @@ document.addEventListener("visibilitychange", () => {
     toast("La sesión ha caducado. Vuelve a entrar.", "warn");
     return;
   }
-  if (navigator.onLine && Date.now() - _ultimaCargaDatos > RECARGA_DATOS_MIN_MS)
+  if (navigator.onLine && Date.now() - _ultimaCargaDatos > RECARGA_DATOS_MIN_MS) {
     cargarDatosGlobales();
+    refrescar.turnos();
+  }
 });
 const SUB_DEFAULT = { ventas: "tienda", equipo: "fichajes" },
   SUB_TABS = {
@@ -638,6 +660,7 @@ const SUB_DEFAULT = { ventas: "tienda", equipo: "fichajes" },
     facturas: "ventas",
     fichajes: "equipo",
     limpieza: "equipo",
+    turnos: "equipo",
   };
 function cambiarPestana(tabName) {
   if (SUB_DEFAULT[tabName]) tabName = SUB_DEFAULT[tabName];
@@ -682,6 +705,7 @@ function cambiarPestana(tabName) {
     facturas: "Facturas",
     fichajes: "Fichaje",
     limpieza: "Limpieza",
+    turnos: "Turnos",
     ajustes: "Ajustes",
   };
   document.title = "Geopadel · " + (titulos[tabName] || "Panel");
@@ -716,6 +740,8 @@ function cambiarPestana(tabName) {
       }
       if (typeof entrarFichajes === "function") entrarFichajes();
     }
+    if (tabName === "turnos" && typeof cargarTurnos === "function")
+      cargarTurnos(!0);
     if (tabName === "reservas") {
       scrollAhoraPendiente = !0;
       renderizarCuadrantePlaytomic(datosLocales.reservas || []);

@@ -43,6 +43,7 @@
     <link rel="stylesheet" href="panel.css" />
     <link rel="stylesheet" href="facturas.css" />
     <link rel="stylesheet" href="print.css" />
+    <link rel="stylesheet" href="turnos.css" />
     <script defer src="config.js"></script>
     <script defer src="utils.js"></script>
     <script defer src="acciones.js"></script>
@@ -56,6 +57,7 @@
     <script defer src="bar.js"></script>
     <script defer src="caja.js"></script>
     <script defer src="tarifas.js"></script>
+	<script defer src="turnos.js"></script>
     <script defer src="gestion.js"></script>
     <script defer src="copia-zip.js"></script>
     <script defer src="copia.js"></script>
@@ -1426,6 +1428,22 @@
             >
               <i class="ri-time-line" aria-hidden="true"></i>Fichaje
             </button>
+			<button
+              type="button"
+              id="subnav-turnos"
+              class="subnav-btn"
+              data-tab="turnos"
+              role="tab"
+              aria-selected="false"
+              aria-controls="sub-turnos"
+              tabindex="-1"
+            >
+              <i class="ri-calendar-event-line" aria-hidden="true"></i>Turnos<span
+                id="badgeTurnosPeticiones"
+                class="turnos-badge"
+                hidden
+              >0</span>
+            </button>
             <button
               type="button"
               id="subnav-limpieza"
@@ -1700,6 +1718,94 @@
                 <i class="ri-download-2-line" aria-hidden="true"></i>Exportar
                 todas las limpiezas (CSV)
               </button>
+            </div>
+          </div>
+		  <div
+            id="sub-turnos"
+            class="subtab-content"
+            role="tabpanel"
+            aria-labelledby="subnav-turnos"
+            tabindex="0"
+            hidden
+          >
+            <div class="card" id="cardTurnosPeticiones" hidden>
+              <div class="card-head">
+                <h3>
+                  <i class="ri-arrow-left-right-line" aria-hidden="true"></i>Cambios y cesiones
+                </h3>
+                <button
+                  type="button"
+                  class="btn-add gray"
+                  id="btnTurnosToggleHistorial"
+                  hidden
+                >
+                  Ver historial
+                </button>
+              </div>
+              <div id="turnosPeticionesLista" class="pet-lista"></div>
+            </div>
+
+            <div class="card" id="cardTurnosCalendario">
+              <div class="turnos-header-bar">
+                <div class="turnos-mes-nav">
+                  <button
+                    type="button"
+                    class="btn-playtomic-nav"
+                    id="btnTurnosMesAnt"
+                    aria-label="Mes anterior"
+                  >
+                    <i class="ri-arrow-left-s-line" aria-hidden="true"></i>
+                  </button>
+                  <span id="turnosMesTitulo" class="turnos-mes-titulo">—</span>
+                  <button
+                    type="button"
+                    class="btn-playtomic-nav"
+                    id="btnTurnosMesSig"
+                    aria-label="Mes siguiente"
+                  >
+                    <i class="ri-arrow-right-s-line" aria-hidden="true"></i>
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-playtomic-nav"
+                    id="btnTurnosMesHoy"
+                  >
+                    Hoy
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-playtomic-nav"
+                    id="btnTurnosRefrescar"
+                    aria-label="Recargar turnos"
+                  >
+                    <i class="ri-refresh-line" aria-hidden="true"></i>
+                  </button>
+                </div>
+                <div class="turnos-actions-top">
+                  <button
+                    type="button"
+                    class="btn-add blue"
+                    id="btnGenerarTurnosMes"
+                    style="display: none"
+                  >
+                    <i class="ri-calendar-check-line" aria-hidden="true"></i>Generar plantilla del mes
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-add"
+                    id="btnNuevoTurno"
+                    style="display: none"
+                  >
+                    <i class="ri-add-line" aria-hidden="true"></i>Nuevo turno
+                  </button>
+                </div>
+              </div>
+
+              <div id="turnosResumen" class="turnos-resumen-grid"></div>
+              <div id="turnosFiltros" class="turnos-filtros"></div>
+              <div id="turnosCalendario">
+                <p class="limp-leyenda text-center">Cargando turnos...</p>
+              </div>
             </div>
           </div>
         </section>
@@ -2167,6 +2273,120 @@
           </button>
         </div>
       </form>
+    </dialog>
+	<dialog id="modalTurno" class="modal-overlay" aria-labelledby="modalTurnoTitulo">
+      <div class="modal-card-double small">
+        <div class="modal-header-bar">
+          <h4><span class="gp-modal-brand">GEOPADEL</span> · <span id="modalTurnoTitulo">Turno</span></h4>
+          <button type="button" class="modal-close" data-close-dialog="modalTurno" aria-label="Cerrar">
+            <i class="ri-close-line" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div class="modal-single-body">
+          <div class="modal-section-box">
+            <div class="turnos-form-grid">
+              <label>Fecha<input type="date" id="turnoFecha" /></label>
+              <label>Tipo
+                <select id="turnoTipo">
+                  <option value="manana">Mañana</option>
+                  <option value="tarde">Tarde</option>
+                  <option value="refuerzo">Refuerzo</option>
+                  <option value="viernes_tarde">Viernes tarde</option>
+                  <option value="finde">Fin de semana</option>
+                  <option value="festivo">Festivo</option>
+                  <option value="extra">Extra</option>
+                </select>
+              </label>
+              <label>Hora inicio<input type="time" id="turnoHoraIni" step="1800" /></label>
+              <label>Hora fin<input type="time" id="turnoHoraFin" step="1800" /></label>
+              <label class="span2">Asignado a<select id="turnoUsuario"></select></label>
+              <label class="span2">Notas (opcional)<input type="text" id="turnoNotas" maxlength="300" /></label>
+            </div>
+            <div id="msgModalTurno" class="msg-inline" aria-live="polite"></div>
+          </div>
+        </div>
+        <div class="modal-footer-bar">
+          <button type="button" id="btnBorrarTurnoModal" class="btn-add danger" style="margin-right:auto;display:none">Borrar</button>
+          <button type="button" class="btn-add gray" data-close-dialog="modalTurno">Cancelar</button>
+          <button type="button" id="btnGuardarTurno" class="btn-add blue">Guardar</button>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="modalGenerarTurnos" class="modal-overlay" aria-labelledby="modalGenTurnosTit">
+      <div class="modal-card-double small">
+        <div class="modal-header-bar">
+          <h4><span class="gp-modal-brand">GEOPADEL</span> · <span id="modalGenTurnosTit">Generar plantilla del mes</span></h4>
+          <button type="button" class="modal-close" data-close-dialog="modalGenerarTurnos" aria-label="Cerrar">
+            <i class="ri-close-line" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div class="modal-single-body">
+          <div class="modal-section-box">
+            <div class="turnos-form-grid">
+              <label>Mes<input type="month" id="genMes" /></label>
+              <label>Mañanas semana 1
+                <select id="genJefaSemana1">
+                  <option value="Silvia">Silvia</option>
+                  <option value="Patry">Patry</option>
+                </select>
+              </label>
+              <label>Viernes tarde desde<input type="time" id="genVieIni" step="1800" /></label>
+              <label>Viernes tarde hasta<input type="time" id="genVieFin" step="1800" /></label>
+              <label>Refuerzo L–J desde<input type="time" id="genRefIni" step="1800" /></label>
+              <label>Refuerzo L–J hasta<input type="time" id="genRefFin" step="1800" /></label>
+            </div>
+            <p id="genSugerenciaTxt" class="limp-leyenda" style="margin-top:8px"></p>
+            <label class="turnos-check">
+              <input type="checkbox" id="genIncluirRefuerzos" checked />
+              Incluir refuerzos L–M (Omar) y X–J (Javi)
+            </label>
+            <label class="turnos-check">
+              <input type="checkbox" id="genSobrescribir" />
+              Sobrescribir días que ya tengan turnos en ese mes
+            </label>
+            <div id="msgGenerarTurnos" class="msg-inline" aria-live="polite"></div>
+          </div>
+        </div>
+        <div class="modal-footer-bar">
+          <button type="button" class="btn-add gray" data-close-dialog="modalGenerarTurnos">Cancelar</button>
+          <button type="button" id="btnConfirmarGenerarTurnos" class="btn-add blue">Generar</button>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="modalPeticionTurno" class="modal-overlay" aria-labelledby="modalPetTurnoTit">
+      <div class="modal-card-double small">
+        <div class="modal-header-bar">
+          <h4><span class="gp-modal-brand">GEOPADEL</span> · <span id="modalPetTurnoTit">Cambiar o ceder turno</span></h4>
+          <button type="button" class="modal-close" data-close-dialog="modalPeticionTurno" aria-label="Cerrar">
+            <i class="ri-close-line" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div class="modal-single-body">
+          <div class="modal-section-box">
+            <p class="limp-leyenda">Tu turno: <b id="petOrigenResumen">—</b></p>
+            <label>Qué quieres hacer
+              <select id="petTipo">
+                <option value="cambio">Intercambiar por otro turno</option>
+                <option value="cesion">Ceder este turno</option>
+              </select>
+            </label>
+            <div id="petBoxCambio">
+              <label>Turno del compañero<select id="petTurnoDestino"></select></label>
+            </div>
+            <div id="petBoxCesion" style="display:none">
+              <label>Destinatario<select id="petCesionDestino"></select></label>
+            </div>
+            <label>Nota (opcional)<input type="text" id="petMotivo" maxlength="300" /></label>
+            <div id="msgPeticionTurno" class="msg-inline" aria-live="polite"></div>
+          </div>
+        </div>
+        <div class="modal-footer-bar">
+          <button type="button" class="btn-add gray" data-close-dialog="modalPeticionTurno">Cancelar</button>
+          <button type="button" id="btnEnviarPeticionTurno" class="btn-add blue">Enviar petición</button>
+        </div>
+      </div>
     </dialog>
     <div id="printArea" aria-hidden="true"></div>
   </body>

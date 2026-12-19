@@ -1,0 +1,966 @@
+/* © Geopadel · Turnos del equipo */
+(() => {
+  "use strict";
+
+  const NOMBRES_DOW = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
+  const ETIQ_TIPO = {
+    manana: "Mañana",
+    tarde: "Tarde",
+    refuerzo: "Refuerzo",
+    viernes_tarde: "Vie. tarde",
+    finde: "Finde",
+    festivo: "Festivo",
+    extra: "Extra",
+  };
+
+  const state = {
+    iniciado: false,
+    cargando: false,
+    yo: null, // { usuario, nombre, rol, es_jefa }
+    equipo: [], // [{ usuario, nombre, rol }]
+    anio: 0,
+    mes: 0, // 1..12
+    turnos: [],
+    festivos: new Map(), // fecha -> texto
+    peticiones: [],
+    filtro: "todos", // 'todos' | 'huecos' | 'mios' | usuario
+    mostrarHistorial: false,
+    editId: null,
+    petOrigenId: null,
+    _reloadPending: false,
+  };
+
+  function pad2(n) {
+    return String(n).padStart(2, "0");
+  }
+
+  function rangoMes(anio, mes) {
+    const ultimo = new Date(Date.UTC(anio, mes, 0)).getUTCDate();
+    return {
+      inicio: `${anio}-${pad2(mes)}-01`,
+      fin: `${anio}-${pad2(mes)}-${pad2(ultimo)}`,
+      ultimo,
+    };
+  }
+
+  function diaSemanaLun0(iso) {
+    const [y, m, d] = iso.split("-").map(Number);
+    return (new Date(Date.UTC(y, m - 1, d, 12)).getUTCDay() + 6) % 7;
+  }
+
+  function tituloMes(anio, mes) {
+    return new Date(Date.UTC(anio, mes - 1, 15, 12)).toLocaleDateString(
+      "es-ES",
+      { month: "long", year: "numeric", timeZone: "UTC" },
+    );
+  }
+
+  function hhmm(t) {
+    return String(t || "").slice(0, 5);
+  }
+
+  function minTurno(t) {
+    return Math.max(0, timeToMin(t.hora_fin) - timeToMin(t.hora_inicio));
+  }
+
+  function fmtHoras(min) {
+    const h = Math.floor(min / 60);
+    const m = min % 60;
+    if (!m) return `${h} h`;
+    return `${h} h ${m} m`;
+  }
+
+  function textoFestivo(raw) {
+    if (!raw) return "Festivo";
+    if (typeof raw === "string") {
+      try {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object" && parsed.es) return parsed.es;
+      } catch (e) {}
+      return raw;
+    }
+    if (typeof raw === "object" && raw.es) return String(raw.es);
+    return "Festivo";
+  }
+
+  function mostrarMsg(id, txt, tipo = "err") {
+    const el = $(id);
+    if (!el) return;
+    el.textContent = txt || "";
+    el.className =
+      "msg-inline" + (txt ? (tipo === "ok" ? " msg-success" : " msg-error") : "");
+  }
+
+  async function asegurarPerfil() {
+    if (typeof supabaseClient === "undefined" || !supabaseClient) return null;
+    const { data, error } = await conReintento(() =>
+      supabaseClient.rpc("gp_turnos_yo"),
+    );
+    if (error) throw error;
+    const yo = Array.isArray(data) ? data[0] : data;
+    state.yo = yo || null;
+    return state.yo;
+  }
+
+  function actualizarVisibilidadAdmin() {
+    const esJefa = Boolean(state.yo && state.yo.es_jefa);
+    const btnGen = $("btnGenerarTurnosMes");
+    const btnNuevo = $("btnNuevoTurno");
+    if (btnGen) btnGen.style.display = esJefa ? "" : "none";
+    if (btnNuevo) btnNuevo.style.display = esJefa ? "" : "none";
+  }
+
+  function limpiarEstadoSinPermiso() {
+    state.turnos = [];
+    state.peticiones = [];
+    state.equipo = [];
+    state.festivos = new Map();
+    const badge = $("badgeTurnosPeticiones");
+    if (badge) {
+      badge.textContent = "0";
+      badge.hidden = true;
+    }
+    const cardPet = $("cardTurnosPeticiones");
+    if (cardPet) cardPet.hidden = true;
+    actualizarVisibilidadAdmin();
+  }
+
+  async function cargarTurnos(silencioso = false) {
+    if (!$("sub-turnos")) return;
+    if (typeof supabaseClient === "undefined" || !supabaseClient) return;
+
+    if (state.cargando) {
+      state._reloadPending = true;
+      return;
+    }
+    state.cargando = true;
+    const cont = $("turnosCalendario");
+    if (!silencioso && cont && !state.turnos.length) {
+      cont.innerHTML =
+        '<p class="limp-leyenda text-center">Cargando turnos...</p>';
+    }
+
+    try {
+      const yo = await asegurarPerfil();
+      if (!yo) {
+        limpiarEstadoSinPermiso();
+        if (cont) {
+          cont.innerHTML =
+            '<p class="limp-leyenda text-center">Esta sección es solo para dirección y trabajadores.</p>';
+        }
+        return;
+      }
+
+      if (!state.anio || !state.mes) {
+        const hoy = ahoraMadrid();
+        state.anio = hoy.y;
+        state.mes = hoy.m;
+      }
+
+      actualizarVisibilidadAdmin();
+      const { inicio, fin } = rangoMes(state.anio, state.mes);
+
+      const [resEq, resFest, resTurnos, resPet] = await Promise.all([
+        conReintento(() =>
+          supabaseClient
+            .from("usuarios")
+            .select("usuario, nombre, rol")
+            .eq("estado", "Activo")
+            .in("rol", ["Jefa", "Trabajador"])
+            .order("id"),
+        ),
+        conReintento(() =>
+          supabaseClient
+            .from("dias_festivos")
+            .select("fecha, nombre")
+            .gte("fecha", inicio)
+            .lte("fecha", fin),
+        ),
+        leerTodo(() =>
+          supabaseClient
+            .from("turnos")
+            .select("id, fecha, hora_inicio, hora_fin, tipo, usuario, notas")
+            .gte("fecha", inicio)
+            .lte("fecha", fin)
+            .order("fecha", { ascending: true })
+            .order("hora_inicio", { ascending: true })
+            .order("id", { ascending: true }),
+        ),
+        leerTodo(() =>
+          supabaseClient
+            .from("turnos_peticiones")
+            .select(
+              "id, tipo, estado, solicitante, destinatario, turno_origen_id, turno_destino_id, fecha_origen, tramo_origen, fecha_destino, tramo_destino, motivo, motivo_cierre, respondido_por, created_at, respondido_at",
+            )
+            .order("created_at", { ascending: false }),
+        ),
+      ]);
+
+      if (resEq.error) throw resEq.error;
+      if (resFest.error) throw resFest.error;
+      if (resTurnos.error) throw resTurnos.error;
+      if (resPet.error) throw resPet.error;
+
+      state.equipo = resEq.data || [];
+      state.festivos = new Map(
+        (resFest.data || []).map((f) => [f.fecha, textoFestivo(f.nombre)]),
+      );
+      state.turnos = resTurnos.data || [];
+      state.peticiones = resPet.data || [];
+
+      renderTodo();
+    } catch (err) {
+      console.error("Error cargando turnos:", err);
+      toast(err.message || "Error al cargar los turnos", "err");
+    } finally {
+      state.cargando = false;
+      if (state._reloadPending) {
+        state._reloadPending = false;
+        cargarTurnos(true);
+      }
+    }
+  }
+
+  function renderTodo() {
+    const tit = $("turnosMesTitulo");
+    if (tit) tit.textContent = tituloMes(state.anio, state.mes);
+
+    renderBadgePeticiones();
+    renderFiltros();
+    renderResumen();
+    renderPeticiones();
+    renderCalendario();
+  }
+
+  function renderBadgePeticiones() {
+    const badge = $("badgeTurnosPeticiones");
+    if (!badge || !state.yo) return;
+    const accionables = state.peticiones.filter((p) => {
+      if (p.estado !== "pendiente") return false;
+      if (p.destinatario === state.yo.usuario) return true;
+      if (p.destinatario === null && p.solicitante !== state.yo.usuario)
+        return true;
+      return false;
+    }).length;
+    badge.textContent = String(accionables);
+    badge.hidden = accionables === 0;
+  }
+
+  function renderFiltros() {
+    const wrap = $("turnosFiltros");
+    if (!wrap) return;
+    const botones = [
+      { id: "todos", label: "Todos" },
+      { id: "huecos", label: "Huecos libres" },
+      { id: "mios", label: "Mis turnos" },
+      ...state.equipo.map((u) => ({
+        id: u.usuario,
+        label: u.nombre || u.usuario,
+      })),
+    ];
+    wrap.innerHTML = botones
+      .map(
+        (b) =>
+          `<button type="button" class="btn-cat-filter ${state.filtro === b.id ? "active" : ""}" data-turno-filtro="${esc(b.id)}">${esc(b.label)}</button>`,
+      )
+      .join("");
+  }
+
+  function renderResumen() {
+    const wrap = $("turnosResumen");
+    if (!wrap) return;
+    const minutos = new Map(state.equipo.map((u) => [u.usuario, 0]));
+    let huecos = 0;
+
+    for (const t of state.turnos) {
+      if (!t.usuario) {
+        huecos++;
+      } else {
+        minutos.set(t.usuario, (minutos.get(t.usuario) || 0) + minTurno(t));
+      }
+    }
+
+    const cards = state.equipo.map((u) => {
+      const m = minutos.get(u.usuario) || 0;
+      return `<div class="turnos-stat"><span>${esc(u.nombre || u.usuario)}</span><b>${esc(fmtHoras(m))}</b></div>`;
+    });
+    cards.push(
+      `<div class="turnos-stat huecos"><span>Huecos sin asignar</span><b>${huecos}</b></div>`,
+    );
+    wrap.innerHTML = cards.join("");
+  }
+
+  function renderPeticiones() {
+    const card = $("cardTurnosPeticiones");
+    const cont = $("turnosPeticionesLista");
+    const btnHist = $("btnTurnosToggleHistorial");
+    if (!card || !cont || !state.yo) return;
+
+    const pendientes = state.peticiones.filter((p) => p.estado === "pendiente");
+    const historial = state.peticiones
+      .filter((p) => p.estado !== "pendiente")
+      .slice(0, 20);
+    const lista = state.mostrarHistorial
+      ? [...pendientes, ...historial]
+      : pendientes;
+
+    if (btnHist) {
+      btnHist.textContent = state.mostrarHistorial
+        ? "Solo pendientes"
+        : `Ver historial (${historial.length})`;
+      btnHist.hidden = historial.length === 0;
+    }
+
+    card.hidden = pendientes.length === 0 && historial.length === 0;
+    if (!lista.length) {
+      cont.innerHTML =
+        '<p class="limp-leyenda">No hay peticiones pendientes.</p>';
+      return;
+    }
+
+    cont.innerHTML = lista
+      .map((p) => {
+        const esSol = p.solicitante === state.yo.usuario;
+        const esDest = p.destinatario === state.yo.usuario;
+        const esAbierta = p.destinatario === null;
+        const esJefa = Boolean(state.yo.es_jefa);
+
+        const tagTipo =
+          p.tipo === "cambio"
+            ? '<span class="pet-tag">Cambio</span>'
+            : '<span class="pet-tag cesion">Cesión</span>';
+        const tagEst =
+          p.estado !== "pendiente"
+            ? `<span class="pet-tag ${esc(p.estado)}">${esc(p.estado)}</span>`
+            : "";
+
+        let desc = "";
+        if (p.tipo === "cambio") {
+          desc = `<b>${esc(p.solicitante)}</b> (${esc(fechaCorta(p.fecha_origen))} ${esc(p.tramo_origen)}) ↔ <b>${esc(p.destinatario)}</b> (${esc(fechaCorta(p.fecha_destino))} ${esc(p.tramo_destino)})`;
+        } else if (esAbierta) {
+          desc = `<b>${esc(p.solicitante)}</b> ofrece su turno del ${esc(fechaCorta(p.fecha_origen))} (${esc(p.tramo_origen)}) a cualquiera`;
+        } else {
+          desc = `<b>${esc(p.solicitante)}</b> cede a <b>${esc(p.destinatario)}</b> el ${esc(fechaCorta(p.fecha_origen))} (${esc(p.tramo_origen)})`;
+        }
+        if (p.motivo) {
+          desc += `<div class="limp-leyenda" style="margin-top:4px">Nota: ${esc(p.motivo)}</div>`;
+        }
+        if (p.motivo_cierre) {
+          desc += `<div class="limp-leyenda" style="margin-top:2px">${esc(p.motivo_cierre)}</div>`;
+        }
+
+        const btns = [];
+        if (p.estado === "pendiente") {
+          if (p.tipo === "cambio" && esDest) {
+            btns.push(
+              `<button type="button" class="btn-turno-mini tomar" data-pet-acc="aceptar" data-pet-id="${p.id}">Aceptar</button>`,
+              `<button type="button" class="btn-turno-mini danger" data-pet-acc="rechazar" data-pet-id="${p.id}">Rechazar</button>`,
+            );
+          } else if (p.tipo === "cesion") {
+            if (esDest || (esAbierta && !esSol)) {
+              btns.push(
+                `<button type="button" class="btn-turno-mini tomar" data-pet-acc="aceptar" data-pet-id="${p.id}">${esAbierta ? "Coger turno" : "Aceptar"}</button>`,
+              );
+            }
+            if (esDest || (esJefa && !esSol)) {
+              btns.push(
+                `<button type="button" class="btn-turno-mini danger" data-pet-acc="rechazar" data-pet-id="${p.id}">Rechazar</button>`,
+              );
+            }
+          }
+          if (esSol || esJefa) {
+            btns.push(
+              `<button type="button" class="btn-turno-mini" data-pet-acc="cancelar" data-pet-id="${p.id}">Cancelar</button>`,
+            );
+          }
+        }
+
+        return `
+          <div class="pet-item">
+            <div class="pet-info">${tagTipo}${tagEst}${desc}</div>
+            ${btns.length ? `<div class="pet-acciones">${btns.join("")}</div>` : ""}
+          </div>
+        `;
+      })
+      .join("");
+  }
+
+  function pasaFiltro(t) {
+    if (state.filtro === "todos") return true;
+    if (state.filtro === "huecos") return !t.usuario;
+    if (state.filtro === "mios")
+      return Boolean(state.yo && t.usuario === state.yo.usuario);
+    return t.usuario === state.filtro;
+  }
+
+  function renderCalendario() {
+    const cont = $("turnosCalendario");
+    if (!cont || !state.yo) return;
+
+    const hoyISO = ahoraMadrid().fecha;
+    const esJefa = Boolean(state.yo.es_jefa);
+    const { inicio, ultimo } = rangoMes(state.anio, state.mes);
+    const offsetInicio = diaSemanaLun0(inicio);
+
+    const porFecha = new Map();
+    for (const t of state.turnos) {
+      if (!pasaFiltro(t)) continue;
+      if (!porFecha.has(t.fecha)) porFecha.set(t.fecha, []);
+      porFecha.get(t.fecha).push(t);
+    }
+
+    const header = `<div class="turnos-cal-head">${NOMBRES_DOW.map((d) => `<div>${d}</div>`).join("")}</div>`;
+    const celdas = [];
+
+    for (let i = 0; i < offsetInicio; i++) {
+      celdas.push('<div class="turno-dia-pad" aria-hidden="true"></div>');
+    }
+
+    for (let dia = 1; dia <= ultimo; dia++) {
+      const iso = `${state.anio}-${pad2(state.mes)}-${pad2(dia)}`;
+      const dow = (offsetInicio + dia - 1) % 7;
+      const festNombre = state.festivos.get(iso);
+      const esPasado = iso < hoyISO;
+      const clases = ["turno-dia"];
+      if (dow >= 5) clases.push("finde");
+      if (festNombre) clases.push("festivo");
+      if (iso === hoyISO) clases.push("hoy");
+      if (esPasado) clases.push("pasado");
+
+      const delDia = porFecha.get(iso) || [];
+      const chips = delDia
+        .map((t) => {
+          const esHueco = !t.usuario;
+          const esMio = t.usuario === state.yo.usuario;
+          const chipCls = ["turno-chip", `tipo-${t.tipo}`];
+          if (esHueco) chipCls.push("es-hueco");
+          if (esMio) chipCls.push("es-mio");
+
+          const btns = [];
+          if (esHueco && !esPasado) {
+            btns.push(
+              `<button type="button" class="btn-turno-mini tomar" data-turno-tomar="${t.id}"><i class="ri-user-add-line" aria-hidden="true"></i>Apuntarme</button>`,
+            );
+          }
+          if (esMio && !esPasado) {
+            btns.push(
+              `<button type="button" class="btn-turno-mini" data-turno-pet="${t.id}"><i class="ri-arrow-left-right-line" aria-hidden="true"></i>Cambiar/Ceder</button>`,
+            );
+          }
+          if (esJefa) {
+            btns.push(
+              `<button type="button" class="btn-turno-mini" data-turno-edit="${t.id}" aria-label="Editar turno"><i class="ri-edit-line" aria-hidden="true"></i></button>`,
+              `<button type="button" class="btn-turno-mini danger" data-turno-del="${t.id}" aria-label="Borrar turno"><i class="ri-delete-bin-line" aria-hidden="true"></i></button>`,
+            );
+          }
+
+          return `
+            <div class="${chipCls.join(" ")}">
+              <div class="turno-chip-hora">
+                <span>${esc(hhmm(t.hora_inicio))}–${esc(hhmm(t.hora_fin))}</span>
+                <span class="turno-chip-tipo">${esc(ETIQ_TIPO[t.tipo] || t.tipo)}</span>
+              </div>
+              <div class="turno-chip-user">${esHueco ? "Libre" : esc(t.usuario)}</div>
+              ${t.notas ? `<div class="turno-chip-nota">${esc(t.notas)}</div>` : ""}
+              ${btns.length ? `<div class="turno-chip-btns">${btns.join("")}</div>` : ""}
+            </div>
+          `;
+        })
+        .join("");
+
+      const btnAddDia = esJefa
+        ? `<button type="button" class="turno-dia-add" data-turno-nuevo-fecha="${iso}" title="Añadir turno el ${esc(fechaCorta(iso))}" aria-label="Añadir turno el ${esc(fechaCorta(iso))}"><i class="ri-add-line" aria-hidden="true"></i></button>`
+        : "";
+
+      celdas.push(`
+        <div class="${clases.join(" ")}">
+          <div class="turno-dia-top">
+            <span class="turno-dia-num">${dia}<span class="turno-dia-dow">${NOMBRES_DOW[dow]}</span></span>
+            ${btnAddDia}
+          </div>
+          ${festNombre ? `<div class="turno-festivo-tag">${esc(festNombre)}</div>` : ""}
+          <div class="turno-lista">${chips || '<span class="limp-leyenda" style="font-size:11px">—</span>'}</div>
+        </div>
+      `);
+    }
+
+    cont.innerHTML = `${header}<div class="turnos-cal-grid">${celdas.join("")}</div>`;
+  }
+
+  function rellenarSelectEquipo(
+    selId,
+    incluirLibre = false,
+    excluirUsuario = null,
+  ) {
+    const sel = $(selId);
+    if (!sel) return;
+    const ops = [];
+    if (incluirLibre)
+      ops.push('<option value="">— Sin asignar (hueco libre) —</option>');
+    for (const u of state.equipo) {
+      if (excluirUsuario && u.usuario === excluirUsuario) continue;
+      ops.push(
+        `<option value="${esc(u.usuario)}">${esc(u.nombre || u.usuario)}</option>`,
+      );
+    }
+    sel.innerHTML = ops.join("");
+  }
+
+  function abrirModalTurno(turno = null, fechaDef = null) {
+    if (!state.yo || !state.yo.es_jefa) return;
+    const dlg = $("modalTurno");
+    if (!dlg) return;
+    state.editId = turno ? turno.id : null;
+    $("modalTurnoTitulo").textContent = turno ? "Editar turno" : "Nuevo turno";
+    rellenarSelectEquipo("turnoUsuario", true);
+
+    $("turnoFecha").value = turno
+      ? turno.fecha
+      : fechaDef || ahoraMadrid().fecha;
+    $("turnoHoraIni").value = turno ? hhmm(turno.hora_inicio) : "09:00";
+    $("turnoHoraFin").value = turno ? hhmm(turno.hora_fin) : "14:00";
+    $("turnoTipo").value = turno ? turno.tipo : "extra";
+    $("turnoUsuario").value = turno && turno.usuario ? turno.usuario : "";
+    $("turnoNotas").value = turno && turno.notas ? turno.notas : "";
+    $("btnBorrarTurnoModal").style.display = turno ? "" : "none";
+    mostrarMsg("msgModalTurno", "");
+    dlg.showModal();
+  }
+
+  async function guardarTurnoModal() {
+    const btn = $("btnGuardarTurno");
+    const fecha = $("turnoFecha").value;
+    const hi = $("turnoHoraIni").value;
+    const hf = $("turnoHoraFin").value;
+    const tipo = $("turnoTipo").value;
+    const usuario = $("turnoUsuario").value || null;
+    const notas = $("turnoNotas").value.trim() || null;
+
+    if (!fecha || !hi || !hf) {
+      mostrarMsg("msgModalTurno", "Indica fecha y horario.");
+      return;
+    }
+    if (hf <= hi) {
+      mostrarMsg(
+        "msgModalTurno",
+        "La hora de fin debe ser posterior a la de inicio.",
+      );
+      return;
+    }
+
+    setBusy(btn, true, "Guardando...");
+    mostrarMsg("msgModalTurno", "");
+    try {
+      const { error } = await supabaseClient.rpc("gp_turno_guardar", {
+        p_id: state.editId,
+        p_fecha: fecha,
+        p_hora_inicio: hi,
+        p_hora_fin: hf,
+        p_tipo: tipo,
+        p_usuario: usuario,
+        p_notas: notas,
+      });
+      if (error) throw error;
+      $("modalTurno").close();
+      toast(state.editId ? "Turno actualizado" : "Turno creado", "ok");
+      await cargarTurnos(true);
+    } catch (err) {
+      mostrarMsg("msgModalTurno", err.message || "No se pudo guardar el turno.");
+    } finally {
+      setBusy(btn, false);
+    }
+  }
+
+  async function borrarTurno(id) {
+    const t = state.turnos.find((x) => x.id === id);
+    const desc = t
+      ? `${fechaCorta(t.fecha)} (${hhmm(t.hora_inicio)}–${hhmm(t.hora_fin)} · ${t.usuario || "Libre"})`
+      : "este turno";
+    const ok = await customConfirm(
+      `¿Borrar ${desc}? Si tiene peticiones pendientes se cancelarán.`,
+      "Borrar turno",
+    );
+    if (!ok) return;
+
+    try {
+      const { error } = await supabaseClient.rpc("gp_turno_borrar", {
+        p_id: id,
+      });
+      if (error) throw error;
+      if ($("modalTurno")?.open) $("modalTurno").close();
+      toast("Turno borrado", "ok");
+      await cargarTurnos(true);
+    } catch (err) {
+      toast(err.message || "No se pudo borrar el turno", "err");
+    }
+  }
+
+  async function tomarHueco(id) {
+    const t = state.turnos.find((x) => x.id === id);
+    const desc = t
+      ? `${fechaCorta(t.fecha)} de ${hhmm(t.hora_inicio)} a ${hhmm(t.hora_fin)}`
+      : "este hueco";
+    const ok = await customConfirm(
+      `¿Apuntarte al turno del ${desc}?`,
+      "Apuntarme a hueco",
+    );
+    if (!ok) return;
+
+    try {
+      const { error } = await supabaseClient.rpc("gp_turno_tomar", {
+        p_id: id,
+      });
+      if (error) throw error;
+      toast("Turno asignado a ti", "ok");
+      await cargarTurnos(true);
+    } catch (err) {
+      toast(err.message || "No se pudo asignar el hueco", "err");
+      await cargarTurnos(true);
+    }
+  }
+
+  async function abrirModalGenerar() {
+    if (!state.yo || !state.yo.es_jefa) return;
+    const dlg = $("modalGenerarTurnos");
+    if (!dlg) return;
+
+    $("genMes").value = `${state.anio}-${pad2(state.mes)}`;
+    $("genIncluirRefuerzos").checked = true;
+    $("genSobrescribir").checked = false;
+    $("genVieIni").value = "17:00";
+    $("genVieFin").value = "23:30";
+    $("genRefIni").value = "20:00";
+    $("genRefFin").value = "23:30";
+    mostrarMsg("msgGenerarTurnos", "");
+    await actualizarSugerenciaJefa();
+    dlg.showModal();
+  }
+
+  async function actualizarSugerenciaJefa() {
+    const val = $("genMes").value;
+    if (!val) return;
+    const [anio, mes] = val.split("-").map(Number);
+    const nota = $("genSugerenciaTxt");
+    try {
+      const { data, error } = await supabaseClient.rpc(
+        "gp_turnos_sugerir_jefa_semana1",
+        { p_anio: anio, p_mes: mes },
+      );
+      if (!error && (data === "Silvia" || data === "Patry")) {
+        $("genJefaSemana1").value = data;
+        if (nota) {
+          nota.textContent = `Sugerido automáticamente según el mes anterior: ${data} empieza de mañanas.`;
+        }
+      }
+    } catch (e) {
+      if (nota) nota.textContent = "";
+    }
+  }
+
+  async function ejecutarGenerarMes() {
+    const val = $("genMes").value;
+    if (!val) {
+      mostrarMsg("msgGenerarTurnos", "Elige un mes.");
+      return;
+    }
+    const [anio, mes] = val.split("-").map(Number);
+    const jefa1 = $("genJefaSemana1").value;
+    const sobrescribir = $("genSobrescribir").checked;
+    const incluirRef = $("genIncluirRefuerzos").checked;
+    const vieIni = $("genVieIni").value;
+    const vieFin = $("genVieFin").value;
+    const refIni = $("genRefIni").value;
+    const refFin = $("genRefFin").value;
+
+    if (sobrescribir) {
+      const ok = await customConfirm(
+        `Esto borrará TODOS los turnos existentes de ${tituloMes(anio, mes)} y cancelará sus peticiones pendientes antes de regenerar. ¿Continuar?`,
+        "Sobrescribir mes",
+      );
+      if (!ok) return;
+    }
+
+    const btn = $("btnConfirmarGenerarTurnos");
+    setBusy(btn, true, "Generando...");
+    mostrarMsg("msgGenerarTurnos", "");
+    try {
+      const { data, error } = await supabaseClient.rpc(
+        "gp_turnos_generar_mes",
+        {
+          p_anio: anio,
+          p_mes: mes,
+          p_jefa_semana1: jefa1,
+          p_sobrescribir: sobrescribir,
+          p_incluir_refuerzos: incluirRef,
+          p_hora_viernes_tarde_i: vieIni,
+          p_hora_viernes_tarde_f: vieFin,
+          p_hora_refuerzo_i: refIni,
+          p_hora_refuerzo_f: refFin,
+        },
+      );
+      if (error) throw error;
+      $("modalGenerarTurnos").close();
+      state.anio = anio;
+      state.mes = mes;
+      const ins = data?.insertados ?? 0;
+      const omi = data?.dias_omitidos ?? 0;
+      toast(
+        `Plantilla generada: ${ins} turnos${omi ? ` (${omi} días respetados)` : ""}`,
+        "ok",
+      );
+      await cargarTurnos(true);
+    } catch (err) {
+      mostrarMsg(
+        "msgGenerarTurnos",
+        err.message || "Error al generar la plantilla.",
+      );
+    } finally {
+      setBusy(btn, false);
+    }
+  }
+
+  function actualizarModoPeticion() {
+    const tipo = $("petTipo").value;
+    $("petBoxCambio").style.display = tipo === "cambio" ? "" : "none";
+    $("petBoxCesion").style.display = tipo === "cesion" ? "" : "none";
+  }
+
+  function abrirModalPeticion(turnoId) {
+    const t = state.turnos.find((x) => x.id === turnoId);
+    if (!t || !state.yo) return;
+    const dlg = $("modalPeticionTurno");
+    if (!dlg) return;
+
+    state.petOrigenId = turnoId;
+    $("petOrigenResumen").textContent =
+      `${fechaCorta(t.fecha)} · ${hhmm(t.hora_inicio)}–${hhmm(t.hora_fin)} (${ETIQ_TIPO[t.tipo] || t.tipo})`;
+    $("petTipo").value = "cambio";
+    $("petMotivo").value = "";
+    mostrarMsg("msgPeticionTurno", "");
+
+    const hoyISO = ahoraMadrid().fecha;
+    const candidatos = state.turnos.filter(
+      (x) =>
+        x.id !== t.id &&
+        x.usuario &&
+        x.usuario !== state.yo.usuario &&
+        x.fecha >= hoyISO,
+    );
+    $("petTurnoDestino").innerHTML = candidatos.length
+      ? candidatos
+          .map(
+            (x) =>
+              `<option value="${x.id}">${esc(fechaCorta(x.fecha))} · ${esc(hhmm(x.hora_inicio))}–${esc(hhmm(x.hora_fin))} · ${esc(x.usuario)}</option>`,
+          )
+          .join("")
+      : '<option value="">No hay turnos disponibles este mes</option>';
+
+    const selDest = $("petCesionDestino");
+    selDest.innerHTML =
+      '<option value="">Abierta a cualquiera</option>' +
+      state.equipo
+        .filter((u) => u.usuario !== state.yo.usuario)
+        .map(
+          (u) =>
+            `<option value="${esc(u.usuario)}">${esc(u.nombre || u.usuario)}</option>`,
+        )
+        .join("");
+
+    actualizarModoPeticion();
+    dlg.showModal();
+  }
+
+  async function enviarPeticion() {
+    const tipo = $("petTipo").value;
+    const motivo = $("petMotivo").value.trim() || null;
+    const btn = $("btnEnviarPeticionTurno");
+
+    let params;
+    if (tipo === "cambio") {
+      const destId = Number($("petTurnoDestino").value);
+      if (!destId) {
+        mostrarMsg("msgPeticionTurno", "Elige un turno de otro compañero.");
+        return;
+      }
+      params = {
+        p_tipo: "cambio",
+        p_turno_origen_id: state.petOrigenId,
+        p_destinatario: null,
+        p_turno_destino_id: destId,
+        p_motivo: motivo,
+      };
+    } else {
+      params = {
+        p_tipo: "cesion",
+        p_turno_origen_id: state.petOrigenId,
+        p_destinatario: $("petCesionDestino").value || null,
+        p_turno_destino_id: null,
+        p_motivo: motivo,
+      };
+    }
+
+    setBusy(btn, true, "Enviando...");
+    mostrarMsg("msgPeticionTurno", "");
+    try {
+      const { error } = await supabaseClient.rpc(
+        "gp_turno_solicitar_peticion",
+        params,
+      );
+      if (error) throw error;
+      $("modalPeticionTurno").close();
+      toast("Petición enviada", "ok");
+      await cargarTurnos(true);
+    } catch (err) {
+      mostrarMsg(
+        "msgPeticionTurno",
+        err.message || "No se pudo enviar la petición.",
+      );
+    } finally {
+      setBusy(btn, false);
+    }
+  }
+
+  async function responderPeticion(petId, accion) {
+    const verbo =
+      accion === "aceptar"
+        ? "aceptar"
+        : accion === "rechazar"
+          ? "rechazar"
+          : "cancelar";
+    const ok = await customConfirm(
+      `¿Seguro que quieres ${verbo} esta petición?`,
+      "Petición de turno",
+    );
+    if (!ok) return;
+
+    try {
+      const { error } = await supabaseClient.rpc(
+        "gp_turno_responder_peticion",
+        {
+          p_peticion_id: petId,
+          p_accion: accion,
+        },
+      );
+      if (error) throw error;
+      toast(
+        `Petición ${accion === "aceptar" ? "aceptada" : accion === "rechazar" ? "rechazada" : "cancelada"}`,
+        "ok",
+      );
+      await cargarTurnos(true);
+    } catch (err) {
+      toast(err.message || "No se pudo procesar la petición", "err");
+      await cargarTurnos(true);
+    }
+  }
+
+  function cambiarMes(delta) {
+    let m = state.mes + delta;
+    let a = state.anio;
+    if (m < 1) {
+      m = 12;
+      a--;
+    } else if (m > 12) {
+      m = 1;
+      a++;
+    }
+    state.anio = a;
+    state.mes = m;
+    cargarTurnos();
+  }
+
+  function vincularEventos() {
+    $("btnTurnosMesAnt")?.addEventListener("click", () => cambiarMes(-1));
+    $("btnTurnosMesSig")?.addEventListener("click", () => cambiarMes(1));
+    $("btnTurnosMesHoy")?.addEventListener("click", () => {
+      const hoy = ahoraMadrid();
+      state.anio = hoy.y;
+      state.mes = hoy.m;
+      cargarTurnos();
+    });
+    $("btnTurnosRefrescar")?.addEventListener("click", () => cargarTurnos());
+    $("btnNuevoTurno")?.addEventListener("click", () => abrirModalTurno(null));
+    $("btnGenerarTurnosMes")?.addEventListener("click", abrirModalGenerar);
+    $("genMes")?.addEventListener("change", actualizarSugerenciaJefa);
+    $("btnTurnosToggleHistorial")?.addEventListener("click", () => {
+      state.mostrarHistorial = !state.mostrarHistorial;
+      renderPeticiones();
+    });
+
+    $("btnGuardarTurno")?.addEventListener("click", guardarTurnoModal);
+    $("btnBorrarTurnoModal")?.addEventListener("click", () => {
+      if (state.editId) borrarTurno(state.editId);
+    });
+    $("btnConfirmarGenerarTurnos")?.addEventListener(
+      "click",
+      ejecutarGenerarMes,
+    );
+    $("petTipo")?.addEventListener("change", actualizarModoPeticion);
+    $("btnEnviarPeticionTurno")?.addEventListener("click", enviarPeticion);
+
+    document.querySelectorAll("[data-close-dialog]").forEach((btn) => {
+      btn.addEventListener("click", () => $(btn.dataset.closeDialog)?.close());
+    });
+
+    $("turnosFiltros")?.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-turno-filtro]");
+      if (!b) return;
+      state.filtro = b.dataset.turnoFiltro;
+      renderFiltros();
+      renderCalendario();
+    });
+
+    $("turnosCalendario")?.addEventListener("click", (e) => {
+      const bAdd = e.target.closest("[data-turno-nuevo-fecha]");
+      if (bAdd) {
+        abrirModalTurno(null, bAdd.dataset.turnoNuevoFecha);
+        return;
+      }
+      const bEdit = e.target.closest("[data-turno-edit]");
+      if (bEdit) {
+        const t = state.turnos.find(
+          (x) => x.id === Number(bEdit.dataset.turnoEdit),
+        );
+        if (t) abrirModalTurno(t);
+        return;
+      }
+      const bDel = e.target.closest("[data-turno-del]");
+      if (bDel) {
+        borrarTurno(Number(bDel.dataset.turnoDel));
+        return;
+      }
+      const bTomar = e.target.closest("[data-turno-tomar]");
+      if (bTomar) {
+        tomarHueco(Number(bTomar.dataset.turnoTomar));
+        return;
+      }
+      const bPet = e.target.closest("[data-turno-pet]");
+      if (bPet) {
+        abrirModalPeticion(Number(bPet.dataset.turnoPet));
+      }
+    });
+
+    $("turnosPeticionesLista")?.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-pet-acc]");
+      if (!b) return;
+      responderPeticion(Number(b.dataset.petId), b.dataset.petAcc);
+    });
+
+    aplicarEnterGuardar("modalTurno", "#btnGuardarTurno");
+    aplicarEnterGuardar("modalGenerarTurnos", "#btnConfirmarGenerarTurnos");
+    aplicarEnterGuardar("modalPeticionTurno", "#btnEnviarPeticionTurno");
+  }
+
+  function initTurnos() {
+    if (state.iniciado || !$("sub-turnos")) return;
+    state.iniciado = true;
+    vincularEventos();
+  }
+
+  window.cargarTurnos = cargarTurnos;
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initTurnos);
+  } else {
+    initTurnos();
+  }
+})();

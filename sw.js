@@ -33,6 +33,8 @@ const PANEL = [
   "auth.js",
   "busqueda-global.js",
   "datos.js",
+  "turnos.js",
+  "turnos.css",
   "reservas.js",
   "bar.js",
   "caja.js",

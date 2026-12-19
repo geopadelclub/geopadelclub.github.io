@@ -1,0 +1,389 @@
+/* © Geopadel · Turnos del equipo */
+.turnos-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  margin-left: 6px;
+  border-radius: var(--radius-full);
+  background: var(--red);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+}
+.turnos-badge[hidden] {
+  display: none;
+}
+
+.turnos-header-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.turnos-mes-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.turnos-mes-titulo {
+  min-width: 165px;
+  text-align: center;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--heading);
+  text-transform: capitalize;
+}
+
+.turnos-actions-top {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.turnos-filtros {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.turnos-resumen-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.turnos-stat {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+}
+.turnos-stat.huecos {
+  background: var(--green-soft);
+  border-color: var(--green);
+}
+.turnos-stat span {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.turnos-stat b {
+  font-size: 18px;
+  color: var(--heading);
+}
+.turnos-stat.huecos b {
+  color: var(--green-text);
+}
+
+/* Calendario mensual escritorio */
+.turnos-cal-head {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.turnos-cal-head div {
+  text-align: center;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--muted);
+  padding: 6px 4px;
+}
+
+.turnos-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.turno-dia-pad {
+  background: transparent;
+}
+
+.turno-dia {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px;
+  min-height: 132px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.turno-dia.finde {
+  background: var(--surface-3);
+}
+.turno-dia.festivo {
+  border-color: var(--red);
+  background: color-mix(in srgb, var(--red) 7%, var(--surface));
+}
+.turno-dia.hoy {
+  border: 2px solid var(--blue);
+  box-shadow: var(--shadow-sm);
+}
+.turno-dia.pasado {
+  opacity: 0.72;
+}
+
+.turno-dia-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+}
+.turno-dia-num {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--heading);
+}
+.turno-dia-dow {
+  display: none;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  margin-left: 4px;
+}
+.turno-dia-add {
+  border: none;
+  background: var(--surface);
+  color: var(--heading);
+  border-radius: var(--radius-full);
+  width: 24px;
+  height: 24px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+}
+.turno-dia-add:hover {
+  background: var(--gp-lime);
+  color: var(--gp-navy-dark);
+}
+.turno-dia-add i {
+  margin-right: 0;
+}
+
+.turno-festivo-tag {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--red-dark);
+  background: color-mix(in srgb, var(--red) 14%, transparent);
+  padding: 2px 6px;
+  border-radius: 6px;
+  line-height: 1.25;
+}
+
+.turno-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.turno-chip {
+  border-radius: 8px;
+  padding: 6px 7px;
+  font-size: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.turno-chip.tipo-manana {
+  background: var(--blue-soft);
+  border-color: color-mix(in srgb, var(--blue) 35%, transparent);
+}
+.turno-chip.tipo-tarde {
+  background: var(--orange-soft);
+  border-color: color-mix(in srgb, var(--orange) 35%, transparent);
+}
+.turno-chip.tipo-refuerzo {
+  background: var(--amber-soft);
+  border-color: color-mix(in srgb, var(--amber) 55%, transparent);
+}
+.turno-chip.tipo-viernes_tarde,
+.turno-chip.tipo-finde,
+.turno-chip.tipo-festivo {
+  background: var(--surface);
+}
+.turno-chip.es-hueco {
+  background: var(--green-soft);
+  border: 1.5px dashed var(--green);
+}
+.turno-chip.es-mio {
+  box-shadow: inset 3px 0 0 var(--primary);
+}
+
+.turno-chip-hora {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+  font-weight: 800;
+  font-size: 11px;
+  color: var(--heading);
+}
+.turno-chip-tipo {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.turno-chip-user {
+  font-weight: 800;
+  font-size: 12px;
+  color: var(--text);
+}
+.turno-chip.es-hueco .turno-chip-user {
+  color: var(--green-text);
+}
+.turno-chip-nota {
+  font-size: 10px;
+  color: var(--muted);
+  word-break: break-word;
+}
+.turno-chip-btns {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+
+.btn-turno-mini {
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 6px;
+  padding: 3px 6px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  line-height: 1.2;
+}
+.btn-turno-mini:hover {
+  background: var(--surface-3);
+}
+.btn-turno-mini.tomar {
+  background: var(--ok-btn);
+  border-color: var(--ok-btn);
+  color: var(--on-primary);
+}
+.btn-turno-mini.danger {
+  color: var(--red-dark);
+  border-color: color-mix(in srgb, var(--red) 45%, transparent);
+}
+.btn-turno-mini i {
+  margin-right: 2px;
+}
+
+/* Peticiones */
+.pet-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.pet-item {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  background: var(--surface-2);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.pet-info {
+  flex: 1;
+  min-width: 220px;
+  font-size: 13px;
+}
+.pet-tag {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: var(--radius-full);
+  font-size: 11px;
+  font-weight: 800;
+  margin-right: 6px;
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+.pet-tag.cesion {
+  background: var(--amber-soft);
+  color: var(--text);
+}
+.pet-tag.aceptada {
+  background: var(--green-soft);
+  color: var(--green-text);
+}
+.pet-tag.rechazada,
+.pet-tag.cancelada {
+  background: color-mix(in srgb, var(--red) 14%, transparent);
+  color: var(--red-dark);
+}
+.pet-acciones {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.turnos-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.turnos-form-grid .span2 {
+  grid-column: 1 / -1;
+}
+.turnos-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  margin-top: 12px;
+  cursor: pointer;
+}
+.turnos-check input {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  accent-color: var(--primary);
+}
+
+@media (max-width: 960px) {
+  .turnos-cal-head,
+  .turno-dia-pad {
+    display: none;
+  }
+  .turnos-cal-grid {
+    grid-template-columns: 1fr;
+  }
+  .turno-dia {
+    min-height: 0;
+  }
+  .turno-dia-dow {
+    display: inline;
+  }
+  .btn-turno-mini {
+    min-height: 36px;
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+  .turnos-form-grid {
+    grid-template-columns: 1fr;
+  }
+}
