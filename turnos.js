@@ -91,6 +91,15 @@
       "msg-inline" + (txt ? (tipo === "ok" ? " msg-success" : " msg-error") : "");
   }
 
+  function puedeBorrarTurno(t) {
+    if (!t || !state.yo) return false;
+    if (state.yo.es_jefa) return true;
+    return (
+      t.usuario === state.yo.usuario &&
+      (t.creado_por === state.yo.usuario || t.tipo === "refuerzo")
+    );
+  }
+
   async function asegurarPerfil() {
     if (typeof supabaseClient === "undefined" || !supabaseClient) return null;
     const { data, error } = await conReintento(() =>
@@ -103,11 +112,12 @@
   }
 
   function actualizarVisibilidadAdmin() {
+    const hayPerfil = Boolean(state.yo);
     const esJefa = Boolean(state.yo && state.yo.es_jefa);
     const btnGen = $("btnGenerarTurnosMes");
     const btnNuevo = $("btnNuevoTurno");
     if (btnGen) btnGen.style.display = esJefa ? "" : "none";
-    if (btnNuevo) btnNuevo.style.display = esJefa ? "" : "none";
+    if (btnNuevo) btnNuevo.style.display = hayPerfil ? "" : "none";
   }
 
   function limpiarEstadoSinPermiso() {
@@ -179,7 +189,9 @@
         leerTodo(() =>
           supabaseClient
             .from("turnos")
-            .select("id, fecha, hora_inicio, hora_fin, tipo, usuario, notas")
+            .select(
+              "id, fecha, hora_inicio, hora_fin, tipo, usuario, notas, creado_por, actualizado_por",
+            )
             .gte("fecha", inicio)
             .lte("fecha", fin)
             .order("fecha", { ascending: true })
@@ -432,6 +444,8 @@
         .map((t) => {
           const esHueco = !t.usuario;
           const esMio = t.usuario === state.yo.usuario;
+          const puedeEditar = esJefa || esMio;
+          const puedeBorrar = puedeBorrarTurno(t);
           const chipCls = ["turno-chip", `tipo-${t.tipo}`];
           if (esHueco) chipCls.push("es-hueco");
           if (esMio) chipCls.push("es-mio");
@@ -447,30 +461,47 @@
               `<button type="button" class="btn-turno-mini" data-turno-pet="${t.id}"><i class="ri-arrow-left-right-line" aria-hidden="true"></i>Cambiar/Ceder</button>`,
             );
           }
-          if (esJefa) {
+          if (puedeEditar) {
             btns.push(
-              `<button type="button" class="btn-turno-mini" data-turno-edit="${t.id}" aria-label="Editar turno"><i class="ri-edit-line" aria-hidden="true"></i></button>`,
-              `<button type="button" class="btn-turno-mini danger" data-turno-del="${t.id}" aria-label="Borrar turno"><i class="ri-delete-bin-line" aria-hidden="true"></i></button>`,
+              `<button type="button" class="btn-turno-mini" data-turno-edit="${t.id}" title="Editar turno" aria-label="Editar turno"><i class="ri-edit-line" aria-hidden="true"></i></button>`,
+            );
+          }
+          if (puedeBorrar) {
+            btns.push(
+              `<button type="button" class="btn-turno-mini danger" data-turno-del="${t.id}" title="Borrar turno" aria-label="Borrar turno"><i class="ri-delete-bin-line" aria-hidden="true"></i></button>`,
             );
           }
 
+          const metaTitle = [
+            t.creado_por ? `Creado por ${t.creado_por}` : "",
+            t.actualizado_por ? `Editado por ${t.actualizado_por}` : "",
+          ]
+            .filter(Boolean)
+            .join(" · ");
+          const avisoEditado =
+            t.actualizado_por &&
+            t.creado_por &&
+            t.actualizado_por !== t.creado_por
+              ? `<div class="turno-chip-nota">Editado por ${esc(t.actualizado_por)}</div>`
+              : "";
+
           return `
-            <div class="${chipCls.join(" ")}">
+            <div class="${chipCls.join(" ")}"${metaTitle ? ` title="${esc(metaTitle)}"` : ""}>
               <div class="turno-chip-hora">
                 <span>${esc(hhmm(t.hora_inicio))}–${esc(hhmm(t.hora_fin))}</span>
                 <span class="turno-chip-tipo">${esc(ETIQ_TIPO[t.tipo] || t.tipo)}</span>
               </div>
               <div class="turno-chip-user">${esHueco ? "Libre" : esc(t.usuario)}</div>
               ${t.notas ? `<div class="turno-chip-nota">${esc(t.notas)}</div>` : ""}
+              ${avisoEditado}
               ${btns.length ? `<div class="turno-chip-btns">${btns.join("")}</div>` : ""}
             </div>
           `;
         })
         .join("");
 
-      const btnAddDia = esJefa
-        ? `<button type="button" class="turno-dia-add" data-turno-nuevo-fecha="${iso}" title="Añadir turno el ${esc(fechaCorta(iso))}" aria-label="Añadir turno el ${esc(fechaCorta(iso))}"><i class="ri-add-line" aria-hidden="true"></i></button>`
-        : "";
+      const txtAdd = esJefa ? "Añadir turno" : "Añadir mi turno";
+      const btnAddDia = `<button type="button" class="turno-dia-add" data-turno-nuevo-fecha="${iso}" title="${txtAdd} el ${esc(fechaCorta(iso))}" aria-label="${txtAdd} el ${esc(fechaCorta(iso))}"><i class="ri-add-line" aria-hidden="true"></i></button>`;
 
       celdas.push(`
         <div class="${clases.join(" ")}">
@@ -507,12 +538,31 @@
   }
 
   function abrirModalTurno(turno = null, fechaDef = null) {
-    if (!state.yo || !state.yo.es_jefa) return;
+    if (!state.yo) return;
+    const esJefa = Boolean(state.yo.es_jefa);
+    if (turno && !esJefa && turno.usuario !== state.yo.usuario) return;
+
     const dlg = $("modalTurno");
     if (!dlg) return;
     state.editId = turno ? turno.id : null;
-    $("modalTurnoTitulo").textContent = turno ? "Editar turno" : "Nuevo turno";
-    rellenarSelectEquipo("turnoUsuario", true);
+    $("modalTurnoTitulo").textContent = turno
+      ? esJefa
+        ? "Editar turno"
+        : "Editar mi turno"
+      : esJefa
+        ? "Nuevo turno"
+        : "Añadir mi turno";
+
+    const selUser = $("turnoUsuario");
+    if (esJefa) {
+      rellenarSelectEquipo("turnoUsuario", true);
+      selUser.disabled = false;
+      selUser.value = turno && turno.usuario ? turno.usuario : "";
+    } else {
+      selUser.innerHTML = `<option value="${esc(state.yo.usuario)}">${esc(state.yo.nombre || state.yo.usuario)}</option>`;
+      selUser.value = state.yo.usuario;
+      selUser.disabled = true;
+    }
 
     $("turnoFecha").value = turno
       ? turno.fecha
@@ -520,20 +570,24 @@
     $("turnoHoraIni").value = turno ? hhmm(turno.hora_inicio) : "09:00";
     $("turnoHoraFin").value = turno ? hhmm(turno.hora_fin) : "14:00";
     $("turnoTipo").value = turno ? turno.tipo : "extra";
-    $("turnoUsuario").value = turno && turno.usuario ? turno.usuario : "";
     $("turnoNotas").value = turno && turno.notas ? turno.notas : "";
-    $("btnBorrarTurnoModal").style.display = turno ? "" : "none";
+    $("btnBorrarTurnoModal").style.display = puedeBorrarTurno(turno)
+      ? ""
+      : "none";
     mostrarMsg("msgModalTurno", "");
     dlg.showModal();
   }
 
   async function guardarTurnoModal() {
+    if (!state.yo) return;
     const btn = $("btnGuardarTurno");
     const fecha = $("turnoFecha").value;
     const hi = $("turnoHoraIni").value;
     const hf = $("turnoHoraFin").value;
     const tipo = $("turnoTipo").value;
-    const usuario = $("turnoUsuario").value || null;
+    const usuario = state.yo.es_jefa
+      ? $("turnoUsuario").value || null
+      : state.yo.usuario;
     const notas = $("turnoNotas").value.trim() || null;
 
     if (!fecha || !hi || !hf) {
