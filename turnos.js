@@ -17,10 +17,11 @@
     iniciado: false,
     cargando: false,
     yo: null, // { usuario, nombre, rol, es_jefa }
-    equipo: [], // [{ usuario, nombre, rol }]
+    equipo: [], // [{ usuario, nombre, rol, estado }]
     anio: 0,
     mes: 0, // 1..12
     turnos: [],
+    turnosDestino: [], // próximos 90 días de otros compañeros para intercambio
     festivos: new Map(), // fecha -> texto
     peticiones: [],
     filtro: "todos", // 'todos' | 'huecos' | 'mios' | usuario
@@ -29,6 +30,20 @@
     petOrigenId: null,
     _reloadPending: false,
   };
+
+  function norm(v) {
+    return String(v || "").trim().toLowerCase();
+  }
+
+  function mismoUsuario(a, b) {
+    return Boolean(a && b && norm(a) === norm(b));
+  }
+
+  function nombreEquipo(usuario) {
+    if (!usuario) return "";
+    const u = state.equipo.find((x) => mismoUsuario(x.usuario, usuario));
+    return (u && u.nombre) || usuario;
+  }
 
   function pad2(n) {
     return String(n).padStart(2, "0");
@@ -95,8 +110,8 @@
     if (!t || !state.yo) return false;
     if (state.yo.es_jefa) return true;
     return (
-      t.usuario === state.yo.usuario &&
-      (t.creado_por === state.yo.usuario || t.tipo === "refuerzo")
+      mismoUsuario(t.usuario, state.yo.usuario) &&
+      (mismoUsuario(t.creado_por, state.yo.usuario) || t.tipo === "refuerzo")
     );
   }
 
@@ -122,6 +137,7 @@
 
   function limpiarEstadoSinPermiso() {
     state.turnos = [];
+    state.turnosDestino = [];
     state.peticiones = [];
     state.equipo = [];
     state.festivos = new Map();
@@ -174,10 +190,8 @@
         conReintento(() =>
           supabaseClient
             .from("usuarios")
-            .select("usuario, nombre, rol")
-            .eq("estado", "Activo")
-            .in("rol", ["Jefa", "Trabajador"])
-            .order("id"),
+            .select("usuario, nombre, rol, estado")
+            .order("nombre"),
         ),
         conReintento(() =>
           supabaseClient
@@ -213,7 +227,16 @@
       if (resTurnos.error) throw resTurnos.error;
       if (resPet.error) throw resPet.error;
 
-      state.equipo = resEq.data || [];
+      const rolesValidos =
+        typeof ROLES_ADMIN !== "undefined" && Array.isArray(ROLES_ADMIN)
+          ? ROLES_ADMIN
+          : ["trabajador", "jefa"];
+
+      state.equipo = (resEq.data || []).filter((u) => {
+        if (!u || !u.usuario) return false;
+        const est = norm(u.estado);
+        return (!est || est === "activo") && rolesValidos.includes(norm(u.rol));
+      });
       state.festivos = new Map(
         (resFest.data || []).map((f) => [f.fecha, textoFestivo(f.nombre)]),
       );
@@ -249,8 +272,8 @@
     if (!badge || !state.yo) return;
     const accionables = state.peticiones.filter((p) => {
       if (p.estado !== "pendiente") return false;
-      if (p.destinatario === state.yo.usuario) return true;
-      if (p.destinatario === null && p.solicitante !== state.yo.usuario)
+      if (mismoUsuario(p.destinatario, state.yo.usuario)) return true;
+      if (p.destinatario === null && !mismoUsuario(p.solicitante, state.yo.usuario))
         return true;
       return false;
     }).length;
@@ -271,29 +294,35 @@
       })),
     ];
     wrap.innerHTML = botones
-      .map(
-        (b) =>
-          `<button type="button" class="btn-cat-filter ${state.filtro === b.id ? "active" : ""}" data-turno-filtro="${esc(b.id)}">${esc(b.label)}</button>`,
-      )
+      .map((b) => {
+        const activo =
+          b.id === state.filtro ||
+          (b.id !== "todos" &&
+            b.id !== "huecos" &&
+            b.id !== "mios" &&
+            mismoUsuario(b.id, state.filtro));
+        return `<button type="button" class="btn-cat-filter ${activo ? "active" : ""}" data-turno-filtro="${esc(b.id)}">${esc(b.label)}</button>`;
+      })
       .join("");
   }
 
   function renderResumen() {
     const wrap = $("turnosResumen");
     if (!wrap) return;
-    const minutos = new Map(state.equipo.map((u) => [u.usuario, 0]));
+    const minutos = new Map(state.equipo.map((u) => [norm(u.usuario), 0]));
     let huecos = 0;
 
     for (const t of state.turnos) {
       if (!t.usuario) {
         huecos++;
       } else {
-        minutos.set(t.usuario, (minutos.get(t.usuario) || 0) + minTurno(t));
+        const k = norm(t.usuario);
+        minutos.set(k, (minutos.get(k) || 0) + minTurno(t));
       }
     }
 
     const cards = state.equipo.map((u) => {
-      const m = minutos.get(u.usuario) || 0;
+      const m = minutos.get(norm(u.usuario)) || 0;
       return `<div class="turnos-stat"><span>${esc(u.nombre || u.usuario)}</span><b>${esc(fmtHoras(m))}</b></div>`;
     });
     cards.push(
@@ -332,10 +361,12 @@
 
     cont.innerHTML = lista
       .map((p) => {
-        const esSol = p.solicitante === state.yo.usuario;
-        const esDest = p.destinatario === state.yo.usuario;
+        const esSol = mismoUsuario(p.solicitante, state.yo.usuario);
+        const esDest = mismoUsuario(p.destinatario, state.yo.usuario);
         const esAbierta = p.destinatario === null;
         const esJefa = Boolean(state.yo.es_jefa);
+        const solTxt = nombreEquipo(p.solicitante);
+        const dstTxt = nombreEquipo(p.destinatario);
 
         const tagTipo =
           p.tipo === "cambio"
@@ -348,11 +379,15 @@
 
         let desc = "";
         if (p.tipo === "cambio") {
-          desc = `<b>${esc(p.solicitante)}</b> (${esc(fechaCorta(p.fecha_origen))} ${esc(p.tramo_origen)}) ↔ <b>${esc(p.destinatario)}</b> (${esc(fechaCorta(p.fecha_destino))} ${esc(p.tramo_destino)})`;
+          desc = `<b>${esc(solTxt)}</b> (${esc(fechaCorta(p.fecha_origen))} ${esc(p.tramo_origen)}) ↔ <b>${esc(dstTxt)}</b> (${esc(fechaCorta(p.fecha_destino))} ${esc(p.tramo_destino)})`;
         } else if (esAbierta) {
-          desc = `<b>${esc(p.solicitante)}</b> ofrece su turno del ${esc(fechaCorta(p.fecha_origen))} (${esc(p.tramo_origen)}) a cualquiera`;
+          desc = `<b>${esc(solTxt)}</b> ofrece su turno del ${esc(fechaCorta(p.fecha_origen))} (${esc(p.tramo_origen)}) a cualquiera`;
         } else {
-          desc = `<b>${esc(p.solicitante)}</b> cede a <b>${esc(p.destinatario)}</b> el ${esc(fechaCorta(p.fecha_origen))} (${esc(p.tramo_origen)})`;
+          desc = `<b>${esc(solTxt)}</b> cede a <b>${esc(dstTxt)}</b> el ${esc(fechaCorta(p.fecha_origen))} (${esc(p.tramo_origen)})`;
+        }
+
+        if (p.estado === "pendiente" && esSol) {
+          desc += `<div class="limp-leyenda" style="margin-top:2px">${esAbierta ? "Esperando a que alguien coja el turno" : `Esperando respuesta de ${esc(dstTxt)}`}</div>`;
         }
         if (p.motivo) {
           desc += `<div class="limp-leyenda" style="margin-top:4px">Nota: ${esc(p.motivo)}</div>`;
@@ -401,8 +436,8 @@
     if (state.filtro === "todos") return true;
     if (state.filtro === "huecos") return !t.usuario;
     if (state.filtro === "mios")
-      return Boolean(state.yo && t.usuario === state.yo.usuario);
-    return t.usuario === state.filtro;
+      return Boolean(state.yo && mismoUsuario(t.usuario, state.yo.usuario));
+    return mismoUsuario(t.usuario, state.filtro);
   }
 
   function renderCalendario() {
@@ -443,7 +478,7 @@
       const chips = delDia
         .map((t) => {
           const esHueco = !t.usuario;
-          const esMio = t.usuario === state.yo.usuario;
+          const esMio = mismoUsuario(t.usuario, state.yo.usuario);
           const puedeEditar = esJefa || esMio;
           const puedeBorrar = puedeBorrarTurno(t);
           const chipCls = ["turno-chip", `tipo-${t.tipo}`];
@@ -473,16 +508,18 @@
           }
 
           const metaTitle = [
-            t.creado_por ? `Creado por ${t.creado_por}` : "",
-            t.actualizado_por ? `Editado por ${t.actualizado_por}` : "",
+            t.creado_por ? `Creado por ${nombreEquipo(t.creado_por)}` : "",
+            t.actualizado_por
+              ? `Editado por ${nombreEquipo(t.actualizado_por)}`
+              : "",
           ]
             .filter(Boolean)
             .join(" · ");
           const avisoEditado =
             t.actualizado_por &&
             t.creado_por &&
-            t.actualizado_por !== t.creado_por
-              ? `<div class="turno-chip-nota">Editado por ${esc(t.actualizado_por)}</div>`
+            !mismoUsuario(t.actualizado_por, t.creado_por)
+              ? `<div class="turno-chip-nota">Editado por ${esc(nombreEquipo(t.actualizado_por))}</div>`
               : "";
 
           return `
@@ -491,7 +528,7 @@
                 <span>${esc(hhmm(t.hora_inicio))}–${esc(hhmm(t.hora_fin))}</span>
                 <span class="turno-chip-tipo">${esc(ETIQ_TIPO[t.tipo] || t.tipo)}</span>
               </div>
-              <div class="turno-chip-user">${esHueco ? "Libre" : esc(t.usuario)}</div>
+              <div class="turno-chip-user">${esHueco ? "Libre" : esc(nombreEquipo(t.usuario))}</div>
               ${t.notas ? `<div class="turno-chip-nota">${esc(t.notas)}</div>` : ""}
               ${avisoEditado}
               ${btns.length ? `<div class="turno-chip-btns">${btns.join("")}</div>` : ""}
@@ -529,7 +566,7 @@
     if (incluirLibre)
       ops.push('<option value="">— Sin asignar (hueco libre) —</option>');
     for (const u of state.equipo) {
-      if (excluirUsuario && u.usuario === excluirUsuario) continue;
+      if (excluirUsuario && mismoUsuario(u.usuario, excluirUsuario)) continue;
       ops.push(
         `<option value="${esc(u.usuario)}">${esc(u.nombre || u.usuario)}</option>`,
       );
@@ -540,7 +577,8 @@
   function abrirModalTurno(turno = null, fechaDef = null) {
     if (!state.yo) return;
     const esJefa = Boolean(state.yo.es_jefa);
-    if (turno && !esJefa && turno.usuario !== state.yo.usuario) return;
+    if (turno && !esJefa && !mismoUsuario(turno.usuario, state.yo.usuario))
+      return;
 
     const dlg = $("modalTurno");
     if (!dlg) return;
@@ -628,7 +666,7 @@
   async function borrarTurno(id) {
     const t = state.turnos.find((x) => x.id === id);
     const desc = t
-      ? `${fechaCorta(t.fecha)} (${hhmm(t.hora_inicio)}–${hhmm(t.hora_fin)} · ${t.usuario || "Libre"})`
+      ? `${fechaCorta(t.fecha)} (${hhmm(t.hora_inicio)}–${hhmm(t.hora_fin)} · ${t.usuario ? nombreEquipo(t.usuario) : "Libre"})`
       : "este turno";
     const ok = await customConfirm(
       `¿Borrar ${desc}? Si tiene peticiones pendientes se cancelarán.`,
@@ -779,7 +817,20 @@
     $("petBoxCesion").style.display = tipo === "cesion" ? "" : "none";
   }
 
-  function abrirModalPeticion(turnoId) {
+  function pintarOpcionesTurnoDestino(lista, mensajeVacio) {
+    const sel = $("petTurnoDestino");
+    if (!sel) return;
+    sel.innerHTML = lista.length
+      ? lista
+          .map(
+            (x) =>
+              `<option value="${x.id}">${esc(fechaCorta(x.fecha))} · ${esc(hhmm(x.hora_inicio))}–${esc(hhmm(x.hora_fin))} · ${esc(nombreEquipo(x.usuario))}</option>`,
+          )
+          .join("")
+      : `<option value="">${esc(mensajeVacio)}</option>`;
+  }
+
+  async function abrirModalPeticion(turnoId) {
     const t = state.turnos.find((x) => x.id === turnoId);
     if (!t || !state.yo) return;
     const dlg = $("modalPeticionTurno");
@@ -792,36 +843,81 @@
     $("petMotivo").value = "";
     mostrarMsg("msgPeticionTurno", "");
 
-    const hoyISO = ahoraMadrid().fecha;
-    const candidatos = state.turnos.filter(
-      (x) =>
-        x.id !== t.id &&
-        x.usuario &&
-        x.usuario !== state.yo.usuario &&
-        x.fecha >= hoyISO,
+    // Rellenar destinatarios de cesión excluyéndote a ti
+    const companeros = state.equipo.filter(
+      (u) => !mismoUsuario(u.usuario, state.yo.usuario),
     );
-    $("petTurnoDestino").innerHTML = candidatos.length
-      ? candidatos
-          .map(
-            (x) =>
-              `<option value="${x.id}">${esc(fechaCorta(x.fecha))} · ${esc(hhmm(x.hora_inicio))}–${esc(hhmm(x.hora_fin))} · ${esc(x.usuario)}</option>`,
-          )
-          .join("")
-      : '<option value="">No hay turnos disponibles este mes</option>';
-
     const selDest = $("petCesionDestino");
+    selDest.disabled = false;
     selDest.innerHTML =
       '<option value="">Abierta a cualquiera</option>' +
-      state.equipo
-        .filter((u) => u.usuario !== state.yo.usuario)
+      companeros
         .map(
           (u) =>
             `<option value="${esc(u.usuario)}">${esc(u.nombre || u.usuario)}</option>`,
         )
         .join("");
+    if (!companeros.length) {
+      mostrarMsg(
+        "msgPeticionTurno",
+        "No se han encontrado otros compañeros activos en la tabla usuarios.",
+      );
+    }
+
+    // Mostrar de inmediato los del mes abierto mientras carga los próximos 90 días
+    const hoyISO = ahoraMadrid().fecha;
+    const hastaISO = sumarDiasISO(hoyISO, 90);
+    const locales = state.turnos.filter(
+      (x) =>
+        x.id !== t.id &&
+        x.usuario &&
+        !mismoUsuario(x.usuario, state.yo.usuario) &&
+        x.fecha >= hoyISO,
+    );
+    state.turnosDestino = locales;
+    pintarOpcionesTurnoDestino(
+      locales,
+      "Buscando turnos de compañeros...",
+    );
 
     actualizarModoPeticion();
     dlg.showModal();
+
+    try {
+      const { data, error } = await leerTodo(() =>
+        supabaseClient
+          .from("turnos")
+          .select("id, fecha, hora_inicio, hora_fin, tipo, usuario")
+          .gte("fecha", hoyISO)
+          .lte("fecha", hastaISO)
+          .not("usuario", "is", null)
+          .order("fecha", { ascending: true })
+          .order("hora_inicio", { ascending: true })
+          .order("id", { ascending: true }),
+      );
+      if (error) throw error;
+      if (state.petOrigenId !== turnoId) return;
+
+      const candidatos = (data || []).filter(
+        (x) =>
+          x.id !== t.id &&
+          x.usuario &&
+          !mismoUsuario(x.usuario, state.yo.usuario),
+      );
+      state.turnosDestino = candidatos;
+      pintarOpcionesTurnoDestino(
+        candidatos,
+        "No hay turnos de compañeros en los próximos 90 días (usa Cesión)",
+      );
+    } catch (err) {
+      console.error("Error cargando turnos de compañeros:", err);
+      if (state.petOrigenId === turnoId && !locales.length) {
+        pintarOpcionesTurnoDestino(
+          [],
+          "No se pudieron cargar los turnos del equipo",
+        );
+      }
+    }
   }
 
   async function enviarPeticion() {
@@ -832,14 +928,15 @@
     let params;
     if (tipo === "cambio") {
       const destId = Number($("petTurnoDestino").value);
-      if (!destId) {
+      const destTurno = state.turnosDestino.find((x) => x.id === destId);
+      if (!destId || !destTurno) {
         mostrarMsg("msgPeticionTurno", "Elige un turno de otro compañero.");
         return;
       }
       params = {
         p_tipo: "cambio",
         p_turno_origen_id: state.petOrigenId,
-        p_destinatario: null,
+        p_destinatario: destTurno.usuario,
         p_turno_destino_id: destId,
         p_motivo: motivo,
       };
