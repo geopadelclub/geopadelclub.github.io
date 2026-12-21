@@ -139,6 +139,18 @@
         ></span>
         <span data-i18n="nav.mis">Mis reservas</span>
       </button>
+      <button
+        type="button"
+        id="nav-puntos"
+        class="nav-tab"
+        data-tab="puntos"
+        aria-label="Pestaña Puntos"
+      >
+        <span class="ni"
+          ><i class="ri-gift-line" aria-hidden="true"></i
+        ></span>
+        <span data-i18n="nav.puntos">Puntos</span>
+      </button>
     </nav>
 
     <main class="cl-main" id="main-content">
@@ -703,6 +715,151 @@
               >Privacidad</a
             >
           </p>
+        </div>
+      </section>
+
+      <section id="tab-puntos" class="tab-content">
+        <div class="cl-intro">
+          <h2 data-i18n="fid.titulo">Mis puntos y cupones</h2>
+          <p data-i18n="fid.subtitulo">
+            Suma puntos con tus reservas web pagadas y abre sobres al llegar a 100.
+          </p>
+        </div>
+
+        <div id="cardPuntosLogin" class="card">
+          <h2 class="cl-step2-header">
+            <i class="ri-gift-line" aria-hidden="true"></i>
+            <span data-i18n="fid.login">Entra para ver tus puntos y cupones</span>
+          </h2>
+          <div id="fidBloqueTel">
+            <div class="form-group">
+              <label for="fidTel" data-i18n="reservar.telefono">Teléfono</label>
+              <input
+                type="tel"
+                id="fidTel"
+                inputmode="tel"
+                autocomplete="tel"
+                maxlength="20"
+                placeholder="600 123 456"
+              />
+            </div>
+            <button type="button" class="btn-submit" id="fidBtnTel">
+              <span data-i18n="reservar.continuar">Continuar</span>
+            </button>
+          </div>
+          <div id="fidBloqueCodigo" hidden>
+            <div class="form-group">
+              <label for="fidCodigo" data-i18n="reservar.tu-codigo">Tu código</label>
+              <input
+                type="password"
+                id="fidCodigo"
+                autocomplete="off"
+                maxlength="30"
+              />
+              <p class="cl-hint" data-i18n="reservar.recuperar">
+                ¿Lo has olvidado? Llama al club y te lo restablecemos.
+              </p>
+            </div>
+            <button type="button" class="btn-submit" id="fidBtnEntrar">
+              <span data-i18n="fid.login.btn">Ver mis puntos</span>
+            </button>
+            <button
+              type="button"
+              class="cl-link cl-mis-change-tel"
+              id="fidBtnCambiarTel"
+            >
+              <span data-i18n="mis-reservas.cambiar-tel">Usar otro teléfono</span>
+            </button>
+          </div>
+          <div id="msgFidLogin" class="msg-inline" aria-live="polite"></div>
+        </div>
+
+        <div id="cardPuntosPanel" hidden>
+          <div class="cl-mis-head">
+            <div id="fidHola"></div>
+            <button
+              type="button"
+              class="btn-logout"
+              id="btnSalirFid"
+              data-i18n="mis-reservas.salir"
+            >
+              Salir
+            </button>
+          </div>
+
+          <div class="card fid-hero-card">
+            <div class="fid-score-row">
+              <div>
+                <span class="fid-kicker" data-i18n="fid.progreso">Puntos acumulados</span>
+                <div class="fid-score">
+                  <span id="fidPuntosNum">0</span><small> / 100</small>
+                </div>
+              </div>
+              <div class="fid-pack-icon" aria-hidden="true">
+                <i class="ri-gift-2-line"></i>
+              </div>
+            </div>
+
+            <div class="fid-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="fidProgressWrap">
+              <div class="fid-progress-bar" id="fidProgressBar"></div>
+            </div>
+
+            <div class="fid-meta-row">
+              <span id="fidMetaEstado" class="fid-meta-estado"></span>
+              <span id="fidMetaSobres" class="fid-meta-sobres"></span>
+            </div>
+
+            <div id="fidCaducidadAviso" class="fid-expiry" hidden></div>
+
+            <button type="button" class="btn-submit fid-btn-abrir" id="btnAbrirSobre" disabled>
+              <i class="ri-sparkling-2-line" aria-hidden="true"></i>
+              <span data-i18n="fid.abrir">Abrir sobre (−100 pts)</span>
+            </button>
+
+            <div id="fidResultado" class="fid-resultado" hidden aria-live="polite"></div>
+          </div>
+
+          <div class="card">
+            <div class="fid-sec-head">
+              <h3>
+                <i class="ri-coupon-3-line" aria-hidden="true"></i>
+                <span data-i18n="fid.cupones.titulo">Mis cupones</span>
+              </h3>
+              <button
+                type="button"
+                class="cl-refresh-btn"
+                id="btnRefrescarFid"
+                aria-label="Actualizar puntos"
+              >
+                <i class="ri-refresh-line" aria-hidden="true"></i>
+              </button>
+            </div>
+            <div class="fid-filtros" role="group" aria-label="Filtrar cupones">
+              <button type="button" class="fid-filtro active" data-fid-filtro="todos" data-i18n="fid.cupones.todos">Todos</button>
+              <button type="button" class="fid-filtro" data-fid-filtro="activo" data-i18n="fid.cupones.activos">Activos</button>
+              <button type="button" class="fid-filtro" data-fid-filtro="canjeado" data-i18n="fid.cupones.canjeados">Canjeados</button>
+              <button type="button" class="fid-filtro" data-fid-filtro="caducado" data-i18n="fid.cupones.caducados">Caducados</button>
+            </div>
+            <div id="fidCuponesLista" class="fid-cupones-lista"></div>
+          </div>
+
+          <div class="card">
+            <h3>
+              <i class="ri-history-line" aria-hidden="true"></i>
+              <span data-i18n="fid.movs.titulo">Historial de movimientos</span>
+            </h3>
+            <div id="fidMovsLista" class="fid-movs-lista"></div>
+          </div>
+
+          <details class="card fid-reglas">
+            <summary>
+              <i class="ri-information-line" aria-hidden="true"></i>
+              <span data-i18n="fid.reglas.titulo">¿Cómo sumar puntos y qué hay en los sobres?</span>
+            </summary>
+            <ul class="fid-reglas-ul" data-i18n="fid.reglas.lista"></ul>
+            <h4 class="fid-cat-title" data-i18n="fid.catalogo.titulo">Premios disponibles en los sobres</h4>
+            <div id="fidCatalogoLista" class="fid-catalogo-lista"></div>
+          </details>
         </div>
       </section>
 

@@ -137,9 +137,12 @@ ${soloJefa ? `<button type="button" class="btn-add danger" data-cli="borrar" dat
 }
 
 async function entrarAjustes() {
+  aplicarPermisosFidelizacion();
   await dibujarClientesAjustes();
   if (typeof cargarBloqueosPersistentes === "function")
     await cargarBloqueosPersistentes();
+  if (typeof cargarPremiosFidAjustes === "function")
+    await cargarPremiosFidAjustes();
 }
 
 $("cliBuscar").addEventListener("input", debounce(dibujarClientesAjustes, 300));
@@ -464,3 +467,387 @@ if ($("bloqueosBody")) {
     await desbloquearDesdeLista(b.dataset.bloqueoTel, b);
   });
 }
+
+// ==================== FIDELIZACIÓN: CANJE Y PREMIOS ====================
+let fidPremiosCache = [];
+let fidCuponActual = null;
+
+const FID_TIPO_LABEL = {
+  fisico: "Físico",
+  descuento_pista: "Descuento pista",
+  promo_3x2: "Promoción 3x2",
+  rebote: "El rebote",
+};
+
+const FID_ESTADO_LABEL = {
+  activo: "Activo",
+  canjeado: "Canjeado",
+  caducado: "Caducado",
+};
+
+function aplicarPermisosFidelizacion() {
+  const soloJefa = typeof esJefa === "function" && esJefa();
+  const btnGuardar = $("btnFidGuardarPremios");
+  if (btnGuardar) btnGuardar.style.display = soloJefa ? "" : "none";
+  const tbody = $("fidPremiosBody");
+  if (tbody) {
+    tbody.querySelectorAll("input").forEach((inp) => {
+      inp.disabled = !soloJefa;
+    });
+  }
+  const leyenda = $("fidPremiosLeyenda");
+  if (leyenda) {
+    leyenda.textContent = soloJefa
+      ? "Las probabilidades de los premios activos deben sumar exactamente 100%. Puedes activar o desactivar premios y ajustar fechas (por ejemplo, la promo 3x2)."
+      : "Vista de solo lectura. Solo la jefa puede modificar premios, probabilidades y fechas activas.";
+  }
+}
+
+function fidTextoErrorPanel(err) {
+  const mapa = {
+    sin_permiso: "No tienes permiso para realizar esta acción.",
+    codigo_vacio: "Introduce un código de cupón.",
+    no_encontrado: "No existe ningún cupón con ese código.",
+    ya_canjeado: "Este cupón ya fue canjeado.",
+    caducado: "Este cupón está caducado y no se puede canjear.",
+    no_canjeable: "Este cupón no se puede canjear.",
+    datos_invalidos: "Datos de premios no válidos.",
+    nombre_vacio: "Todos los premios deben tener un nombre.",
+    probabilidad_invalida: "Cada probabilidad debe estar entre 0 y 100.",
+    fechas_invalidas: "La fecha de fin no puede ser anterior a la de inicio.",
+    suma_probabilidades:
+      "La suma de probabilidades de los premios activos debe ser exactamente 100%.",
+  };
+  return (err && mapa[err.error]) || "Ha ocurrido un error.";
+}
+
+function fmtFechaHoraFid(iso) {
+  if (!iso) return "—";
+  try {
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return fechaCorta(iso) || "—";
+    return d.toLocaleString("es-ES", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  } catch (e) {
+    return fechaCorta(iso) || "—";
+  }
+}
+
+async function buscarCuponFid() {
+  const input = $("fidCodigoBuscar");
+  const cont = $("fidCupResult");
+  const btn = $("btnFidBuscar");
+  if (!input || !cont) return;
+  const codigo = input.value.trim().toUpperCase();
+  if (!codigo) {
+    cont.innerHTML =
+      '<div class="fid-cup-box err">Escribe un código de cupón para buscar.</div>';
+    return;
+  }
+  setBusy(btn, true, CLI_SPIN + "Buscando...");
+  cont.innerHTML = "";
+  fidCuponActual = null;
+  try {
+    const { data, error } = await supabaseClient.rpc("gp_fid_buscar_cupon", {
+      p_codigo: codigo,
+    });
+    if (error) throw error;
+    if (!data || !data.ok || !data.cupon) {
+      cont.innerHTML = `<div class="fid-cup-box err"><i class="ri-error-warning-line" aria-hidden="true"></i> ${esc(fidTextoErrorPanel(data))}</div>`;
+      return;
+    }
+    fidCuponActual = data.cupon;
+    renderCuponFidPanel(data.cupon);
+  } catch (e) {
+    cont.innerHTML = `<div class="fid-cup-box err">Error al buscar el cupón: ${esc(e.message || e)}</div>`;
+  } finally {
+    setBusy(btn, false);
+  }
+}
+
+function renderCuponFidPanel(c) {
+  const cont = $("fidCupResult");
+  if (!cont || !c) return;
+  const estado = ["activo", "canjeado", "caducado"].includes(c.estado)
+    ? c.estado
+    : "caducado";
+  const tipoTxt = FID_TIPO_LABEL[c.premio_tipo] || c.premio_tipo || "—";
+  const estadoTxt = FID_ESTADO_LABEL[estado] || estado;
+  const es3x2 = c.premio_tipo === "promo_3x2";
+
+  cont.innerHTML = `<div class="fid-cup-box estado-${estado}">
+    <div class="fid-cup-head">
+      <div>
+        <div class="fid-cup-code">${esc(c.codigo)}</div>
+        <div class="fid-cup-premio">${esc(c.premio_nombre || "")}</div>
+      </div>
+      <span class="fid-panel-badge ${estado}">${esc(estadoTxt)}</span>
+    </div>
+    ${c.premio_descripcion ? `<p class="fid-cup-desc">${esc(c.premio_descripcion)}</p>` : ""}
+    <div class="fid-cup-grid">
+      <div><span>Cliente:</span> <b>${esc(c.cliente_nombre || "—")}</b></div>
+      <div><span>Teléfono:</span> <b>${esc(c.telefono || "—")}</b></div>
+      <div><span>Tipo:</span> <b>${esc(tipoTxt)}</b></div>
+      <div><span>Emitido:</span> <b>${esc(fmtFechaHoraFid(c.emitido_at))}</b></div>
+      <div><span>Caduca:</span> <b>${esc(fmtFechaHoraFid(c.caduca_at))}</b></div>
+      ${
+        c.canjeado_at
+          ? `<div><span>Canjeado por:</span> <b>${esc(c.canjeado_por || "—")} (${esc(fmtFechaHoraFid(c.canjeado_at))})</b></div>`
+          : ""
+      }
+      ${
+        c.notas_canje
+          ? `<div><span>Notas:</span> <b>${esc(c.notas_canje)}</b></div>`
+          : ""
+      }
+    </div>
+    ${
+      es3x2 && estado === "activo"
+        ? '<p class="fid-cup-warn"><i class="ri-alert-line" aria-hidden="true"></i> Promoción 3x2: verifica manualmente las 3 reservas en menos de 3 semanas (mín. 1/semana) y misma franja antes de marcarlo como canjeado.</p>'
+        : ""
+    }
+    ${
+      estado === "activo"
+        ? `<div class="fid-canje-form">
+             <input type="text" id="fidCanjeNotas" class="toolbar-input" maxlength="200" placeholder="Notas opcionales (ej. pista / turno / comprobación 3x2)" />
+             <button type="button" class="btn-add" id="btnFidCanjear">
+               <i class="ri-check-double-line" aria-hidden="true"></i>Marcar como canjeado
+             </button>
+           </div>`
+        : ""
+    }
+  </div>`;
+
+  const btnCanjear = $("btnFidCanjear");
+  if (btnCanjear) {
+    btnCanjear.addEventListener("click", canjearCuponFid);
+  }
+}
+
+async function canjearCuponFid() {
+  if (!fidCuponActual || fidCuponActual.estado !== "activo") return;
+  const notasEl = $("fidCanjeNotas");
+  const notas = notasEl ? notasEl.value.trim() : "";
+  const ok = await customConfirm(
+    `¿Marcar el cupón ${fidCuponActual.codigo} (${fidCuponActual.premio_nombre}) de ${fidCuponActual.cliente_nombre} como CANJEADO?\n\nEsta acción no se puede deshacer.`,
+    "Confirmar canje de cupón",
+  );
+  if (!ok) return;
+  const btn = $("btnFidCanjear");
+  setBusy(btn, true, CLI_SPIN + "Canjeando...");
+  try {
+    const { data, error } = await supabaseClient.rpc("gp_fid_canjear_cupon", {
+      p_codigo: fidCuponActual.codigo,
+      p_notas: notas || null,
+    });
+    if (error) throw error;
+    if (!data || !data.ok) {
+      let msg = fidTextoErrorPanel(data);
+      if (data && data.error === "ya_canjeado" && data.canjeado_por) {
+        msg += ` (${data.canjeado_por} · ${fmtFechaHoraFid(data.canjeado_at)})`;
+      }
+      toast(msg, "err", 6000);
+      await buscarCuponFid();
+      return;
+    }
+    toast("Cupón marcado como canjeado correctamente");
+    await buscarCuponFid();
+  } catch (e) {
+    toast("Error al canjear: " + (e.message || e), "err");
+  } finally {
+    setBusy(btn, false);
+  }
+}
+
+async function cargarPremiosFidAjustes() {
+  const tbody = $("fidPremiosBody");
+  if (!tbody) return;
+  const msg = $("msgFidPremios");
+  if (msg) {
+    msg.innerText = "";
+    msg.className = "msg-inline";
+  }
+  try {
+    const { data, error } = await supabaseClient.rpc("gp_fid_listar_premios");
+    if (error) throw error;
+    if (!data || !data.ok) {
+      tbody.innerHTML = `<tr><td colspan="7" class="tabla-empty" style="color:var(--red)">${esc(fidTextoErrorPanel(data))}</td></tr>`;
+      return;
+    }
+    fidPremiosCache = Array.isArray(data.premios) ? data.premios : [];
+    renderPremiosFidAjustes();
+  } catch (e) {
+    tbody.innerHTML = `<tr><td colspan="7" class="tabla-empty" style="color:var(--red)">Error al cargar premios: ${esc(e.message || e)}</td></tr>`;
+  }
+}
+
+function renderPremiosFidAjustes() {
+  const tbody = $("fidPremiosBody");
+  if (!tbody) return;
+  const soloJefa = typeof esJefa === "function" && esJefa();
+  const dis = soloJefa ? "" : " disabled";
+
+  if (!fidPremiosCache.length) {
+    tbody.innerHTML =
+      '<tr><td colspan="7" class="tabla-empty">No hay premios configurados en la base de datos.</td></tr>';
+    actualizarSumaProbFid();
+    return;
+  }
+
+  tbody.innerHTML = fidPremiosCache
+    .map((p, i) => {
+      const tipoTxt = FID_TIPO_LABEL[p.tipo] || p.tipo || "";
+      const esRebote = p.tipo === "rebote";
+      return `<tr data-premio-idx="${i}">
+        <td class="fid-td-center">
+          <input type="checkbox" class="fid-p-activo"${p.activo ? " checked" : ""}${dis} aria-label="Activar ${esc(p.nombre)}" />
+        </td>
+        <td>
+          <input type="text" class="fid-p-nombre" value="${esc(p.nombre || "")}" maxlength="120" placeholder="Nombre ES"${dis} />
+          <input type="text" class="fid-p-nombre-en" value="${esc(p.nombre_en || "")}" maxlength="120" placeholder="Name EN"${dis} />
+        </td>
+        <td><span class="fid-tipo-chip">${esc(tipoTxt)}</span></td>
+        <td>
+          <input type="number" class="fid-p-prob" value="${esc(p.probabilidad)}" min="0" max="100" step="0.01" inputmode="decimal"${dis} aria-label="Probabilidad de ${esc(p.nombre)}" />
+        </td>
+        <td>
+          ${
+            esRebote
+              ? `<input type="number" class="fid-p-rebote" value="${esc(p.valor_rebote || 30)}" min="0" max="100" step="1" inputmode="numeric"${dis} aria-label="Puntos de rebote" />`
+              : '<span style="color:var(--muted)">—</span>'
+          }
+        </td>
+        <td><input type="date" class="fid-p-fini" value="${esc(p.fecha_inicio || "")}"${dis} aria-label="Fecha inicio de ${esc(p.nombre)}" /></td>
+        <td><input type="date" class="fid-p-ffin" value="${esc(p.fecha_fin || "")}"${dis} aria-label="Fecha fin de ${esc(p.nombre)}" /></td>
+      </tr>`;
+    })
+    .join("");
+
+  aplicarPermisosFidelizacion();
+  actualizarSumaProbFid();
+}
+
+function leerPremiosDesdeTablaFid() {
+  const tbody = $("fidPremiosBody");
+  if (!tbody) return [];
+  return Array.from(tbody.querySelectorAll("tr[data-premio-idx]")).map((tr) => {
+    const idx = Number(tr.dataset.premioIdx);
+    const orig = fidPremiosCache[idx] || {};
+    const reboteEl = tr.querySelector(".fid-p-rebote");
+    return {
+      id: orig.id,
+      nombre: (tr.querySelector(".fid-p-nombre")?.value || "").trim(),
+      nombre_en: (tr.querySelector(".fid-p-nombre-en")?.value || "").trim(),
+      descripcion: orig.descripcion || "",
+      descripcion_en: orig.descripcion_en || "",
+      probabilidad: Number(tr.querySelector(".fid-p-prob")?.value),
+      valor_rebote: reboteEl ? parseInt(reboteEl.value, 10) || 0 : orig.valor_rebote || 0,
+      activo: !!tr.querySelector(".fid-p-activo")?.checked,
+      fecha_inicio: tr.querySelector(".fid-p-fini")?.value || "",
+      fecha_fin: tr.querySelector(".fid-p-ffin")?.value || "",
+    };
+  });
+}
+
+function actualizarSumaProbFid() {
+  const badge = $("fidProbSuma");
+  if (!badge) return 0;
+  const rows = leerPremiosDesdeTablaFid();
+  const suma = rows.reduce(
+    (acc, r) =>
+      r.activo && Number.isFinite(r.probabilidad) ? acc + r.probabilidad : acc,
+    0,
+  );
+  const red = Math.round(suma * 100) / 100;
+  const ok = Math.abs(red - 100) <= 0.01;
+  badge.textContent = `Suma activos: ${red}%`;
+  badge.className = "fid-sum-badge " + (ok ? "fid-sum-ok" : "fid-sum-err");
+  return red;
+}
+
+async function guardarPremiosFidAjustes() {
+  if (typeof esJefa !== "function" || !esJefa()) {
+    return toast("Solo la jefa puede editar los premios.", "err");
+  }
+  const msg = $("msgFidPremios");
+  const btn = $("btnFidGuardarPremios");
+  const payload = leerPremiosDesdeTablaFid();
+  const suma = actualizarSumaProbFid();
+
+  if (Math.abs(suma - 100) > 0.01) {
+    if (msg) {
+      msg.className = "msg-inline msg-error";
+      msg.innerText = `La suma de premios activos es ${suma}%. Debe sumar exactamente 100%.`;
+    }
+    return toast("Las probabilidades activas deben sumar 100%.", "warn");
+  }
+
+  for (const r of payload) {
+    if (!r.nombre) {
+      return toast("Todos los premios deben tener un nombre.", "warn");
+    }
+    if (!Number.isFinite(r.probabilidad) || r.probabilidad < 0 || r.probabilidad > 100) {
+      return toast(`Probabilidad no válida en "${r.nombre}".`, "warn");
+    }
+    if (r.fecha_inicio && r.fecha_fin && r.fecha_fin < r.fecha_inicio) {
+      return toast(`Fechas no válidas en "${r.nombre}".`, "warn");
+    }
+  }
+
+  setBusy(btn, true, CLI_SPIN + "Guardando...");
+  if (msg) {
+    msg.innerText = "";
+    msg.className = "msg-inline";
+  }
+  try {
+    const { data, error } = await supabaseClient.rpc("gp_fid_guardar_premios", {
+      p_premios: payload,
+    });
+    if (error) throw error;
+    if (!data || !data.ok) {
+      const txt = fidTextoErrorPanel(data);
+      if (msg) {
+        msg.className = "msg-inline msg-error";
+        msg.innerText = txt;
+      }
+      toast(txt, "err");
+      return;
+    }
+    toast("Configuración de premios guardada");
+    if (msg) {
+      msg.className = "msg-inline msg-ok";
+      msg.innerText = "Guardado correctamente (suma: 100%).";
+    }
+    await cargarPremiosFidAjustes();
+  } catch (e) {
+    toast("No se pudieron guardar los premios: " + (e.message || e), "err");
+  } finally {
+    setBusy(btn, false);
+  }
+}
+
+(function initFidPanel() {
+  const btnBuscar = $("btnFidBuscar");
+  if (btnBuscar) btnBuscar.addEventListener("click", buscarCuponFid);
+  const inpBuscar = $("fidCodigoBuscar");
+  if (inpBuscar) {
+    inpBuscar.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") buscarCuponFid();
+    });
+  }
+  const btnGuardar = $("btnFidGuardarPremios");
+  if (btnGuardar) btnGuardar.addEventListener("click", guardarPremiosFidAjustes);
+  const btnRec = $("btnFidRecargarPremios");
+  if (btnRec) btnRec.addEventListener("click", cargarPremiosFidAjustes);
+  const tbody = $("fidPremiosBody");
+  if (tbody) {
+    tbody.addEventListener("input", actualizarSumaProbFid);
+    tbody.addEventListener("change", actualizarSumaProbFid);
+  }
+})();
+

@@ -346,6 +346,8 @@ function aplicarPermisosRol() {
       const el = $(id);
       if (el) el.disabled = true;
     });
+    if (typeof aplicarPermisosFidelizacion === "function")
+      aplicarPermisosFidelizacion();
     return;
   }
 
@@ -360,6 +362,8 @@ function aplicarPermisosRol() {
     const el = $(id);
     if (el) el.disabled = false;
   });
+  if (typeof aplicarPermisosFidelizacion === "function")
+    aplicarPermisosFidelizacion();
 }
 let loginEnCurso = !1;
 $("loginForm").addEventListener("submit", async function (e) {

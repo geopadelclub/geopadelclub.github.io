@@ -3261,3 +3261,186 @@ body {
   opacity: 0.6;
   pointer-events: none;
 }
+
+/* ==================== FIDELIZACIÓN PANEL (AJUSTES) ==================== */
+.fid-canje-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 10px;
+}
+.fid-canje-bar .toolbar-input {
+  flex: 1 1 220px;
+  max-width: 320px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.fid-cup-box {
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  background: var(--surface-2);
+}
+.fid-cup-box.err {
+  border-color: var(--red);
+  color: var(--red-dark);
+  font-weight: 700;
+}
+.fid-cup-box.estado-activo {
+  border-color: var(--green);
+  background: var(--surface);
+}
+.fid-cup-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.fid-cup-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: var(--heading);
+}
+.fid-cup-premio {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--primary);
+  margin-top: 2px;
+}
+.fid-cup-desc {
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+.fid-cup-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 6px 14px;
+  font-size: 13px;
+  color: var(--text);
+}
+.fid-cup-grid span {
+  color: var(--muted);
+}
+.fid-cup-warn {
+  margin-top: 10px;
+  padding: 9px 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--amber);
+  background: var(--amber-soft);
+  color: var(--orange-text);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.fid-canje-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+  align-items: center;
+}
+.fid-canje-form .toolbar-input {
+  flex: 1 1 240px;
+}
+.fid-panel-badge {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.fid-panel-badge.activo {
+  background: var(--green-soft);
+  color: var(--green-text);
+}
+.fid-panel-badge.canjeado {
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+.fid-panel-badge.caducado {
+  background: rgba(184, 78, 83, 0.14);
+  color: var(--red-dark);
+}
+.fid-sum-badge {
+  font-size: 12.5px;
+  font-weight: 800;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  white-space: nowrap;
+}
+.fid-sum-badge.fid-sum-ok {
+  background: var(--green-soft);
+  border-color: var(--green);
+  color: var(--green-text);
+}
+.fid-sum-badge.fid-sum-err {
+  background: rgba(184, 78, 83, 0.14);
+  border-color: var(--red);
+  color: var(--red-dark);
+}
+.tabla-premios td {
+  vertical-align: middle;
+}
+.tabla-premios .fid-td-center {
+  text-align: center;
+}
+.tabla-premios input[type="text"],
+.tabla-premios input[type="number"],
+.tabla-premios input[type="date"] {
+  width: 100%;
+  min-width: 78px;
+  padding: 6px 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+}
+.tabla-premios .fid-p-nombre {
+  font-weight: 700;
+  margin-bottom: 4px;
+  min-width: 170px;
+}
+.tabla-premios .fid-p-nombre-en {
+  font-size: 12px;
+  color: var(--muted);
+  min-width: 170px;
+}
+.tabla-premios .fid-p-prob,
+.tabla-premios .fid-p-rebote {
+  max-width: 86px;
+}
+.tabla-premios .fid-p-fini,
+.tabla-premios .fid-p-ffin {
+  min-width: 132px;
+}
+.tabla-premios input:disabled {
+  opacity: 0.72;
+  background: var(--surface-3);
+}
+.fid-tipo-chip {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--surface-3);
+  border: 1px solid var(--border);
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.fid-premios-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}

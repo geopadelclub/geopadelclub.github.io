@@ -2122,6 +2122,86 @@
               </table>
             </div>
           </div>
+          <div class="card" id="cardFidCanje">
+            <h3>
+              <i class="ri-coupon-3-line" aria-hidden="true"></i>Canjear cupón
+              de fidelización
+            </h3>
+            <p class="limp-leyenda">
+              Busca el código del cliente (ej. GP-ABCD-1234), comprueba el
+              premio y su caducidad, y márcalo como canjeado. En la promoción
+              3x2, comprueba manualmente el cumplimiento antes de canjear.
+            </p>
+            <div class="fid-canje-bar">
+              <input
+                type="search"
+                id="fidCodigoBuscar"
+                class="toolbar-input"
+                placeholder="GP-XXXX-XXXX"
+                maxlength="20"
+                autocomplete="off"
+                aria-label="Código de cupón de fidelización"
+              />
+              <button type="button" class="btn-add blue" id="btnFidBuscar">
+                <i class="ri-search-line" aria-hidden="true"></i>Buscar cupón
+              </button>
+            </div>
+            <div id="fidCupResult" class="mt-10" aria-live="polite"></div>
+          </div>
+
+          <div class="card" id="cardFidPremios">
+            <div class="card-head">
+              <h3>
+                <i class="ri-gift-2-line" aria-hidden="true"></i>Configuración
+                de premios (Sobres)
+              </h3>
+              <span id="fidProbSuma" class="fid-sum-badge">—</span>
+            </div>
+            <p class="limp-leyenda" id="fidPremiosLeyenda">
+              Las probabilidades de los premios activos deben sumar exactamente
+              100%. Solo la jefa puede editar y guardar cambios.
+            </p>
+            <div class="table-wrap">
+              <table class="tabla-productos tabla-premios">
+                <thead>
+                  <tr>
+                    <th>Activo</th>
+                    <th>Premio (ES / EN)</th>
+                    <th>Tipo</th>
+                    <th>Prob. (%)</th>
+                    <th>Rebote (pts)</th>
+                    <th>Desde</th>
+                    <th>Hasta</th>
+                  </tr>
+                </thead>
+                <tbody id="fidPremiosBody">
+                  <tr>
+                    <td colspan="7" class="tabla-empty">
+                      Cargando premios...
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="fid-premios-actions">
+              <button
+                type="button"
+                class="btn-add blue"
+                id="btnFidGuardarPremios"
+              >
+                <i class="ri-save-line" aria-hidden="true"></i>Guardar premios
+              </button>
+              <button
+                type="button"
+                class="btn-add gray"
+                id="btnFidRecargarPremios"
+              >
+                <i class="ri-refresh-line" aria-hidden="true"></i>Recargar
+              </button>
+            </div>
+            <div id="msgFidPremios" class="msg-inline" aria-live="polite"></div>
+          </div>
+
           <div class="card" id="cardFacConfig">
             <h3>
               <i class="ri-building-4-line" aria-hidden="true"></i>Datos

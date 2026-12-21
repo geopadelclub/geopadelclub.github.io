@@ -21,6 +21,10 @@ let sel = {
 let flujo = { fase: "tel", tel: "", codigo: "", nombre: "", email: "" };
 let mis = { tel: "", codigo: "", nombre: "" };
 let cuenta = null;
+let fidData = null;
+let fidFiltro = "todos";
+let fidLoginTel = "";
+let fidAbriendo = false;
 let slotsDia = [];
 let reqHuecos = 0;
 let reqWaitlist = 0;
@@ -472,6 +476,10 @@ function textoError(e) {
       return motivoTexto(e.motivo);
     case "no_modificable":
       return motivoModificarTexto(e.motivo);
+    case "puntos_insuficientes":
+      return t("fid.err.puntos");
+    case "sin_premios_activos":
+      return t("fid.err.sinPremios");
     case "error_servidor":
       return en
         ? "Server error. Please try again or call the club."
@@ -1373,10 +1381,15 @@ function cambiarPestana(tab) {
   }
   document.title =
     "Geopadel · " +
-    (tab === "mis" ? t("mis-reservas.titulo") : t("reservar.titulo"));
+    (tab === "mis"
+      ? t("mis-reservas.titulo")
+      : tab === "puntos"
+        ? t("fid.titulo")
+        : t("reservar.titulo"));
   window.scrollTo({ top: 0 });
   if (tab === "reservar" && sel.fecha) cargarHuecos();
   if (tab === "mis" && cuenta) cargarMisReservas(cuenta.ident, cuenta.codigo);
+  if (tab === "puntos") actualizarVistaPuntos();
 }
 
 function mostrarMis(logged) {
@@ -1450,6 +1463,8 @@ async function cargarMisReservas(ident, codigo) {
     );
     if (!res || !res.ok) {
       cuenta = null;
+      fidData = null;
+      mostrarFid(false);
       msg.className = "msg-inline msg-error";
       msg.innerText = textoError(res);
       return;
@@ -1459,6 +1474,7 @@ async function cargarMisReservas(ident, codigo) {
     document.getElementById("misCodigo").value = "";
     dibujarMisReservas(res);
     mostrarMis(true);
+    mostrarFid(true);
   } catch (e) {
     errorRed(e);
   } finally {
@@ -1991,9 +2007,7 @@ document
   .getElementById("misBtnCambiarTel2")
   .addEventListener("click", resetMisLogin);
 document.getElementById("btnSalirMis").addEventListener("click", () => {
-  cuenta = null;
-  resetMisLogin();
-  mostrarMis(false);
+  cerrarSesionCliente();
 });
 document
   .getElementById("btnBorrarDatos")
@@ -2011,9 +2025,7 @@ document
         toast(textoError(res), "err");
         return;
       }
-      cuenta = null;
-      resetMisLogin();
-      mostrarMis(false);
+      cerrarSesionCliente();
       toast(t("mis-reservas.toast.deleted"));
     } catch (e) {
       errorRed(e);
@@ -2224,7 +2236,483 @@ document.addEventListener("idioma-cambiado", () => {
     if (telNuevo && valorTel) telNuevo.value = valorTel;
   }
   if (cuenta) cargarMisReservas(cuenta.ident, cuenta.codigo);
+  if (fidData) renderFidelizacion(fidData);
+  const tabPuntos = document.getElementById("tab-puntos");
+  if (tabPuntos && tabPuntos.classList.contains("active")) {
+    document.title = "Geopadel · " + t("fid.titulo");
+  }
 });
+
+// ==================== FIDELIZACIÓN (PUNTOS, SOBRES Y CUPONES) ====================
+function mostrarFid(logged) {
+  const loginCard = document.getElementById("cardPuntosLogin");
+  const panelCard = document.getElementById("cardPuntosPanel");
+  if (loginCard) loginCard.hidden = logged;
+  if (panelCard) panelCard.hidden = !logged;
+}
+
+function cerrarSesionCliente() {
+  cuenta = null;
+  fidData = null;
+  fidLoginTel = "";
+  window.__misReservasCache = [];
+  const resBox = document.getElementById("fidResultado");
+  if (resBox) {
+    resBox.hidden = true;
+    resBox.innerHTML = "";
+    resBox.className = "fid-resultado";
+  }
+  resetMisLogin();
+  resetFidLogin();
+  mostrarMis(false);
+  mostrarFid(false);
+}
+
+function resetFidLogin() {
+  fidLoginTel = "";
+  ["fidTel", "fidCodigo"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.value = "";
+  });
+  const bTel = document.getElementById("fidBloqueTel");
+  const bCod = document.getElementById("fidBloqueCodigo");
+  if (bTel) bTel.hidden = false;
+  if (bCod) bCod.hidden = true;
+  const msg = document.getElementById("msgFidLogin");
+  if (msg) {
+    msg.innerText = "";
+    msg.className = "msg-inline";
+  }
+}
+
+function actualizarVistaPuntos() {
+  if (!cuenta) {
+    mostrarFid(false);
+    return;
+  }
+  mostrarFid(true);
+  cargarFidelizacion();
+}
+
+async function fidContinuarTelefono() {
+  const input = document.getElementById("fidTel");
+  if (!input || !telefonoValido(input.value)) {
+    return toast(t("reservar.toast.phone-invalid"), "warn");
+  }
+  const tel = normalizarTelefono(input.value);
+  const btn = document.getElementById("fidBtnTel");
+  const msg = document.getElementById("msgFidLogin");
+  if (msg) {
+    msg.innerText = "";
+    msg.className = "msg-inline";
+  }
+  setBusy(btn, true, SPIN + t("reservar.checking"));
+  try {
+    const r = await conReintento(() =>
+      llamarEdge("estado", { p_telefono: tel }),
+    );
+    if (!r || !r.ok) return toast(textoError(r), "warn");
+    if (!r.con_codigo) {
+      mis.tel = tel;
+      const misTelInput = document.getElementById("misTel");
+      if (misTelInput) misTelInput.value = tel;
+      cambiarPestana("mis");
+      mostrarBloqueMis("nuevo");
+      toast(
+        _idioma === "en"
+          ? "Create your access code first to see your points."
+          : "Crea primero tu código de acceso para ver tus puntos.",
+        "ok",
+        5000,
+      );
+      return;
+    }
+    fidLoginTel = tel;
+    document.getElementById("fidBloqueTel").hidden = true;
+    document.getElementById("fidBloqueCodigo").hidden = false;
+    setTimeout(() => {
+      const c = document.getElementById("fidCodigo");
+      if (c) c.focus();
+    }, 80);
+  } catch (e) {
+    errorRed(e);
+  } finally {
+    setBusy(btn, false);
+  }
+}
+
+async function fidEntrarExistente() {
+  const codInput = document.getElementById("fidCodigo");
+  const cod = codInput ? codInput.value.trim() : "";
+  if (!cod) return toast(t("reservar.toast.code-empty"), "warn");
+  const btn = document.getElementById("fidBtnEntrar");
+  const msg = document.getElementById("msgFidLogin");
+  if (msg) {
+    msg.innerText = "";
+    msg.className = "msg-inline";
+  }
+  setBusy(btn, true, SPIN + t("mis-reservas.cargando"));
+  try {
+    const res = await conReintento(() =>
+      llamarEdge("fidelizacion_resumen", {
+        p_ident: fidLoginTel,
+        p_codigo: cod,
+      }),
+    );
+    if (!res || !res.ok) {
+      if (msg) {
+        msg.className = "msg-inline msg-error";
+        msg.innerText = textoError(res);
+      }
+      return;
+    }
+    cuenta = { ident: fidLoginTel, codigo: cod, nombre: res.nombre };
+    if (codInput) codInput.value = "";
+    fidData = res;
+    renderFidelizacion(res);
+    mostrarFid(true);
+    if (res.puntos_caducados_ahora > 0) {
+      toast(
+        t("fid.caducados.aviso", { n: res.puntos_caducados_ahora }),
+        "warn",
+        6000,
+      );
+    }
+  } catch (e) {
+    errorRed(e);
+  } finally {
+    setBusy(btn, false);
+  }
+}
+
+async function cargarFidelizacion() {
+  if (!cuenta) {
+    mostrarFid(false);
+    return;
+  }
+  const refBtn = document.getElementById("btnRefrescarFid");
+  if (refBtn) refBtn.disabled = true;
+  try {
+    const res = await conReintento(() =>
+      llamarEdge("fidelizacion_resumen", {
+        p_ident: cuenta.ident,
+        p_codigo: cuenta.codigo,
+      }),
+    );
+    if (!res || !res.ok) {
+      if (
+        res &&
+        (res.error === "codigo_incorrecto" ||
+          res.error === "no_encontrado" ||
+          res.error === "bloqueado")
+      ) {
+        cerrarSesionCliente();
+      }
+      toast(textoError(res), "err");
+      return;
+    }
+    fidData = res;
+    renderFidelizacion(res);
+    mostrarFid(true);
+    if (res.puntos_caducados_ahora > 0) {
+      toast(
+        t("fid.caducados.aviso", { n: res.puntos_caducados_ahora }),
+        "warn",
+        6000,
+      );
+    }
+  } catch (e) {
+    errorRed(e);
+  } finally {
+    if (refBtn) refBtn.disabled = false;
+  }
+}
+
+function renderFidelizacion(data) {
+  if (!data) return;
+  const en = _idioma === "en";
+  const hola = document.getElementById("fidHola");
+  if (hola) {
+    const nombre = data.nombre || (cuenta && cuenta.nombre) || "";
+    hola.innerHTML = `<i class="ri-user-line" aria-hidden="true"></i>${t("mis-reservas.hola", { nombre: `<b>${esc(nombre)}</b>` })}`;
+  }
+
+  const pts = Number(data.puntos) || 0;
+  const obj = Number(data.objetivo) || 100;
+  const pct = Math.max(0, Math.min(100, Math.round((pts / obj) * 100)));
+  const numEl = document.getElementById("fidPuntosNum");
+  if (numEl) numEl.textContent = String(pts);
+
+  const progWrap = document.getElementById("fidProgressWrap");
+  const progBar = document.getElementById("fidProgressBar");
+  if (progWrap) progWrap.setAttribute("aria-valuenow", String(Math.min(pts, obj)));
+  if (progBar) progBar.style.width = `${pct}%`;
+
+  const packIcon = document.querySelector(".fid-pack-icon");
+  const puedeAbrir = pts >= obj;
+  if (packIcon) packIcon.classList.toggle("ready", puedeAbrir);
+
+  const metaEstado = document.getElementById("fidMetaEstado");
+  if (metaEstado) {
+    metaEstado.textContent = puedeAbrir
+      ? t("fid.listo")
+      : t("fid.faltan", { n: Math.max(0, obj - pts) });
+  }
+  const metaSobres = document.getElementById("fidMetaSobres");
+  if (metaSobres) {
+    metaSobres.textContent = t("fid.sobres", {
+      n: Number(data.sobres_abiertos) || 0,
+    });
+  }
+
+  const aviso = document.getElementById("fidCaducidadAviso");
+  if (aviso) {
+    aviso.hidden = false;
+    aviso.className = "fid-expiry";
+    if (pts > 0 && data.fecha_caducidad_puntos) {
+      const f = fechaCorta(data.fecha_caducidad_puntos);
+      const dias = Number(data.dias_restantes);
+      if (dias <= 0) {
+        aviso.classList.add("danger");
+        aviso.innerHTML = `<i class="ri-alarm-warning-line" aria-hidden="true"></i><span>${t("fid.caduca.hoy", { fecha: esc(f) })}</span>`;
+      } else if (dias <= 4) {
+        aviso.classList.add("warn");
+        aviso.innerHTML = `<i class="ri-time-line" aria-hidden="true"></i><span>${t("fid.caduca.urgente", { fecha: esc(f), dias: esc(dias) })}</span>`;
+      } else {
+        aviso.innerHTML = `<i class="ri-calendar-check-line" aria-hidden="true"></i><span>${t("fid.caduca.ok", { fecha: esc(f), dias: esc(dias) })}</span>`;
+      }
+    } else {
+      aviso.innerHTML = `<i class="ri-information-line" aria-hidden="true"></i><span>${esc(t("fid.caduca.sinSaldo"))}</span>`;
+    }
+  }
+
+  const btnAbrir = document.getElementById("btnAbrirSobre");
+  if (btnAbrir && !fidAbriendo) {
+    btnAbrir.disabled = !puedeAbrir;
+  }
+
+  renderCuponesFid();
+
+  const movsEl = document.getElementById("fidMovsLista");
+  if (movsEl) {
+    const movs = Array.isArray(data.movimientos) ? data.movimientos : [];
+    if (!movs.length) {
+      movsEl.innerHTML = `<p class="cl-hint">${esc(t("fid.movs.vacio"))}</p>`;
+    } else {
+      movsEl.innerHTML = movs
+        .map((m) => {
+          const desc = en && m.descripcion_en ? m.descripcion_en : m.descripcion;
+          const p = Number(m.puntos) || 0;
+          const sign = p > 0 ? `+${p}` : String(p);
+          const cls = p >= 0 ? "pos" : "neg";
+          const fecha = fechaCorta(m.fecha_referencia || m.created_at);
+          return `<div class="fid-mov">
+            <div>
+              <div class="fid-mov-desc">${esc(desc || "")}</div>
+              <div class="fid-mov-date">${esc(fecha)}</div>
+            </div>
+            <div class="fid-mov-pts ${cls}">${esc(sign)} pts</div>
+          </div>`;
+        })
+        .join("");
+    }
+  }
+
+  const catEl = document.getElementById("fidCatalogoLista");
+  if (catEl) {
+    const cat = Array.isArray(data.catalogo) ? data.catalogo : [];
+    catEl.innerHTML = cat
+      .map((p) => {
+        const nom = en && p.nombre_en ? p.nombre_en : p.nombre;
+        const prob = Number(p.probabilidad);
+        const probTxt = Number.isFinite(prob) ? `${prob}%` : "";
+        return `<div class="fid-cat-item">
+          <span>${esc(nom || "")}</span>
+          <span class="fid-cat-prob">${esc(probTxt)}</span>
+        </div>`;
+      })
+      .join("");
+  }
+}
+
+function renderCuponesFid() {
+  const cont = document.getElementById("fidCuponesLista");
+  if (!cont || !fidData) return;
+  const en = _idioma === "en";
+  const todos = Array.isArray(fidData.cupones) ? fidData.cupones : [];
+  const lista =
+    fidFiltro === "todos"
+      ? todos
+      : todos.filter((c) => c.estado === fidFiltro);
+
+  if (!lista.length) {
+    cont.innerHTML = `<p class="cl-hint">${esc(t("fid.cupones.vacio"))}</p>`;
+    return;
+  }
+
+  cont.innerHTML = lista
+    .map((c) => {
+      const estado = ["activo", "canjeado", "caducado"].includes(c.estado)
+        ? c.estado
+        : "caducado";
+      const nombre =
+        en && c.premio_nombre_en ? c.premio_nombre_en : c.premio_nombre;
+      const desc =
+        en && c.premio_descripcion_en
+          ? c.premio_descripcion_en
+          : c.premio_descripcion;
+      const badgeTxt = t("fid.cupones.estado." + estado);
+      const emitTxt = t("fid.cupones.emitido", {
+        fecha: fechaCorta(c.emitido_at),
+      });
+      const cadTxt = t("fid.cupones.caduca", {
+        fecha: fechaCorta(c.caduca_at),
+      });
+      const canjTxt = c.canjeado_at
+        ? `<span>${esc(t("fid.cupones.canjeadoEl", { fecha: fechaCorta(c.canjeado_at) }))}</span>`
+        : "";
+      const copiarBtn =
+        estado === "activo"
+          ? `<button type="button" class="btn-add gray" data-fid-copiar="${esc(c.codigo)}">
+               <i class="ri-file-copy-line" aria-hidden="true"></i>
+               <span>${esc(t("fid.cupones.copiar"))}</span>
+             </button>`
+          : "";
+      return `<div class="fid-cupon estado-${estado}">
+        <div class="fid-cupon-top">
+          <div class="fid-cupon-title">${esc(nombre || "")}</div>
+          <span class="fid-badge ${estado}">${esc(badgeTxt)}</span>
+        </div>
+        ${desc ? `<div class="fid-cupon-desc">${esc(desc)}</div>` : ""}
+        <div class="fid-cupon-code-row">
+          <code class="fid-cupon-code">${esc(c.codigo || "")}</code>
+          ${copiarBtn}
+        </div>
+        <div class="fid-cupon-dates">
+          <span>${esc(emitTxt)}</span>
+          <span>${esc(cadTxt)}</span>
+          ${canjTxt}
+        </div>
+      </div>`;
+    })
+    .join("");
+}
+
+async function abrirSobreFid() {
+  if (!cuenta || fidAbriendo) return;
+  if (!fidData || Number(fidData.puntos) < (Number(fidData.objetivo) || 100)) {
+    return toast(t("fid.err.puntos"), "warn");
+  }
+  const btn = document.getElementById("btnAbrirSobre");
+  const resBox = document.getElementById("fidResultado");
+  const en = _idioma === "en";
+  fidAbriendo = true;
+  setBusy(btn, true, SPIN + t("fid.abriendo"));
+  try {
+    const res = await llamarEdge("fidelizacion_abrir_sobre", {
+      p_ident: cuenta.ident,
+      p_codigo: cuenta.codigo,
+    });
+    if (!res || !res.ok) {
+      toast(textoError(res), "err");
+      return;
+    }
+    if (resBox) {
+      resBox.hidden = false;
+      if (res.resultado === "rebote") {
+        const ptsG = Number(res.puntos_ganados) || 30;
+        resBox.className = "fid-resultado rebote";
+        resBox.innerHTML = `
+          <h4><i class="ri-loop-right-line" aria-hidden="true"></i> ${esc(t("fid.res.rebote", { n: ptsG }))}</h4>
+          <p class="fid-res-premio">+${esc(ptsG)} pts</p>
+          <p>${esc(t("fid.res.rebote.desc", { n: ptsG }))}</p>`;
+      } else {
+        const pr = res.premio || {};
+        const cup = res.cupon || {};
+        const nom = en && pr.nombre_en ? pr.nombre_en : pr.nombre || cup.premio_nombre;
+        const desc = en && pr.descripcion_en ? pr.descripcion_en : pr.descripcion || cup.premio_descripcion;
+        resBox.className = "fid-resultado";
+        resBox.innerHTML = `
+          <h4><i class="ri-gift-2-line" aria-hidden="true"></i> ${esc(t("fid.res.cupon"))}</h4>
+          <div class="fid-res-premio">${esc(nom || "")}</div>
+          ${desc ? `<p class="cl-hint">${esc(desc)}</p>` : ""}
+          <div class="fid-code-pill">
+            <span>${esc(cup.codigo || "")}</span>
+            <button type="button" class="btn-add gray" data-fid-copiar="${esc(cup.codigo || "")}" aria-label="${esc(t("fid.cupones.copiar"))}">
+              <i class="ri-file-copy-line" aria-hidden="true"></i>
+            </button>
+          </div>
+          <p class="cl-hint">${esc(t("fid.res.validoHasta", { fecha: fechaCorta(cup.caduca_at) }))}</p>`;
+      }
+    }
+    await cargarFidelizacion();
+  } catch (e) {
+    errorRed(e);
+  } finally {
+    fidAbriendo = false;
+    setBusy(btn, false);
+    if (btn) {
+      const ptsActual = fidData ? Number(fidData.puntos) || 0 : 0;
+      const obj = fidData ? Number(fidData.objetivo) || 100 : 100;
+      btn.disabled = ptsActual < obj;
+    }
+  }
+}
+
+(function initFidelizacion() {
+  const bTel = document.getElementById("fidBtnTel");
+  if (bTel) bTel.addEventListener("click", fidContinuarTelefono);
+  const bEnt = document.getElementById("fidBtnEntrar");
+  if (bEnt) bEnt.addEventListener("click", fidEntrarExistente);
+  const bCamb = document.getElementById("fidBtnCambiarTel");
+  if (bCamb) bCamb.addEventListener("click", resetFidLogin);
+  const bSalir = document.getElementById("btnSalirFid");
+  if (bSalir) bSalir.addEventListener("click", cerrarSesionCliente);
+  const bAbrir = document.getElementById("btnAbrirSobre");
+  if (bAbrir) bAbrir.addEventListener("click", abrirSobreFid);
+  const bRef = document.getElementById("btnRefrescarFid");
+  if (bRef) bRef.addEventListener("click", cargarFidelizacion);
+
+  const fidTel = document.getElementById("fidTel");
+  if (fidTel) {
+    fidTel.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") fidContinuarTelefono();
+    });
+  }
+  const fidCod = document.getElementById("fidCodigo");
+  if (fidCod) {
+    fidCod.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") fidEntrarExistente();
+    });
+  }
+
+  document.querySelectorAll(".fid-filtro[data-fid-filtro]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      fidFiltro = btn.dataset.fidFiltro || "todos";
+      document
+        .querySelectorAll(".fid-filtro[data-fid-filtro]")
+        .forEach((b) => b.classList.toggle("active", b === btn));
+      renderCuponesFid();
+    });
+  });
+
+  const tabPuntos = document.getElementById("tab-puntos");
+  if (tabPuntos) {
+    tabPuntos.addEventListener("click", async (e) => {
+      const btn = e.target.closest("[data-fid-copiar]");
+      if (!btn) return;
+      const ok = await copiarTexto(btn.dataset.fidCopiar || "");
+      if (ok) {
+        toast(_idioma === "en" ? "Code copied" : "Código copiado");
+      } else {
+        toast(
+          _idioma === "en" ? "Could not copy code" : "No se pudo copiar el código",
+          "warn",
+        );
+      }
+    });
+  }
+})();
 let promptInstalacion = null;
 const esIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
 const yaInstalada = () =>
