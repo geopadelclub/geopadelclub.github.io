@@ -10,6 +10,7 @@ const I18N = {
     "nav.reservar-corto": "Reservar",
     "nav.mis": "Mis reservas",
     "nav.puntos": "Puntos",
+    "nav.inicio": "Inicio",
 
     "hero.titulo": "Tu pista de pádel en Ogíjares",
     "hero.subtitulo":
@@ -34,6 +35,17 @@ const I18N = {
     "feature3.titulo": "Ambiente inmejorable",
     "feature3.texto":
       "Ven a disfrutar del deporte y quédate después en nuestra zona de bar y tienda.",
+    "loyalty.titulo":
+      "Cada partido suma y te hace ganar también fuera de la pista",
+    "loyalty.texto":
+      "Solo al reservar exclusivamente desde la web acumulas puntos y consigues recompensas.",
+    "loyalty.cta": "Ver mis puntos y cupones",
+    "loyalty.pts": "pts = 1 sobre",
+    "loyalty.bienvenida": "+10 bienvenida",
+    "loyalty.rebote": "+30 el rebote",
+    "happy.titulo": "Happy Hour y pistas de última hora",
+    "happy.texto":
+      "Estate pendiente a la web: a veces activamos franjas Happy Hour o pistas de última hora con precios reducidos.",
 
     "tarifas.titulo": "Nuestras Tarifas",
     "tarifas.subtitulo": "Precios claros por pista. Sin sorpresas.",
@@ -86,6 +98,26 @@ const I18N = {
     "ubicacion.cta": "Ver en Google Maps",
     "ubicacion.cta-desc":
       "Haz clic para abrir la ubicación exacta en tu aplicación de mapas.",
+    "ubicacion.zona":
+      "Fácil acceso desde Ogíjares, Armilla, La Zubia, Gójar, Churriana de la Vega, Alhendín y Granada capital.",
+    "faq.titulo": "Preguntas frecuentes",
+    "faq.subtitulo":
+      "Todo lo que necesitas saber para jugar al pádel en Ogíjares y Granada.",
+    "faq.q1": "¿Dónde jugar al pádel en Ogíjares y cerca de Granada?",
+    "faq.a1":
+      "Geopadel está en Polígono Tecnológico Los, C. Zamora, 130, 18151 Ogíjares (Granada), muy cerca de Armilla, La Zubia, Gójar, Churriana de la Vega y Granada capital.",
+    "faq.q2": "¿Cómo puedo reservar una pista de pádel en Geopadel?",
+    "faq.a2":
+      "Puedes consultar la disponibilidad en tiempo real y reservar pista en 1 minuto desde la sección de reservas. El pago se realiza cómodamente en el club antes de jugar.",
+    "faq.q3": "¿Cuál es el horario del club de pádel?",
+    "faq.a3":
+      "Abrimos de lunes a jueves de 09:00 a 14:00 y de 17:00 a 23:30, y de viernes a domingo de 09:00 a 14:00 y de 17:00 a 22:00.",
+    "faq.q4": "¿Qué servicios e instalaciones ofrece Geopadel?",
+    "faq.a4":
+      "Disponemos de 9 pistas de pádel (incluida la pista principal Padel Master), zona de bar con tapas y partidos en TV, zona de calentamiento, tienda oficial y prueba de palas en pista.",
+    "faq.q5": "¿Hay ofertas Happy Hour o recompensas por reservar online?",
+    "faq.a5":
+      "Sí. En la web activamos ocasionalmente franjas Happy Hour y pistas de última hora con precio reducido. Además, solo al reservar exclusivamente desde la web acumulas puntos para conseguir recompensas.",
 
     "footer.copyright":
       "© Geopadel · Todos los derechos reservados. Queda prohibida la reproducción total o parcial sin autorización.",
@@ -95,7 +127,7 @@ const I18N = {
     "footer.acceso": "Acceso trabajadores",
 
     "contacto.whatsapp": "Hablar por WhatsApp",
-    "contacto.llamar": "¿Prefieres llamar? ",
+    "contacto.llamar": "Llamar al club",
 
     "aviso.pago":
       "Las pistas se abonan antes de jugar el partido. Se recomienda llegar 10 minutos antes.",
@@ -322,7 +354,7 @@ const I18N = {
     "fid.movs.titulo": "Historial de movimientos",
     "fid.movs.vacio": "Aún no tienes movimientos de puntos. Reserva desde la web y al pagar la pista sumarás puntos.",
     "fid.reglas.titulo": "¿Cómo sumar puntos y qué hay en los sobres?",
-    "fid.reglas.lista": "<li><b>Lunes a viernes mañana (no festivo):</b> 20 pts</li><li><b>Viernes tarde, fin de semana y festivos:</b> 15 pts</li><li><b>Lunes a jueves tarde:</b> 10 pts</li><li><b>Happy Hour / última pista:</b> 10 pts (sustituye la base)</li><li><b>Bienvenida (1.ª reserva web):</b> +10 pts</li><li><b>Horario poco habitual:</b> +10 pts</li><li><b>Solo reservas web marcadas como pagadas</b> (no importa la duración). Los puntos caducan tras 15 días sin jugar; los cupones duran siempre 1 mes.</li>",
+    "fid.reglas.lista": "<li><b>Lunes a viernes mañana (no festivo):</b> 20 pts</li><li><b>Viernes tarde, fin de semana y festivos:</b> 15 pts</li><li><b>Lunes a jueves tarde:</b> 10 pts</li><li><b>Happy Hour / última pista:</b> 10 pts (sustituye la base)</li><li><b>Bienvenida (1.ª reserva web):</b> +10 pts</li><li><b>Horario poco habitual:</b> +10 pts</li><li><b>Premios en el club y bar:</b> incluye descuentos en pista, material de pádel, promo 3x2 y <b>3.ª ronda gratis en el bar</b> al tomar 2 rondas.</li><li><b>Solo reservas normales hechas desde la web y marcadas como pagadas</b> (no importa la duración). Los puntos caducan tras 15 días sin jugar; los cupones duran siempre 1 mes.</li>",
     "fid.catalogo.titulo": "Premios disponibles en los sobres",
     "fid.err.puntos": "Necesitas al menos 100 puntos para abrir un sobre.",
     "fid.err.sinPremios": "No hay premios activos disponibles en este momento.",
@@ -338,6 +370,7 @@ const I18N = {
     "nav.reservar-corto": "Book",
     "nav.mis": "My bookings",
     "nav.puntos": "Points",
+    "nav.inicio": "Home",
 
     "hero.titulo": "Your padel court in Ogíjares",
     "hero.subtitulo":
@@ -359,6 +392,16 @@ const I18N = {
     "feature3.titulo": "Unbeatable atmosphere",
     "feature3.texto":
       "Come to enjoy the sport and stay afterwards at our bar and shop area.",
+    "loyalty.titulo": "Every match adds up and helps you win off the court too",
+    "loyalty.texto":
+      "Exclusively when booking through the website, you earn points and unlock rewards.",
+    "loyalty.cta": "View my points & coupons",
+    "loyalty.pts": "pts = 1 pack",
+    "loyalty.bienvenida": "+10 welcome bonus",
+    "loyalty.rebote": "+30 rebound",
+    "happy.titulo": "Happy Hour & last-minute courts",
+    "happy.texto":
+      "Keep an eye on the website: we sometimes enable Happy Hour slots or last-minute courts at reduced prices.",
 
     "tarifas.titulo": "Our Prices",
     "tarifas.subtitulo": "Clear prices per court. No surprises.",
@@ -412,6 +455,26 @@ const I18N = {
       "Monday to Thursday: 09:00 to 14:00 and 17:00 to 23:30 // Friday to Sunday: 9:00 to 14:00 and 17:00 to 22:00",
     "ubicacion.cta": "View on Google Maps",
     "ubicacion.cta-desc": "Click to open the exact location in your maps app.",
+    "ubicacion.zona":
+      "Easy access from Ogíjares, Armilla, La Zubia, Gójar, Churriana de la Vega, Alhendín and Granada city.",
+    "faq.titulo": "Frequently asked questions",
+    "faq.subtitulo":
+      "Everything you need to know to play padel in Ogíjares and Granada.",
+    "faq.q1": "Where can I play padel in Ogíjares near Granada?",
+    "faq.a1":
+      "Geopadel is located at Polígono Tecnológico Los, C. Zamora, 130, 18151 Ogíjares (Granada), very close to Armilla, La Zubia, Gójar, Churriana de la Vega and Granada city.",
+    "faq.q2": "How do I book a padel court at Geopadel?",
+    "faq.a2":
+      "You can check real-time availability and book a court in 1 minute in our booking section. Payment is made comfortably at the club before playing.",
+    "faq.q3": "What are the club's opening hours?",
+    "faq.a3":
+      "We are open Monday to Thursday from 09:00 to 14:00 and 17:00 to 23:30, and Friday to Sunday from 09:00 to 14:00 and 17:00 to 22:00.",
+    "faq.q4": "What facilities and services does Geopadel offer?",
+    "faq.a4":
+      "We have 9 padel courts (including our main Padel Master court), a bar area with tapas and live TV matches, a warm-up zone, an official shop and racket testing on court.",
+    "faq.q5": "Are there Happy Hour deals or rewards for booking online?",
+    "faq.a5":
+      "Yes. On our website we occasionally enable Happy Hour slots and last-minute courts at reduced prices. Plus, exclusively when booking through the website, you earn points toward rewards.",
 
     "footer.copyright":
       "© Geopadel · All rights reserved. Reproduction in whole or in part is prohibited without authorization.",
@@ -421,7 +484,7 @@ const I18N = {
     "footer.acceso": "Staff access",
 
     "contacto.whatsapp": "Chat on WhatsApp",
-    "contacto.llamar": "Prefer to call? ",
+    "contacto.llamar": "Call the club",
 
     "aviso.pago":
       "Courts must be paid before playing. Arriving 10 minutes early is recommended.",
@@ -643,7 +706,7 @@ const I18N = {
     "fid.movs.titulo": "Points history",
     "fid.movs.vacio": "No points history yet. Book online and earn points once the court is paid.",
     "fid.reglas.titulo": "How to earn points & pack prizes",
-    "fid.reglas.lista": "<li><b>Mon–Fri morning (non-holiday):</b> 20 pts</li><li><b>Fri afternoon, weekends & holidays:</b> 15 pts</li><li><b>Mon–Thu afternoon:</b> 10 pts</li><li><b>Happy Hour / last court:</b> 10 pts (replaces base)</li><li><b>Welcome (1st web booking):</b> +10 pts</li><li><b>Unusual off-peak slot:</b> +10 pts</li><li><b>Only web bookings marked as paid</b> (duration does not affect points). Points expire after 15 days without playing; coupons are always valid for 1 month.</li>",
+    "fid.reglas.lista": "<li><b>Mon–Fri morning (non-holiday):</b> 20 pts</li><li><b>Fri afternoon, weekends & holidays:</b> 15 pts</li><li><b>Mon–Thu afternoon:</b> 10 pts</li><li><b>Happy Hour / last court:</b> 10 pts (replaces base)</li><li><b>Welcome (1st web booking):</b> +10 pts</li><li><b>Unusual off-peak slot:</b> +10 pts</li><li><b>Club & bar rewards:</b> includes court discounts, padel gear, 3x2 promo and a <b>free 3rd round at the bar</b> after buying 2 rounds.</li><li><b>Only standard web bookings marked as paid</b> (duration does not affect points). Points expire after 15 days without playing; coupons are always valid for 1 month.</li>",
     "fid.catalogo.titulo": "Active pack prizes",
     "fid.err.puntos": "You need at least 100 points to open a pack.",
     "fid.err.sinPremios": "No active prizes are available right now.",

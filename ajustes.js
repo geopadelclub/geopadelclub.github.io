@@ -474,6 +474,7 @@ let fidCuponActual = null;
 
 const FID_TIPO_LABEL = {
   fisico: "Físico",
+  descuento: "Descuento pista",
   descuento_pista: "Descuento pista",
   promo_3x2: "Promoción 3x2",
   rebote: "El rebote",

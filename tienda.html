@@ -9,11 +9,90 @@
     />
     <meta
       name="description"
-      content="Tienda oficial del club de pádel Geopadel en Ogíjares (Granada)."
+      content="Tienda oficial de pádel en Ogíjares y Granada. Palas, bolas, grips y accesorios en Geopadel, con opción de probar tu pala en pista antes de comprar."
     />
-    <title>Tienda · Geopadel</title>
-    <meta name="theme-color" content="#fcfdfc" id="metaTheme" />
+    <title>Tienda de pádel en Ogíjares y Granada · Geopadel</title>
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="geo.region" content="ES-GR" />
+    <meta name="geo.placename" content="Ogíjares, Granada" />
+    <link rel="canonical" href="https://geopadelclub.com/tienda" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Geopadel" />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:locale:alternate" content="en_GB" />
+    <meta property="og:url" content="https://geopadelclub.com/tienda" />
+    <meta
+      property="og:title"
+      content="Tienda de pádel en Ogíjares y Granada · Geopadel"
+    />
+    <meta
+      property="og:description"
+      content="Palas, bolas, grips y material de pádel en Geopadel (Ogíjares, Granada). Pruébala en tu partido antes de decidirte."
+    />
+    <meta
+      property="og:image"
+      content="https://geopadelclub.com/palastest.webp"
+    />
+    <meta
+      property="og:image:alt"
+      content="Tienda y prueba de palas en Geopadel, Ogíjares (Granada)"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="Tienda de pádel en Ogíjares y Granada · Geopadel"
+    />
+    <meta
+      name="twitter:description"
+      content="Material de pádel y prueba de palas en pista en Geopadel (Ogíjares, Granada)."
+    />
+    <meta
+      name="twitter:image"
+      content="https://geopadelclub.com/palastest.webp"
+    />
+    <meta name="theme-color" content="#ffffff" id="metaTheme" />
     <meta name="color-scheme" content="light dark" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SportingGoodsStore",
+            "name": "Tienda Geopadel",
+            "url": "https://geopadelclub.com/tienda",
+            "image": "https://geopadelclub.com/palastest.webp",
+            "telephone": "+34646059962",
+            "priceRange": "€€",
+            "address": {
+              "@type": "PostalAddress",
+              "streetAddress": "Polígono Tecnológico Los, C. Zamora, 130",
+              "addressLocality": "Ogíjares",
+              "addressRegion": "Granada",
+              "postalCode": "18151",
+              "addressCountry": "ES"
+            },
+            "parentOrganization": { "@id": "https://geopadelclub.com/#club" }
+          },
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Inicio",
+                "item": "https://geopadelclub.com/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Tienda",
+                "item": "https://geopadelclub.com/tienda"
+              }
+            ]
+          }
+        ]
+      }
+    </script>
     <link rel="manifest" href="manifest-reservar.webmanifest" />
     <link rel="icon" type="image/webp" sizes="192x192" href="./geopadel.webp" />
     <link rel="apple-touch-icon" href="./geopadel.webp" />
@@ -48,6 +127,17 @@
           height="150"
       /></a>
       <div class="user-info">
+        <nav class="tienda-header-nav" aria-label="Navegación principal">
+          <a href="/" class="tienda-header-link" data-i18n="nav.inicio"
+            >Inicio</a
+          >
+          <a
+            href="reservar"
+            class="tienda-header-link tienda-header-cta"
+            data-i18n="nav.reservar-corto"
+            >Reservar</a
+          >
+        </nav>
         <button
           type="button"
           class="theme-toggle btn-idioma"
@@ -66,6 +156,31 @@
         </button>
       </div>
     </header>
+    <nav class="app-nav" aria-label="Secciones">
+      <a href="/" class="nav-tab" aria-label="Ir al inicio">
+        <span class="ni"
+          ><i class="ri-home-5-line" aria-hidden="true"></i
+        ></span>
+        <span data-i18n="nav.inicio">Inicio</span>
+      </a>
+      <a href="reservar" class="nav-tab" aria-label="Ir a reservar pista">
+        <span class="ni"
+          ><i class="ri-calendar-event-line" aria-hidden="true"></i
+        ></span>
+        <span data-i18n="nav.reservar-corto">Reservar</span>
+      </a>
+      <a
+        href="tienda"
+        class="nav-tab active"
+        aria-current="page"
+        aria-label="Tienda"
+      >
+        <span class="ni"
+          ><i class="ri-shopping-bag-3-line" aria-hidden="true"></i
+        ></span>
+        <span data-i18n="nav.tienda">Tienda</span>
+      </a>
+    </nav>
     <main class="cl-main cl-main-tienda" id="main-content">
       <div class="cl-intro">
         <h1 data-i18n="tienda.titulo">Tienda</h1>

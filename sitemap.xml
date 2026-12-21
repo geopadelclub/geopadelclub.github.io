@@ -1,41 +1,70 @@
 <?xml version="1.0" encoding="UTF-8"?>
-
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-
+<urlset
+  xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+  xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
+>
   <url>
-       <loc>https://geopadelclub.com/</loc>
-       <priority>1.0000</priority>
-       <lastmod>2026-10-30</lastmod>
-       <changefreq>daily</changefreq>
+    <loc>https://geopadelclub.com/</loc>
+    <priority>1.0</priority>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>daily</changefreq>
+    <image:image>
+      <image:loc>https://geopadelclub.com/fondo.webp</image:loc>
+      <image:title>Geopadel · Club de pádel en Ogíjares, Granada</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://geopadelclub.com/pista1.webp</image:loc>
+      <image:title>Pista 1 Padel Master en Geopadel Ogíjares</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://geopadelclub.com/pista3.webp</image:loc>
+      <image:title>Pistas de pádel 2 a 9 en Ogíjares, Granada</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://geopadelclub.com/bar.webp</image:loc>
+      <image:title>Zona de bar y tapas en Geopadel</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://geopadelclub.com/entreno.webp</image:loc>
+      <image:title>Zona de calentamiento en Geopadel Granada</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://geopadelclub.com/palastest.webp</image:loc>
+      <image:title>Prueba de palas de pádel en pista en Geopadel</image:title>
+    </image:image>
   </url>
   <url>
-       <loc>https://geopadelclub.com/reservar</loc>
-       <priority>0.9000</priority>
-       <lastmod>2026-10-30</lastmod>
-       <changefreq>daily</changefreq>
+    <loc>https://geopadelclub.com/reservar</loc>
+    <priority>0.9</priority>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>daily</changefreq>
   </url>
   <url>
-       <loc>https://geopadelclub.com/tienda</loc>
-       <priority>0.8000</priority>
-       <lastmod>2026-10-30</lastmod>
-       <changefreq>weekly</changefreq>
+    <loc>https://geopadelclub.com/tienda</loc>
+    <priority>0.8</priority>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <image:image>
+      <image:loc>https://geopadelclub.com/palastest.webp</image:loc>
+      <image:title>Tienda de pádel Geopadel en Ogíjares, Granada</image:title>
+    </image:image>
   </url>
   <url>
-       <loc>https://geopadelclub.com/privacidad</loc>
-       <priority>0.3000</priority>
-       <lastmod>2026-10-30</lastmod>
-       <changefreq>yearly</changefreq>
+    <loc>https://geopadelclub.com/privacidad</loc>
+    <priority>0.3</priority>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>yearly</changefreq>
   </url>
   <url>
-       <loc>https://geopadelclub.com/aviso-legal</loc>
-       <priority>0.3000</priority>
-       <lastmod>2026-10-30</lastmod>
-       <changefreq>yearly</changefreq>
+    <loc>https://geopadelclub.com/aviso-legal</loc>
+    <priority>0.3</priority>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>yearly</changefreq>
   </url>
   <url>
-       <loc>https://geopadelclub.com/politica-cookies</loc>
-       <priority>0.3000</priority>
-       <lastmod>2026-10-30</lastmod>
-       <changefreq>yearly</changefreq>
+    <loc>https://geopadelclub.com/politica-cookies</loc>
+    <priority>0.3</priority>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>yearly</changefreq>
   </url>
 </urlset>

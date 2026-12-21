@@ -10,6 +10,6 @@
     }
     document.documentElement.setAttribute("data-theme", t);
     var m = document.getElementById("metaTheme");
-    if (m) m.setAttribute("content", t === "dark" ? "#364650" : "#fcfdfc");
+    if (m) m.setAttribute("content", t === "dark" ? "#132334" : "#ffffff");
   } catch (e) {}
 })();

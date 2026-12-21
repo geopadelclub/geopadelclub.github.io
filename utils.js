@@ -157,7 +157,7 @@ function aplicarTema(e, t = !0) {
       storage.setItem("gp-theme", e);
     } catch (e) {}
   const n = $("metaTheme");
-  if (n) n.setAttribute("content", e === "dark" ? "#364650" : "#fcfdfc");
+  if (n) n.setAttribute("content", e === "dark" ? "#132334" : "#ffffff");
   document
     .querySelectorAll('[data-action="alternar-tema"], #btnTema')
     .forEach((t) => {

@@ -1,3 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /panel
+Disallow: /guia
+Disallow: /404
 Sitemap: https://geopadelclub.com/sitemap.xml

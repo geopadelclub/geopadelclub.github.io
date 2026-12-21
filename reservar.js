@@ -2520,15 +2520,26 @@ function renderFidelizacion(data) {
 
   const catEl = document.getElementById("fidCatalogoLista");
   if (catEl) {
-    const cat = Array.isArray(data.catalogo) ? data.catalogo : [];
+    const cat = (Array.isArray(data.catalogo) ? data.catalogo : []).filter(
+      (p) => p && p.tipo !== "rebote" && p.slug !== "rebote",
+    );
     catEl.innerHTML = cat
       .map((p) => {
-        const nom = en && p.nombre_en ? p.nombre_en : p.nombre;
-        const prob = Number(p.probabilidad);
-        const probTxt = Number.isFinite(prob) ? `${prob}%` : "";
+        let nom = en && p.nombre_en ? p.nombre_en : p.nombre || "";
+        if (p.tipo === "promo_3x2" || p.slug === "promo_3x2") {
+          nom = "3x2";
+        } else if (
+          p.tipo === "descuento" ||
+          p.tipo === "descuento_pista" ||
+          /^desc_/i.test(p.slug || "")
+        ) {
+          nom = nom
+            .replace(/\s*(→|->|−|-)\s*\d+.*$/i, "")
+            .replace(/\s*\(.*?\)\s*$/, "")
+            .trim();
+        }
         return `<div class="fid-cat-item">
-          <span>${esc(nom || "")}</span>
-          <span class="fid-cat-prob">${esc(probTxt)}</span>
+          <span>${esc(nom)}</span>
         </div>`;
       })
       .join("");
@@ -2801,6 +2812,10 @@ window.addEventListener("DOMContentLoaded", async () => {
       (b) => b.dataset.hora === paramHora,
     );
     if (slot) slot.click();
+  }
+  const paramTab = params.get("tab") || window.location.hash.replace("#", "");
+  if (paramTab === "puntos" || paramTab === "mis") {
+    cambiarPestana(paramTab);
   }
   if (!cuenta) resetMisLogin();
 });

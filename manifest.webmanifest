@@ -6,8 +6,8 @@
   "start_url": "/panel",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#fcfdfc",
-  "theme_color": "#2e464f",
+  "background_color": "#f0f4f8",
+  "theme_color": "#143658",
   "icons": [
     {
       "src": "geopadel.webp",

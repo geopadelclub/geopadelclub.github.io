@@ -9,37 +9,78 @@
     />
     <meta
       name="description"
-      content="Reserva online tu pista de pádel en Geopadel (Ogíjares, Granada). Elige día, duración y hora libre. Se paga en el club."
+      content="Reserva pista de pádel en Ogíjares y Granada en 1 minuto. Disponibilidad real en 9 pistas, ofertas Happy Hour, puntos web y pago en el club."
     />
-    <title>Reservar pista de pádel en Ogíjares (Granada) · Geopadel</title>
-    <meta name="theme-color" content="#fcfdfc" id="metaTheme" />
+    <title>Reservar pista de pádel en Ogíjares y Granada · Geopadel</title>
+    <meta name="theme-color" content="#ffffff" id="metaTheme" />
     <meta name="color-scheme" content="light dark" />
+    <meta name="geo.region" content="ES-GR" />
+    <meta name="geo.placename" content="Ogíjares, Granada" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Geopadel" />
     <meta property="og:locale" content="es_ES" />
-    <meta property="og:title" content="Geopadel · Reserva tu pista de pádel" />
+    <meta property="og:locale:alternate" content="en_GB" />
+    <meta
+      property="og:title"
+      content="Reservar pista de pádel en Ogíjares y Granada · Geopadel"
+    />
     <meta
       property="og:description"
-      content="Elige día, duración y hora y reserva tu pista online. Se paga en el club."
+      content="Consulta pistas libres al instante, aprovecha Happy Hour, suma puntos web y juega en nuestras 9 pistas en Ogíjares (Granada)."
     />
+    <meta property="og:image" content="https://geopadelclub.com/fondo.webp" />
     <meta
-      property="og:image"
-      content="https://geopadelclub.com/geopadel-512.webp"
+      property="og:image:alt"
+      content="Reserva pistas de pádel en Geopadel Ogíjares, Granada"
     />
     <meta property="og:url" content="https://geopadelclub.com/reservar" />
-    <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="Reservar pista de pádel · Geopadel" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="Reservar pista de pádel en Ogíjares y Granada · Geopadel"
+    />
     <meta
       name="twitter:description"
-      content="Elige día, duración y hora y reserva tu pista online."
+      content="Elige día, duración y hora en nuestras 9 pistas de Ogíjares (Granada). Pago en el club."
     />
-    <meta property="og:image:alt" content="Logotipo de Geopadel" />
+    <meta name="twitter:image" content="https://geopadelclub.com/fondo.webp" />
     <meta name="application-name" content="Geopadel Reservas" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Geopadel" />
-    <meta name="robots" content="index, follow" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="canonical" href="https://geopadelclub.com/reservar" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Inicio",
+                "item": "https://geopadelclub.com/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Reservar pista",
+                "item": "https://geopadelclub.com/reservar"
+              }
+            ]
+          },
+          {
+            "@type": "WebPage",
+            "name": "Reservar pista de pádel en Ogíjares y Granada · Geopadel",
+            "url": "https://geopadelclub.com/reservar",
+            "about": { "@id": "https://geopadelclub.com/#club" },
+            "inLanguage": ["es", "en"]
+          }
+        ]
+      }
+    </script>
     <link rel="manifest" href="manifest-reservar.webmanifest" />
     <link rel="icon" type="image/webp" sizes="192x192" href="./geopadel.webp" />
     <link rel="apple-touch-icon" href="./geopadel.webp" />
@@ -881,10 +922,11 @@
         <i class="ri-whatsapp-line" aria-hidden="true"></i>
         <span data-i18n="contacto.whatsapp">Hablar por WhatsApp</span>
       </a>
-      <p class="contacto-llamar">
-        <span data-i18n="contacto.llamar">¿Prefieres llamar? </span>
-        <a href="tel:+34646059962">646 05 99 62</a>
-      </p>
+      <a class="btn-llamar" href="tel:+34646059962">
+        <i class="ri-phone-line" aria-hidden="true"></i>
+        <span data-i18n="contacto.llamar">Llamar al club</span>
+        <strong>646 05 99 62</strong>
+      </a>
     </div>
 
     <dialog

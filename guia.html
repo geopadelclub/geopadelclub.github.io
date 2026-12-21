@@ -9,7 +9,7 @@
     />
     <title>Guía completa del panel · Geopadel</title>
     <meta name="robots" content="noindex,nofollow" />
-    <meta name="theme-color" content="#fcfdfc" id="metaTheme" />
+    <meta name="theme-color" content="#ffffff" id="metaTheme" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" type="image/webp" href="./geopadel.webp" />
     <script src="theme-init.js"></script>
@@ -119,6 +119,13 @@
       .guia-toc a:hover {
         background: var(--slot-hover);
         color: var(--primary);
+      }
+      .guia-toc li.toc-sub {
+        counter-increment: none;
+        padding-left: 14px;
+      }
+      .guia-toc li.toc-sub a::before {
+        content: "• ";
       }
       .guia-main {
         min-width: 0;
@@ -493,6 +500,7 @@
           <li><a href="#reservas-imprimir">Imprimir día y plantillas</a></li>
           <li><a href="#web-publica">Web pública de reservas</a></li>
           <li><a href="#web-mis">Mis reservas (cliente)</a></li>
+          <li class="toc-sub"><a href="#web-puntos">Puntos y sobres (fidelización)</a></li>
           <li><a href="#tpv">TPV / Tienda del bar</a></li>
           <li><a href="#caja">Caja</a></li>
           <li><a href="#deudas">Deudas</a></li>
@@ -500,11 +508,13 @@
           <li><a href="#impresora">Impresora térmica</a></li>
           <li><a href="#fichaje">Fichaje y jornada</a></li>
           <li><a href="#limpieza">Limpieza</a></li>
+          <li class="toc-sub"><a href="#turnos">Turnos del equipo</a></li>
           <li><a href="#ajustes">Ajustes del panel</a></li>
           <li><a href="#clientes-rgpd">Clientes y RGPD</a></li>
           <li><a href="#bloqueos-persistentes">Bloqueos persistentes</a></li>
           <li><a href="#tarifas">Tarifas</a></li>
           <li><a href="#catalogo">Catálogo de productos</a></li>
+          <li class="toc-sub"><a href="#fidelizacion-panel">Canje de cupones y premios</a></li>
           <li><a href="#datos-fiscales">Datos fiscales</a></li>
           <li><a href="#festivos">Días festivos</a></li>
           <li><a href="#notificaciones">Notificaciones y emails</a></li>
@@ -527,7 +537,7 @@
           de reservas desde el punto de vista del cliente.
         </p>
         <p class="guia-meta">
-          Última actualización: noviembre de 2026 · Revisa esta guía cada vez
+          Última actualización: diciembre de 2026 · Revisa esta guía cada vez
           que el club cambie algo importante del funcionamiento.
         </p>
 
@@ -714,6 +724,14 @@
           <li>Editar datos fiscales.</li>
           <li>Editar tarifas y catálogo.</li>
           <li>
+            Gestionar todo el calendario de <strong>Turnos</strong> (generar la
+            plantilla mensual, asignar huecos y editar o borrar cualquier turno).
+          </li>
+          <li>
+            Editar los <strong>premios y probabilidades</strong> de los sobres
+            de fidelización.
+          </li>
+          <li>
             Ver la jornada de cualquier empleado (los demás solo la propia).
           </li>
         </ul>
@@ -753,6 +771,15 @@
           <li>Resolver, anular y reabrir deudas.</li>
           <li>Fichar entrada y salida.</li>
           <li>Registrar limpiezas.</li>
+          <li>
+            Ver el calendario de <strong>Turnos</strong>, apuntarse a huecos
+            libres, añadir o editar sus propios turnos y pedir cambios o
+            cesiones.
+          </li>
+          <li>
+            Buscar y <strong>canjear cupones de fidelización</strong> (solo la
+            jefa edita los premios y sus probabilidades).
+          </li>
           <li>Añadir solicitudes a la lista de espera.</li>
         </ul>
 
@@ -775,7 +802,8 @@
           </li>
         </ul>
         <p>
-          No ve: Ventas, Caja, Deudas, Facturas, Equipo, Ajustes, Copia,
+          No ve: Ventas, Caja, Deudas, Facturas, Equipo (Fichaje, Turnos,
+          Limpieza), Ajustes (incl. canje de cupones y premios), Copia,
           Bloqueos, Lista de espera, Plantillas WhatsApp.
         </p>
 
@@ -937,6 +965,30 @@
                 <td><span class="guia-badge guia-badge-ko">No</span></td>
                 <td><span class="guia-badge guia-badge-ko">No</span></td>
               </tr>
+              <tr>
+                <td>Turnos (ver, huecos, cambios/cesiones)</td>
+                <td><span class="guia-badge guia-badge-ok">Sí</span></td>
+                <td><span class="guia-badge guia-badge-ok">Sí</span></td>
+                <td><span class="guia-badge guia-badge-ko">No</span></td>
+              </tr>
+              <tr>
+                <td>Generar plantilla mensual de turnos</td>
+                <td><span class="guia-badge guia-badge-ok">Sí</span></td>
+                <td><span class="guia-badge guia-badge-ko">No</span></td>
+                <td><span class="guia-badge guia-badge-ko">No</span></td>
+              </tr>
+              <tr>
+                <td>Canjear cupones de fidelización</td>
+                <td><span class="guia-badge guia-badge-ok">Sí</span></td>
+                <td><span class="guia-badge guia-badge-ok">Sí</span></td>
+                <td><span class="guia-badge guia-badge-ko">No</span></td>
+              </tr>
+              <tr>
+                <td>Editar premios y probabilidades (Sobres)</td>
+                <td><span class="guia-badge guia-badge-ok">Sí</span></td>
+                <td><span class="guia-badge guia-badge-ko">No</span></td>
+                <td><span class="guia-badge guia-badge-ko">No</span></td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -969,7 +1021,8 @@
           <li>
             <i class="ri-moon-line guia-icon-inline"></i>
             <strong>Tema</strong>: alterna claro / oscuro. Se recuerda en el
-            navegador.
+            navegador. Solo aparece una vez dentro del panel (en la pantalla de
+            login no se muestra).
           </li>
           <li><strong>Salir</strong>: cierra la sesión inmediatamente.</li>
         </ul>
@@ -994,12 +1047,12 @@
           </div>
           <div class="guia-kpi-card">
             <i class="ri-team-line guia-icon-inline"></i>Equipo<b
-              >Fichaje, limpieza</b
+              >Fichaje, turnos, limpieza</b
             >
           </div>
           <div class="guia-kpi-card">
             <i class="ri-settings-3-line guia-icon-inline"></i>Ajustes<b
-              >Clientes, tarifas, catálogo</b
+              >Clientes, tarifas, catálogo, cupones</b
             >
           </div>
         </div>
@@ -1014,7 +1067,11 @@
             <strong>Ventas</strong>: Tienda (TPV) · Caja · Deudas · Facturas. La
             sub-pestaña <strong>Caja</strong> solo la ve la jefa.
           </li>
-          <li><strong>Equipo</strong>: Fichaje · Limpieza.</li>
+          <li>
+            <strong>Equipo</strong>: Fichaje · Turnos · Limpieza. La pestaña
+            <strong>Turnos</strong> muestra un contador numérico cuando tienes
+            peticiones de cambio o cesión pendientes de responder.
+          </li>
         </ul>
         <p>
           Con las flechas del teclado ← → puedes moverte entre subpestañas
@@ -2253,13 +2310,24 @@ Miércoles 20:00 - 21:30
           </li>
           <li>
             Sección «Huecos libres hoy» (o mañana si ya es tarde) con chips que
-            llevan directos a reservar.
+            llevan directos a reservar y un aviso recordando que a veces se
+            activan <strong>Happy Hour</strong> o pistas de última hora con
+            precio reducido.
+          </li>
+          <li>
+            Bloque de <strong>fidelización</strong> («Cada partido suma y te
+            hace ganar también fuera de la pista») explicando que solo al
+            reservar desde la web se acumulan puntos y recompensas.
           </li>
           <li>Tarifas por franja y duración.</li>
           <li>
-            Características, reseñas de Google, galería de instalaciones y mapa.
+            Características, reseñas de Google, galería de instalaciones,
+            <strong>preguntas frecuentes (FAQ)</strong> y mapa.
           </li>
-          <li>Botón flotante de WhatsApp y teléfono.</li>
+          <li>
+            Botón para escribir por <strong>WhatsApp</strong> y, justo debajo,
+            opción directa para <strong>Llamar al club (646 05 99 62)</strong>.
+          </li>
         </ul>
 
         <div class="guia-tip">
@@ -2409,6 +2477,92 @@ Miércoles 20:00 - 21:30
         </ul>
 
         <!-- ═══════════════════════════════════════════════════════════════ -->
+        <h2 id="web-puntos">
+          14 bis. Puntos y sobres (fidelización)
+          <span class="guia-badge guia-badge-nuevo">Nuevo</span>
+        </h2>
+
+        <p>
+          Pestaña <strong>Mis puntos</strong> dentro de
+          <code>geopadelclub.com/reservar</code> (acceso directo:
+          <code>/reservar?tab=puntos</code>). El cliente entra con su
+          <strong>teléfono + código web</strong> (el mismo de «Mis reservas»).
+        </p>
+
+        <h3>Cómo suma puntos el cliente</h3>
+        <div class="guia-tabla-wrap">
+          <table class="guia-tabla">
+            <thead>
+              <tr>
+                <th>Franja / Bonus</th>
+                <th>Puntos</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Lunes a viernes por la mañana (no festivo)</td>
+                <td><strong>20 pts</strong></td>
+              </tr>
+              <tr>
+                <td>Viernes tarde, fin de semana y festivos</td>
+                <td><strong>15 pts</strong></td>
+              </tr>
+              <tr>
+                <td>Lunes a jueves por la tarde</td>
+                <td><strong>10 pts</strong></td>
+              </tr>
+              <tr>
+                <td>Happy Hour / Última Pista</td>
+                <td><strong>10 pts</strong> (sustituye la base)</td>
+              </tr>
+              <tr>
+                <td>Bienvenida (1.ª reserva web)</td>
+                <td><strong>+10 pts</strong></td>
+              </tr>
+              <tr>
+                <td>Horario poco habitual</td>
+                <td><strong>+10 pts</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="guia-warn">
+          <i class="ri-error-warning-line" aria-hidden="true"></i>
+          <strong>Solo suman las reservas normales hechas desde la web y marcadas como pagadas</strong>
+          (no importa la duración). No suman puntos las reservas creadas
+          manualmente en el panel, las peñas, los torneos, los entrenamientos ni
+          las reservas sin cobrar.
+        </div>
+
+        <h3>Sobres, caducidad y cupones</h3>
+        <ul>
+          <li>
+            <strong>Abrir sobre</strong>: al llegar a <strong>100 pts</strong>,
+            el cliente pulsa «Abrir sobre (−100 pts)» y recibe un cupón con
+            código <code>GP-XXXX-XXXX</code> (descuento en pista, material de
+            pádel, promo 3x2, <strong>3.ª ronda gratis en el bar al pedir 2 rondas</strong>,
+            etc.) o <strong>El rebote</strong> (recupera puntos y reinicia el
+            plazo de 15 días).
+          </li>
+          <li>
+            <strong>Qué ve el cliente en el catálogo</strong>: por decisión del
+            club, en la web pública <strong>no</strong> se muestran los
+            porcentajes de probabilidad, ni el importe exacto de descuento, ni
+            «El rebote» (aunque sí está activo al abrir sobres).
+          </li>
+          <li>
+            <strong>Caducidad</strong>: los puntos caducan si el cliente pasa
+            más de <strong>15 días sin jugar</strong>. Una vez emitido un cupón,
+            dura siempre <strong>1 mes</strong>.
+          </li>
+          <li>
+            <strong>Mis cupones e historial</strong>: el cliente puede filtrar
+            por Todos / Activos / Canjeados / Caducados, copiar su código y
+            revisar todos sus movimientos de puntos.
+          </li>
+        </ul>
+
+        <!-- ═══════════════════════════════════════════════════════════════ -->
         <h2 id="tpv">15. TPV / Tienda del bar</h2>
 
         <p>
@@ -2521,6 +2675,11 @@ Miércoles 20:00 - 21:30
           <li>
             Los artículos «eliminados» se borran definitivamente (también su
             foto).
+          </li>
+          <li>
+            Desde la tienda pública el cliente puede ir directamente a
+            <strong>Inicio</strong> y a <strong>Reservar</strong> (tanto en la
+            cabecera de escritorio como en la barra inferior flotante).
           </li>
         </ul>
 
@@ -3218,6 +3377,123 @@ Miércoles 20:00 - 21:30
         </p>
 
         <!-- ═══════════════════════════════════════════════════════════════ -->
+        <h2 id="turnos">
+          21 bis. Turnos del equipo
+          <span class="guia-badge guia-badge-nuevo">Nuevo</span>
+        </h2>
+
+        <p>
+          Pestaña dentro de <strong>Equipo → Turnos</strong>. Sirve para
+          organizar los turnos mensuales, cubrir huecos libres y gestionar
+          cambios o cesiones entre compañeros. Solo visible para
+          <strong>jefa</strong> y <strong>trabajadores</strong> (los
+          entrenadores no acceden).
+        </p>
+
+        <h3>Calendario, filtros y resumen de horas</h3>
+        <ul>
+          <li>
+            Navega entre meses con las flechas, vuelve al mes actual con
+            <strong>Hoy</strong> o actualiza con el icono de recarga.
+          </li>
+          <li>
+            Arriba ves un resumen con las <strong>horas totales del mes</strong>
+            asignadas a cada persona y el contador de
+            <strong>huecos sin asignar</strong>.
+          </li>
+          <li>
+            Filtra rápidamente por <strong>Todos</strong>,
+            <strong>Huecos libres</strong>, <strong>Mis turnos</strong> o por
+            un compañero concreto. Los fines de semana y días festivos aparecen
+            marcados.
+          </li>
+          <li>
+            <strong>Tipos de turno</strong>: Mañana, Tarde, Refuerzo, Vie.
+            tarde, Finde, Festivo y Extra.
+          </li>
+        </ul>
+
+        <h3>Añadir, editar, borrar y apuntarse a huecos</h3>
+        <ul>
+          <li>
+            <strong>Huecos libres</strong>: cualquier trabajador puede pulsar
+            <strong>«Apuntarme»</strong> en un turno futuro sin asignar para
+            quedárselo automáticamente.
+          </li>
+          <li>
+            <strong>Añadir / editar</strong>: pulsa el botón <strong>+</strong>
+            en un día o <strong>Nuevo turno</strong>. Como trabajador solo
+            puedes crear o editar tus propios turnos; la jefa puede gestionar los
+            de todo el equipo y dejar turnos «Sin asignar (hueco libre)».
+          </li>
+          <li>
+            <strong>Borrar</strong>: la jefa puede borrar cualquier turno. Un
+            trabajador puede borrar los suyos si los creó él o si son de tipo
+            <strong>Refuerzo</strong>. Al borrar un turno se cancelan sus
+            peticiones pendientes.
+          </li>
+        </ul>
+
+        <h3>Cambios y cesiones de turnos</h3>
+        <div class="guia-flujo">
+          <span class="guia-flujo-step"><b>1</b> Pulsa Cambiar/Ceder</span>
+          <span class="guia-flujo-arrow">→</span>
+          <span class="guia-flujo-step"><b>2</b> Elige intercambio o cesión</span>
+          <span class="guia-flujo-arrow">→</span>
+          <span class="guia-flujo-step"><b>3</b> Compañero acepta o rechaza</span>
+        </div>
+        <ul>
+          <li>
+            En tus turnos futuros aparece el botón
+            <strong>Cambiar/Ceder</strong>.
+          </li>
+          <li>
+            <strong>Intercambiar por otro turno</strong>: elige un turno de otro
+            compañero en los próximos 90 días y añade una nota opcional.
+          </li>
+          <li>
+            <strong>Ceder este turno</strong>: elige un destinatario concreto o
+            déjalo como <strong>«Abierta a cualquiera»</strong> para que lo coja
+            quien pueda.
+          </li>
+          <li>
+            En la tarjeta superior <strong>Cambios y cesiones</strong> aparecen
+            las peticiones pendientes. El destinatario puede
+            <strong>Aceptar</strong> (o <strong>Coger turno</strong> si es
+            abierta) o <strong>Rechazar</strong>; quien la envió y la jefa
+            pueden <strong>Cancelar</strong> (la jefa también puede rechazar
+            cesiones). Pulsa <strong>Ver historial</strong> para consultar las
+            últimas 20 peticiones cerradas.
+          </li>
+          <li>
+            El contador numérico rojo en la pestaña <strong>Turnos</strong> te
+            avisa cuando hay peticiones pendientes que requieren tu acción.
+          </li>
+        </ul>
+
+        <h3>Generar plantilla del mes (solo jefa)</h3>
+        <ul>
+          <li>
+            Pulsa <strong>Generar plantilla del mes</strong> para rellenar un
+            mes entero de golpe.
+          </li>
+          <li>
+            Configura: <strong>mes</strong>, quién empieza de mañanas la semana
+            1 (<strong>Silvia</strong> o <strong>Patry</strong>, sugerido
+            automáticamente según el mes anterior), horario de
+            <strong>viernes tarde</strong> (por defecto 17:00–23:30) y opción de
+            incluir <strong>refuerzos L–M (Omar) y X–J (Javi)</strong> (por
+            defecto 20:00–23:30).
+          </li>
+          <li>
+            Si marcas <strong>«Sobrescribir días que ya tengan turnos en ese mes»</strong>,
+            se borrarán <strong>todos</strong> los turnos existentes de ese mes
+            y se cancelarán sus peticiones pendientes antes de regenerar. Pide
+            confirmación previa.
+          </li>
+        </ul>
+
+        <!-- ═══════════════════════════════════════════════════════════════ -->
         <h2 id="ajustes">22. Ajustes del panel</h2>
 
         <p>Sección con las opciones de configuración y de gestión.</p>
@@ -3236,6 +3512,15 @@ Miércoles 20:00 - 21:30
           </li>
           <li>
             <strong>Catálogo</strong>: productos del bar. <em>(Solo jefa.)</em>
+          </li>
+          <li>
+            <strong>Canjear cupón de fidelización</strong>: buscar códigos
+            <code>GP-XXXX-XXXX</code> y marcarlos como canjeados.
+          </li>
+          <li>
+            <strong>Configuración de premios (Sobres)</strong>: editar los
+            premios y sus probabilidades (deben sumar 100%).
+            <em>(Trabajador: solo lectura.)</em>
           </li>
           <li>
             <strong>Datos fiscales</strong>: datos de la empresa para facturas.
@@ -3509,6 +3794,79 @@ Miércoles 20:00 - 21:30
             físicamente para no romper ventas antiguas.
           </li>
           <li>Buscador y filtro por categoría.</li>
+        </ul>
+
+        <!-- ═══════════════════════════════════════════════════════════════ -->
+        <h2 id="fidelizacion-panel">
+          26 bis. Canje de cupones y premios (Fidelización)
+          <span class="guia-badge guia-badge-nuevo">Nuevo</span>
+        </h2>
+
+        <h3>Canjear un cupón de fidelización</h3>
+        <div class="guia-flujo">
+          <span class="guia-flujo-step"><b>1</b> Pedir código <code>GP-XXXX-XXXX</code></span>
+          <span class="guia-flujo-arrow">→</span>
+          <span class="guia-flujo-step"><b>2</b> Buscar cupón</span>
+          <span class="guia-flujo-arrow">→</span>
+          <span class="guia-flujo-step"><b>3</b> Comprobar premio y caducidad</span>
+          <span class="guia-flujo-arrow">→</span>
+          <span class="guia-flujo-step"><b>4</b> Marcar como canjeado</span>
+        </div>
+        <ol>
+          <li>
+            Ve a <strong>Ajustes → Canjear cupón de fidelización</strong>.
+          </li>
+          <li>
+            Introduce el código del cliente (ej. <code>GP-ABCD-1234</code>) y
+            pulsa <strong>Buscar cupón</strong> (o Enter).
+          </li>
+          <li>
+            Revisa la ficha: nombre y teléfono del cliente, premio, tipo, fecha
+            de emisión, fecha de caducidad y estado
+            (<strong>Activo</strong>, <strong>Canjeado</strong> o
+            <strong>Caducado</strong>).
+          </li>
+          <li>
+            Si es una <strong>Promoción 3x2</strong>, verifica manualmente antes
+            de canjear que el cliente cumple las <strong>3 reservas en menos de 3 semanas (mín. 1/semana) y en la misma franja</strong>.
+          </li>
+          <li>
+            Si es la <strong>3.ª ronda gratis en el bar</strong>, comprueba que
+            el cliente ha pedido 2 rondas en el bar y aplica la 3.ª gratis.
+          </li>
+          <li>
+            Opcionalmente añade una nota (pista, turno, comprobación 3x2…) y
+            pulsa <strong>Marcar como canjeado</strong>. Confirma en el diálogo.
+          </li>
+        </ol>
+        <div class="guia-danger">
+          <i class="ri-error-warning-line" aria-hidden="true"></i>
+          Marcar un cupón como canjeado <strong>no se puede deshacer</strong>.
+          Si el cupón ya había sido canjeado antes, el sistema te mostrará quién
+          y en qué fecha/hora lo canjeó.
+        </div>
+
+        <h3>Configuración de premios (Sobres) — solo jefa</h3>
+        <p>
+          Tarjeta <strong>Configuración de premios (Sobres)</strong> en Ajustes.
+          Los trabajadores pueden consultarla en modo lectura; solo la jefa
+          puede editar y guardar.
+        </p>
+        <ul>
+          <li>
+            <strong>Columnas</strong>: Activo, Premio (ES / EN), Tipo, Prob.
+            (%), Rebote (pts), Desde y Hasta (vigencia opcional).
+          </li>
+          <li>
+            <strong>Regla del 100%</strong>: el indicador superior
+            <code>Suma activos: X%</code> se pone en verde solo cuando los
+            premios activos suman exactamente <strong>100%</strong>. No deja
+            guardar si la suma no es 100%.
+          </li>
+          <li>
+            Todos los premios necesitan nombre y probabilidades entre 0 y 100;
+            si pones fecha de fin, no puede ser anterior a la de inicio.
+          </li>
         </ul>
 
         <!-- ═══════════════════════════════════════════════════════════════ -->
@@ -4287,6 +4645,43 @@ Miércoles 20:00 - 21:30
                   WhatsApp del club.
                 </td>
               </tr>
+              <tr>
+                <td><strong>Fidelización / Sobre</strong></td>
+                <td>
+                  Sistema de puntos en la web: al llegar a 100 pts (solo con
+                  reservas web normales pagadas), el cliente abre un sobre para
+                  ganar un cupón o «El rebote».
+                </td>
+              </tr>
+              <tr>
+                <td><strong>El rebote</strong></td>
+                <td>
+                  Premio de los sobres que devuelve puntos al saldo del cliente
+                  y reinicia el plazo de 15 días de caducidad. No se lista en el
+                  catálogo público, pero sí puede tocar al abrir un sobre.
+                </td>
+              </tr>
+              <tr>
+                <td><strong>Cupón de fidelización</strong></td>
+                <td>
+                  Código <code>GP-XXXX-XXXX</code> válido durante 1 mes que se
+                  busca y canjea en Ajustes → Canjear cupón de fidelización.
+                </td>
+              </tr>
+              <tr>
+                <td><strong>Hueco libre (turnos)</strong></td>
+                <td>
+                  Turno futuro en Equipo → Turnos sin trabajador asignado al que
+                  cualquier trabajador puede apuntarse con un clic.
+                </td>
+              </tr>
+              <tr>
+                <td><strong>Cesión de turno</strong></td>
+                <td>
+                  Petición para pasar un turno propio a otro compañero concreto
+                  o dejarlo abierto a cualquiera del equipo.
+                </td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -4509,6 +4904,40 @@ Miércoles 20:00 - 21:30
           tipo es Normal o Peña. En cualquier otro caso, hay que llamar al club.
         </p>
 
+        <h3>36.31 ¿Por qué un cliente no recibió puntos por su partido?</h3>
+        <p>
+          Revisa dos cosas: que fuera una reserva <strong>Normal hecha desde la web</strong>
+          (no creada en el panel, ni peña, torneo o entrenamiento) y que esté
+          <strong>marcada como pagada</strong>. Además, los puntos caducan tras
+          15 días sin jugar.
+        </p>
+
+        <h3>36.32 ¿Se puede deshacer el canje de un cupón de fidelización?</h3>
+        <p>
+          No. Comprueba siempre el código, el cliente, el premio y la fecha de
+          caducidad (y en promos 3x2 o 3.ª ronda del bar, que cumpla las
+          condiciones) antes de pulsar «Marcar como canjeado».
+        </p>
+
+        <h3>36.33 ¿Cómo cambio o cedo un turno a un compañero?</h3>
+        <p>
+          Entra en <strong>Equipo → Turnos</strong>, localiza tu turno futuro y
+          pulsa <strong>Cambiar/Ceder</strong>. Puedes intercambiarlo por un
+          turno de otro compañero (próximos 90 días) o cederlo a alguien
+          concreto o a cualquiera del equipo.
+        </p>
+
+        <h3>
+          36.34 ¿Qué pasa si genero la plantilla del mes sobre un mes que ya
+          tiene turnos?
+        </h3>
+        <p>
+          Por defecto respeta los días que ya tienen turnos. Solo los borra si
+          la jefa marca explícitamente «Sobrescribir días que ya tengan turnos
+          en ese mes», en cuyo caso pide confirmación previa y cancela las
+          peticiones pendientes de ese mes.
+        </p>
+
         <!-- ═══════════════════════════════════════════════════════════════ -->
         <h2 id="soporte">37. Soporte</h2>
 
@@ -4517,7 +4946,8 @@ Miércoles 20:00 - 21:30
           <li>
             <strong>Jefa del club</strong>: permisos, reaperturas de caja,
             rectificaciones, RGPD, bloqueos manuales, ajustes fiscales, copia de
-            seguridad, edición de tarifas y catálogo.
+            seguridad, edición de tarifas y catálogo, plantilla mensual de
+            turnos y premios/probabilidades de fidelización.
           </li>
           <li>
             <strong>Soporte técnico</strong>: errores de la app, pérdida de
@@ -4554,7 +4984,7 @@ Miércoles 20:00 - 21:30
 
         <div class="guia-tip" style="margin-top: 30px">
           <i class="ri-information-line" aria-hidden="true"></i>
-          <strong>Última actualización</strong>: noviembre de 2026. Si detectas
+          <strong>Última actualización</strong>: diciembre de 2026. Si detectas
           algo en el panel que no está explicado aquí, avisa para añadirlo a la
           próxima revisión.
         </div>
