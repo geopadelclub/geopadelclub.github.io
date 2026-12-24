@@ -117,6 +117,10 @@
   content: "\f633";
   font-family: "bootstrap-icons";
   font-size: 16px;
+  display: block;
+  line-height: 1;
+  vertical-align: 0;
+  -webkit-text-stroke: 0.35px currentColor;
 }
 
 .cl-step-done .cl-step-label {

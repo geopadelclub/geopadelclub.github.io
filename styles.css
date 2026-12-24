@@ -1145,7 +1145,36 @@ dialog.modal-overlay::backdrop {
 [class^="bi-"],
 [class*=" bi-"] {
   line-height: 1;
-  vertical-align: -0.12em;
+  vertical-align: -0.1em;
+}
+
+.bi::before,
+[class^="bi-"]::before,
+[class*=" bi-"]::before {
+  line-height: 1;
+  vertical-align: 0;
+}
+
+/* Bootstrap Icons trae trazo muy fino (1px): pequeño refuerzo óptico en iconos de línea */
+.bi:not([class*="-fill"]):not(.bi-whatsapp):not(.bi-google)::before,
+[class^="bi-"]:not([class*="-fill"]):not(.bi-whatsapp):not(.bi-google)::before,
+[class*=" bi-"]:not([class*="-fill"]):not(.bi-whatsapp):not(.bi-google)::before {
+  -webkit-text-stroke: 0.3px currentColor;
+}
+
+.feature-icon .bi:not([class*="-fill"])::before,
+.fid-pack-icon .bi:not([class*="-fill"])::before,
+.tienda-sin-foto .bi:not([class*="-fill"])::before,
+.res-accion .bi:not([class*="-fill"])::before {
+  -webkit-text-stroke: 0.45px currentColor;
+}
+
+.nota-flag .bi::before,
+.badge-deuda .bi::before,
+.badge-deuda-reserva .bi::before,
+.imp-badge .bi::before,
+.btn-turno-mini .bi::before {
+  -webkit-text-stroke: 0.18px currentColor;
 }
 
 i.bi,
@@ -1164,6 +1193,7 @@ button i[class*=" bi-"],
 .modal-close i,
 .ni i,
 .btn-add i,
+.btn-add.wa i,
 .btn-submit i,
 .btn-logout i,
 .btn-cash i,
@@ -1172,6 +1202,7 @@ button i[class*=" bi-"],
 .btn-hero-secondary i,
 .btn-loyalty-cta i,
 .btn-whatsapp i,
+.btn-llamar i,
 .btn-action i,
 .btn-nav-reservar i,
 .btn-pay-toggle i,
@@ -1185,12 +1216,38 @@ button i[class*=" bi-"],
 .btn-del-prod i,
 .btn-edit-prod i,
 .btn-imprimir i,
+.btn-justificante i,
+.btn-icon-only i,
+.btn-copiar-tel i,
 .btn-cat-filter i,
+.btn-turno-mini i,
+.turno-dia-add i,
 .subnav-btn i,
 .cl-back-btn i,
 .cl-refresh-btn i,
 .cl-link i,
-.tienda-wa-btn i {
+.cl-pista-check,
+.tienda-wa-btn i,
+.tienda-visor-cerrar i,
+.tienda-sin-foto i,
+.happy-hour-icon i,
+.feature-icon i,
+.fid-pack-icon i,
+.fid-expiry i,
+.fid-cup-warn i,
+.gp-search-icon i,
+.gp-wa-close i,
+.guia-to-top i,
+.guia-back i,
+.res-accion i,
+.res-alerta i,
+.aviso-pago-banner i,
+.aviso-pago i,
+.aviso-limpieza i,
+.imp-badge i,
+.nota-flag i,
+.badge-deuda i,
+.badge-deuda-reserva i {
   margin-right: 0;
   vertical-align: 0;
   display: inline-flex;
@@ -1198,6 +1255,63 @@ button i[class*=" bi-"],
   justify-content: center;
   line-height: 1;
   flex-shrink: 0;
+}
+
+button i.bi::before,
+[role="button"] i.bi::before,
+.theme-toggle i::before,
+.modal-close i::before,
+.ni i::before,
+.btn-add i::before,
+.btn-submit i::before,
+.btn-logout i::before,
+.btn-hero i::before,
+.btn-hero-secondary i::before,
+.btn-loyalty-cta i::before,
+.btn-whatsapp i::before,
+.btn-llamar i::before,
+.btn-nav-reservar i::before,
+.btn-playtomic-nav i::before,
+.btn-icon-only i::before,
+.btn-justificante i::before,
+.btn-copiar-tel i::before,
+.btn-imprimir i::before,
+.btn-turno-mini i::before,
+.turno-dia-add i::before,
+.subnav-btn i::before,
+.cl-back-btn i::before,
+.cl-refresh-btn i::before,
+.cl-link i::before,
+.cl-pista-check::before,
+.tienda-wa-btn i::before,
+.tienda-visor-cerrar i::before,
+.tienda-sin-foto i::before,
+.happy-hour-icon i::before,
+.feature-icon i::before,
+.fid-pack-icon i::before,
+.gp-search-icon i::before,
+.gp-wa-close i::before,
+.guia-to-top i::before,
+.guia-back i::before,
+.res-accion i::before,
+.pago-dot i::before,
+.plus i::before {
+  display: block;
+  line-height: 1;
+  vertical-align: 0;
+}
+
+.btn-add i.bi,
+.btn-submit i.bi,
+.btn-logout i.bi,
+.btn-hero i.bi,
+.btn-hero-secondary i.bi,
+.btn-loyalty-cta i.bi,
+.btn-whatsapp i.bi,
+.btn-llamar i.bi,
+.btn-nav-reservar i.bi,
+.tienda-wa-btn i.bi {
+  font-size: 1.08em;
 }
 
 .bi-spin {
