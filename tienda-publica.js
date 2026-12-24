@@ -14,7 +14,7 @@ function tiendaTarjeta(a, index) {
 
   const img = foto
     ? `<img src="${esc(foto)}" alt="${esc(a.titulo)}" ${imgAttrs} decoding="async" width="400" height="400">`
-    : '<span class="tienda-sin-foto" aria-hidden="true"><i class="ri-shopping-bag-3-line"></i></span>';
+    : '<span class="tienda-sin-foto" aria-hidden="true"><i class="bi bi-bag"></i></span>';
   const fotoHtml = foto
     ? `<button type="button" class="tienda-foto-btn" data-foto-id="${esc(a.id)}" aria-label="${esc(t("tienda.foto.ver", { titulo: a.titulo }))}">${img}</button>`
     : img;
@@ -33,7 +33,7 @@ function tiendaTarjeta(a, index) {
       ${a.descripcion ? `<p>${esc(a.descripcion)}</p>` : ""}
       <div class="tienda-precio">${precioTxt}</div>
       <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="tienda-wa-btn" aria-label="${esc(t("tienda.whatsapp.aria", { titulo: a.titulo }))}">
-        <i class="ri-whatsapp-line" aria-hidden="true"></i>
+        <i class="bi bi-whatsapp" aria-hidden="true"></i>
         <span>${esc(t("tienda.whatsapp.cta"))}</span>
       </a>
     </div>
@@ -99,7 +99,7 @@ function crearVisor() {
   visorEl.hidden = true;
   visorEl.setAttribute("role", "dialog");
   visorEl.setAttribute("aria-modal", "true");
-  visorEl.innerHTML = `<button type="button" class="tienda-visor-cerrar" aria-label="${esc(t("tienda.cerrar"))}"><i class="ri-close-line" aria-hidden="true"></i></button><figure class="tienda-visor-fig"><img alt=""><figcaption></figcaption></figure>`;
+  visorEl.innerHTML = `<button type="button" class="tienda-visor-cerrar" aria-label="${esc(t("tienda.cerrar"))}"><i class="bi bi-x-lg" aria-hidden="true"></i></button><figure class="tienda-visor-fig"><img alt=""><figcaption></figcaption></figure>`;
   visorEl.addEventListener("keydown", (e) => {
     if (e.key !== "Tab") return;
     const focusables = visorEl.querySelectorAll(

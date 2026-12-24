@@ -100,7 +100,7 @@ async function guardarTarifasUI() {
   setBusy(
     btn,
     true,
-    '<i class="ri-loader-4-line ri-spin" aria-hidden="true"></i>Guardando...',
+    '<i class="bi bi-arrow-repeat bi-spin" aria-hidden="true"></i>Guardando...',
   );
   const { error } = await supabaseClient
     .from("tarifas")

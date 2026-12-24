@@ -38,7 +38,7 @@
       crossorigin
     />
     <script src="theme-init.js"></script>
-    <link rel="stylesheet" href="assets/remixicon/remixicon.css" />
+    <link rel="stylesheet" href="assets/bootstrap-icons/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="panel.css" />
     <link rel="stylesheet" href="facturas.css" />
@@ -71,7 +71,7 @@
   </head>
   <body>
     <div id="bannerOffline" role="alert">
-      <i class="ri-wifi-off-line" aria-hidden="true"></i>Sin conexión · los
+      <i class="bi bi-wifi-off" aria-hidden="true"></i>Sin conexión · los
       cambios no se guardarán hasta que vuelva internet
     </div>
     <div id="toasts" role="status" aria-live="polite"></div>
@@ -195,7 +195,7 @@
             aria-label="Activar notificaciones"
             title="Activar notificaciones"
           >
-            <i class="ri-notification-3-line" aria-hidden="true"></i>
+            <i class="bi bi-bell" aria-hidden="true"></i>
           </button>
           <button
             type="button"
@@ -203,7 +203,7 @@
             data-action="alternar-tema"
             aria-label="Cambiar tema"
           >
-            <i class="ri-moon-line" aria-hidden="true"></i>
+            <i class="bi bi-moon" aria-hidden="true"></i>
           </button>
           <button type="button" class="btn-logout" data-action="cerrar-sesion">
             Salir
@@ -218,7 +218,7 @@
           data-tab="resumen"
         >
           <span class="ni"
-            ><i class="ri-dashboard-3-line" aria-hidden="true"></i></span
+            ><i class="bi bi-speedometer2" aria-hidden="true"></i></span
           >Resumen
         </button>
         <button
@@ -228,16 +228,16 @@
           data-tab="reservas"
         >
           <span class="ni"
-            ><i class="ri-calendar-event-line" aria-hidden="true"></i></span
+            ><i class="bi bi-calendar-event" aria-hidden="true"></i></span
           >Reservas
         </button>
         <button type="button" id="nav-ventas" class="nav-tab" data-tab="ventas">
           <span class="ni"
-            ><i class="ri-shopping-bag-3-line" aria-hidden="true"></i></span
+            ><i class="bi bi-bag" aria-hidden="true"></i></span
           >Ventas
         </button>
         <button type="button" id="nav-equipo" class="nav-tab" data-tab="equipo">
-          <span class="ni"><i class="ri-team-line" aria-hidden="true"></i></span
+          <span class="ni"><i class="bi bi-people" aria-hidden="true"></i></span
           >Equipo
         </button>
         <button
@@ -247,7 +247,7 @@
           data-tab="ajustes"
         >
           <span class="ni"
-            ><i class="ri-settings-3-line" aria-hidden="true"></i></span
+            ><i class="bi bi-gear" aria-hidden="true"></i></span
           >Ajustes
         </button>
       </nav>
@@ -264,7 +264,7 @@
               id="btnRecargarResumen"
               data-action="recargar-resumen"
             >
-              <i class="ri-refresh-line" aria-hidden="true"></i>Recargar
+              <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>Recargar
             </button>
           </div>
           <div id="resumenContenido">
@@ -273,7 +273,7 @@
           <div class="card" id="cardHeatmap">
             <div class="card-head">
               <h3>
-                <i class="ri-fire-line" aria-hidden="true"></i>Mapa de Calor de
+                <i class="bi bi-fire" aria-hidden="true"></i>Mapa de Calor de
                 Ocupación
               </h3>
               <div style="display: flex; gap: 8px; align-items: center">
@@ -310,7 +310,7 @@
               data-action="imprimir-dia"
               title="Imprimir las reservas del día (A4 horizontal)"
             >
-              <i class="ri-printer-line" aria-hidden="true"></i>
+              <i class="bi bi-printer" aria-hidden="true"></i>
               <span>Imprimir día</span>
             </button>
             <div class="date-nav-group">
@@ -329,7 +329,7 @@
                 aria-label="Semana anterior"
                 title="Semana anterior"
               >
-                <i class="ri-arrow-left-double-line" aria-hidden="true"></i>
+                <i class="bi bi-chevron-double-left" aria-hidden="true"></i>
               </button>
               <button
                 type="button"
@@ -339,7 +339,7 @@
                 aria-label="Día anterior"
                 title="Día anterior"
               >
-                <i class="ri-arrow-left-s-line" aria-hidden="true"></i>
+                <i class="bi bi-chevron-left" aria-hidden="true"></i>
               </button>
               <span class="date-picker-wrap">
                 <input
@@ -363,7 +363,7 @@
                 aria-label="Día siguiente"
                 title="Día siguiente"
               >
-                <i class="ri-arrow-right-s-line" aria-hidden="true"></i>
+                <i class="bi bi-chevron-right" aria-hidden="true"></i>
               </button>
               <button
                 type="button"
@@ -373,7 +373,7 @@
                 aria-label="Semana siguiente"
                 title="Semana siguiente"
               >
-                <i class="ri-arrow-right-double-line" aria-hidden="true"></i>
+                <i class="bi bi-chevron-double-right" aria-hidden="true"></i>
               </button>
               <button
                 type="button"
@@ -382,7 +382,7 @@
                 aria-label="Recargar reservas"
                 title="Recargar reservas"
               >
-                <i class="ri-refresh-line" aria-hidden="true"></i>
+                <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
               </button>
             </div>
             <div class="stats-chips">
@@ -396,7 +396,7 @@
               aria-label="Crear reserva"
             >
               <span class="plus"
-                ><i class="ri-add-line" aria-hidden="true"></i
+                ><i class="bi bi-plus-lg" aria-hidden="true"></i
               ></span>
               <span class="txt">Crear Reserva</span>
             </button>
@@ -407,7 +407,7 @@
           <div class="card mt-20" id="cardListaEspera">
             <div class="card-head">
               <h3>
-                <i class="ri-time-line" aria-hidden="true"></i>Lista de espera
+                <i class="bi bi-clock" aria-hidden="true"></i>Lista de espera
                 (pendientes)
               </h3>
               <button
@@ -415,7 +415,7 @@
                 class="btn-add gray"
                 id="btnRefrescarEspera"
               >
-                <i class="ri-refresh-line" aria-hidden="true"></i>Refrescar
+                <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>Refrescar
               </button>
             </div>
             <p class="limp-leyenda">
@@ -447,7 +447,7 @@
               </div>
               <div class="mt-14">
                 <button type="submit" class="btn-add" id="btnEspAdd">
-                  <i class="ri-add-line" aria-hidden="true"></i>Añadir a la
+                  <i class="bi bi-plus-lg" aria-hidden="true"></i>Añadir a la
                   lista
                 </button>
               </div>
@@ -475,7 +475,7 @@
           <div class="card mt-20" id="cardBloqueos">
             <div class="card-head">
               <h3>
-                <i class="ri-lock-line" aria-hidden="true"></i>Bloqueos de
+                <i class="bi bi-lock" aria-hidden="true"></i>Bloqueos de
                 pistas ·
                 <span id="bloqueosFechaTxt"></span>
               </h3>
@@ -506,7 +506,7 @@
               /></label>
             </div>
             <button type="button" class="btn-add mt-14" id="btnBloquear">
-              <i class="ri-lock-line" aria-hidden="true"></i>Bloquear en este
+              <i class="bi bi-lock" aria-hidden="true"></i>Bloquear en este
               día
             </button>
             <div class="table-wrap mt-14">
@@ -530,11 +530,11 @@
           <div class="card mt-20" id="cardPlantillas">
             <div class="card-head">
               <h3>
-                <i class="ri-whatsapp-line" aria-hidden="true"></i>Plantillas
+                <i class="bi bi-whatsapp" aria-hidden="true"></i>Plantillas
                 WhatsApp para mañana
               </h3>
               <button type="button" class="btn-add" id="btnGenerarPlantillas">
-                <i class="ri-refresh-line" aria-hidden="true"></i>Generar
+                <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>Generar
                 plantillas
               </button>
             </div>
@@ -563,7 +563,7 @@
               aria-controls="sub-tienda"
               tabindex="0"
             >
-              <i class="ri-shopping-bag-3-line" aria-hidden="true"></i>Tienda
+              <i class="bi bi-bag" aria-hidden="true"></i>Tienda
             </button>
             <button
               type="button"
@@ -575,7 +575,7 @@
               aria-controls="sub-caja"
               tabindex="-1"
             >
-              <i class="ri-bar-chart-box-line" aria-hidden="true"></i>Caja
+              <i class="bi bi-bar-chart-line" aria-hidden="true"></i>Caja
             </button>
             <button
               type="button"
@@ -587,7 +587,7 @@
               aria-controls="sub-deudas"
               tabindex="-1"
             >
-              <i class="ri-wallet-3-line" aria-hidden="true"></i>Deudas
+              <i class="bi bi-wallet2" aria-hidden="true"></i>Deudas
             </button>
             <button
               type="button"
@@ -599,7 +599,7 @@
               aria-controls="sub-facturas"
               tabindex="-1"
             >
-              <i class="ri-file-list-3-line" aria-hidden="true"></i>Facturas
+              <i class="bi bi-file-earmark-text" aria-hidden="true"></i>Facturas
             </button>
           </div>
           <div
@@ -611,7 +611,7 @@
           >
             <div id="tab-tpv">
               <div class="card">
-                <h3><i class="ri-goblet-line" aria-hidden="true"></i>Bar</h3>
+                <h3><i class="bi bi-cup-straw" aria-hidden="true"></i>Bar</h3>
                 <div id="selectorMesas" class="mesas-bar"></div>
                 <div class="tpv-grid">
                   <div>
@@ -638,14 +638,14 @@
                           class="btn-cat-filter"
                           data-cat="Bebidas"
                         >
-                          <i class="ri-cup-line" aria-hidden="true"></i>Bebidas
+                          <i class="bi bi-cup-straw" aria-hidden="true"></i>Bebidas
                         </button>
                         <button
                           type="button"
                           class="btn-cat-filter"
                           data-cat="Comida"
                         >
-                          <i class="ri-restaurant-line" aria-hidden="true"></i
+                          <i class="bi bi-egg-fried" aria-hidden="true"></i
                           >Comida
                         </button>
                         <button
@@ -654,7 +654,7 @@
                           data-cat="Tienda"
                         >
                           <i
-                            class="ri-shopping-bag-3-line"
+                            class="bi bi-bag"
                             aria-hidden="true"
                           ></i
                           >Tienda
@@ -664,7 +664,7 @@
                           class="btn-cat-filter"
                           data-cat="Pista"
                         >
-                          <i class="ri-ticket-line" aria-hidden="true"></i
+                          <i class="bi bi-ticket-perforated" aria-hidden="true"></i
                           >Pistas
                         </button>
                       </div>
@@ -693,7 +693,7 @@
                           data-metodo="Efectivo"
                         >
                           <i
-                            class="ri-money-euro-circle-line"
+                            class="bi bi-currency-euro"
                             aria-hidden="true"
                           ></i
                           >Efectivo
@@ -705,7 +705,7 @@
                           data-action="cobrar-mesa"
                           data-metodo="Tarjeta"
                         >
-                          <i class="ri-bank-card-line" aria-hidden="true"></i
+                          <i class="bi bi-credit-card" aria-hidden="true"></i
                           >Tarjeta
                         </button>
                       </div>
@@ -716,7 +716,7 @@
                           class="btn-pay btn-justificante"
                           data-action="emitir-justificante-tpv"
                         >
-                          <i class="ri-receipt-line" aria-hidden="true"></i
+                          <i class="bi bi-receipt" aria-hidden="true"></i
                           >Emitir justificante 80mm
                         </button>
                         <button
@@ -727,11 +727,11 @@
                           title="Conectar impresora térmica"
                           aria-label="Conectar impresora térmica"
                         >
-                          <i class="ri-usb-line" aria-hidden="true"></i>
+                          <i class="bi bi-usb-plug" aria-hidden="true"></i>
                         </button>
                       </div>
                       <span id="estadoImpresoraTPV" class="imp-badge imp-ko">
-                        <i class="ri-usb-off-line" aria-hidden="true"></i>USB
+                        <i class="bi bi-slash-circle" aria-hidden="true"></i>USB
                         desconectada
                       </span>
                       <div id="msgVenta" class="msg-inline text-center"></div>
@@ -743,7 +743,7 @@
             <div class="card">
               <div class="card-head">
                 <h3>
-                  <i class="ri-shopping-bag-3-line" aria-hidden="true"></i
+                  <i class="bi bi-bag" aria-hidden="true"></i
                   >Escaparate de la tienda
                 </h3>
                 <button
@@ -751,7 +751,7 @@
                   class="btn-add blue"
                   id="btnNuevoArticulo"
                 >
-                  <i class="ri-add-line" aria-hidden="true"></i>Nuevo artículo
+                  <i class="bi bi-plus-lg" aria-hidden="true"></i>Nuevo artículo
                 </button>
               </div>
               <p class="limp-leyenda">
@@ -793,7 +793,7 @@
             <div class="card">
               <div class="card-head">
                 <h3>
-                  <i class="ri-bar-chart-box-line" aria-hidden="true"></i
+                  <i class="bi bi-bar-chart-line" aria-hidden="true"></i
                   >Resumen de caja ·
                   <span id="cajaFechaTxt"></span>
                 </h3>
@@ -822,7 +822,7 @@
             </div>
             <div class="card">
               <h3>
-                <i class="ri-lock-line" aria-hidden="true"></i>Cierre de Caja
+                <i class="bi bi-lock" aria-hidden="true"></i>Cierre de Caja
               </h3>
               <div class="cierre-grid">
                 <label
@@ -867,7 +867,7 @@
                 class="btn-add"
                 data-action="cerrar-caja"
               >
-                <i class="ri-lock-line" aria-hidden="true"></i>Confirmar cierre
+                <i class="bi bi-lock" aria-hidden="true"></i>Confirmar cierre
                 de caja
               </button>
               <div id="msgCierre" class="msg-inline"></div>
@@ -875,7 +875,7 @@
             <div class="card">
               <div class="card-head">
                 <h3>
-                  <i class="ri-file-list-3-line" aria-hidden="true"></i
+                  <i class="bi bi-file-earmark-text" aria-hidden="true"></i
                   >Historial de cierres de caja
                 </h3>
                 <div class="date-range-group">
@@ -927,7 +927,7 @@
             <div class="card" id="cardInformeTipos">
               <div class="card-head">
                 <h3>
-                  <i class="ri-pie-chart-line" aria-hidden="true"></i>Desglose
+                  <i class="bi bi-pie-chart" aria-hidden="true"></i>Desglose
                   del periodo
                 </h3>
                 <button
@@ -935,7 +935,7 @@
                   class="btn-add gray"
                   id="btnImprimirInformeCaja"
                 >
-                  <i class="ri-printer-line" aria-hidden="true"></i>Imprimir
+                  <i class="bi bi-printer" aria-hidden="true"></i>Imprimir
                   informe
                 </button>
               </div>
@@ -979,7 +979,7 @@
             <div class="card" id="cardVentasProducto">
               <div class="card-head">
                 <h3>
-                  <i class="ri-shopping-bag-line" aria-hidden="true"></i>Ventas
+                  <i class="bi bi-bag-check" aria-hidden="true"></i>Ventas
                   por artículo específico
                 </h3>
               </div>
@@ -1003,7 +1003,7 @@
                   class="btn-add blue"
                   id="btnBuscarVentaProd"
                 >
-                  <i class="ri-search-line" aria-hidden="true"></i>Buscar ventas
+                  <i class="bi bi-search" aria-hidden="true"></i>Buscar ventas
                 </button>
               </div>
               <div id="ventaProdResultado" class="mt-14">
@@ -1014,7 +1014,7 @@
             </div>
             <div class="card" id="cardCopia">
               <h3>
-                <i class="ri-database-2-line" aria-hidden="true"></i>Exportar y
+                <i class="bi bi-database" aria-hidden="true"></i>Exportar y
                 copia de seguridad
               </h3>
               <p class="limp-leyenda">
@@ -1023,7 +1023,7 @@
               </p>
               <p id="copiaUltima" class="limp-leyenda text-bold"></p>
               <button type="button" id="btnCopiaZip" class="btn-add blue">
-                <i class="ri-download-cloud-2-line" aria-hidden="true"></i
+                <i class="bi bi-cloud-download" aria-hidden="true"></i
                 >Descargar copia completa (ZIP)
               </button>
               <div class="copia-grid">
@@ -1032,7 +1032,7 @@
                   class="btn-cat-filter"
                   data-exp="reservas"
                 >
-                  <i class="ri-calendar-event-line" aria-hidden="true"></i
+                  <i class="bi bi-calendar-event" aria-hidden="true"></i
                   >Reservas
                 </button>
                 <button
@@ -1040,40 +1040,40 @@
                   class="btn-cat-filter"
                   data-exp="clientes"
                 >
-                  <i class="ri-user-line" aria-hidden="true"></i>Clientes
+                  <i class="bi bi-person" aria-hidden="true"></i>Clientes
                 </button>
                 <button type="button" class="btn-cat-filter" data-exp="ventas">
-                  <i class="ri-shopping-cart-line" aria-hidden="true"></i>Ventas
+                  <i class="bi bi-cart3" aria-hidden="true"></i>Ventas
                 </button>
                 <button type="button" class="btn-cat-filter" data-exp="cierres">
-                  <i class="ri-lock-line" aria-hidden="true"></i>Cierres de caja
+                  <i class="bi bi-lock" aria-hidden="true"></i>Cierres de caja
                 </button>
                 <button type="button" class="btn-cat-filter" data-exp="deudas">
-                  <i class="ri-wallet-3-line" aria-hidden="true"></i>Deudas
+                  <i class="bi bi-wallet2" aria-hidden="true"></i>Deudas
                 </button>
                 <button
                   type="button"
                   class="btn-cat-filter"
                   data-exp="limpiezas"
                 >
-                  <i class="ri-brush-line" aria-hidden="true"></i>Limpiezas
+                  <i class="bi bi-brush" aria-hidden="true"></i>Limpiezas
                 </button>
                 <button
                   type="button"
                   class="btn-cat-filter"
                   data-exp="fichajes"
                 >
-                  <i class="ri-time-line" aria-hidden="true"></i>Fichajes
+                  <i class="bi bi-clock" aria-hidden="true"></i>Fichajes
                 </button>
                 <button
                   type="button"
                   class="btn-cat-filter"
                   data-exp="productos"
                 >
-                  <i class="ri-store-2-line" aria-hidden="true"></i>Catálogo
+                  <i class="bi bi-shop" aria-hidden="true"></i>Catálogo
                 </button>
                 <button type="button" class="btn-cat-filter" data-exp="tarifas">
-                  <i class="ri-price-tag-3-line" aria-hidden="true"></i>Tarifas
+                  <i class="bi bi-tag" aria-hidden="true"></i>Tarifas
                 </button>
               </div>
               <div id="msgCopia" class="msg-inline"></div>
@@ -1089,7 +1089,7 @@
           >
             <div class="card">
               <h3>
-                <i class="ri-wallet-3-line" aria-hidden="true"></i>Añadir deuda
+                <i class="bi bi-wallet2" aria-hidden="true"></i>Añadir deuda
               </h3>
               <form id="formDeuda" novalidate>
                 <div class="form-inline">
@@ -1122,7 +1122,7 @@
                   /></label>
                 </div>
                 <button type="submit" id="btnAddDeuda" class="btn-add mt-14">
-                  <i class="ri-add-line" aria-hidden="true"></i>Añadir deuda
+                  <i class="bi bi-plus-lg" aria-hidden="true"></i>Añadir deuda
                 </button>
                 <div id="msgDeuda" class="msg-inline"></div>
               </form>
@@ -1130,7 +1130,7 @@
             <div class="card">
               <div class="card-head">
                 <h3>
-                  <i class="ri-list-check-2" aria-hidden="true"></i>Listado de
+                  <i class="bi bi-list-check" aria-hidden="true"></i>Listado de
                   deudas
                 </h3>
                 <div class="deuda-total">
@@ -1140,7 +1140,7 @@
                     class="btn-cat-filter deuda-csv-btn"
                     data-exp="deudas"
                   >
-                    <i class="ri-download-2-line" aria-hidden="true"></i>CSV
+                    <i class="bi bi-download" aria-hidden="true"></i>CSV
                   </button>
                 </div>
               </div>
@@ -1195,7 +1195,7 @@
           >
             <div class="card">
               <h3>
-                <i class="ri-file-add-line" aria-hidden="true"></i>Nuevo
+                <i class="bi bi-file-earmark-plus" aria-hidden="true"></i>Nuevo
                 documento
               </h3>
               <div class="fac-grid">
@@ -1262,7 +1262,7 @@
                     class="btn-add gray"
                     id="facGuardarCliente"
                   >
-                    <i class="ri-save-line" aria-hidden="true"></i>Guardar como
+                    <i class="bi bi-save" aria-hidden="true"></i>Guardar como
                     habitual
                   </button>
                 </div>
@@ -1308,7 +1308,7 @@
               <div class="fac-lineas-head">
                 <b>Líneas</b>
                 <button type="button" id="facAddLinea" class="btn-add gray">
-                  <i class="ri-add-line" aria-hidden="true"></i>Añadir línea
+                  <i class="bi bi-plus-lg" aria-hidden="true"></i>Añadir línea
                 </button>
               </div>
               <div id="facLineas"></div>
@@ -1334,7 +1334,7 @@
               <div id="facTotales" class="fac-totales"></div>
               <div class="flex-row-actions">
                 <button type="button" id="facEmitir" class="btn-add blue">
-                  <i class="ri-file-check-line" aria-hidden="true"></i>Emitir
+                  <i class="bi bi-file-earmark-check" aria-hidden="true"></i>Emitir
                   documento
                 </button>
                 <button
@@ -1344,10 +1344,10 @@
                   title="Conectar impresora térmica"
                   aria-label="Conectar impresora térmica"
                 >
-                  <i class="ri-usb-line" aria-hidden="true"></i>
+                  <i class="bi bi-usb-plug" aria-hidden="true"></i>
                 </button>
                 <span id="estadoImpresora" class="imp-badge imp-ko">
-                  <i class="ri-usb-off-line" aria-hidden="true"></i>USB
+                  <i class="bi bi-slash-circle" aria-hidden="true"></i>USB
                   desconectada
                 </span>
               </div>
@@ -1356,11 +1356,11 @@
             <div class="card">
               <div class="card-head">
                 <h3>
-                  <i class="ri-file-list-3-line" aria-hidden="true"></i
+                  <i class="bi bi-file-earmark-text" aria-hidden="true"></i
                   >Documentos emitidos
                 </h3>
                 <button type="button" id="facRefrescar" class="btn-add gray">
-                  <i class="ri-refresh-line" aria-hidden="true"></i>Refrescar
+                  <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>Refrescar
                 </button>
               </div>
               <div class="toolbar">
@@ -1418,7 +1418,7 @@
               aria-controls="sub-fichajes"
               tabindex="0"
             >
-              <i class="ri-time-line" aria-hidden="true"></i>Fichaje
+              <i class="bi bi-clock" aria-hidden="true"></i>Fichaje
             </button>
 			<button
               type="button"
@@ -1430,7 +1430,7 @@
               aria-controls="sub-turnos"
               tabindex="-1"
             >
-              <i class="ri-calendar-event-line" aria-hidden="true"></i>Turnos<span
+              <i class="bi bi-calendar-event" aria-hidden="true"></i>Turnos<span
                 id="badgeTurnosPeticiones"
                 class="turnos-badge"
                 hidden
@@ -1446,7 +1446,7 @@
               aria-controls="sub-limpieza"
               tabindex="-1"
             >
-              <i class="ri-brush-line" aria-hidden="true"></i>Limpieza
+              <i class="bi bi-brush" aria-hidden="true"></i>Limpieza
             </button>
           </div>
           <div
@@ -1459,7 +1459,7 @@
             <div class="card card-narrow" id="cardFichar">
               <div class="card-center">
                 <h3 class="flex-center">
-                  <i class="ri-time-line" aria-hidden="true"></i>Control de
+                  <i class="bi bi-clock" aria-hidden="true"></i>Control de
                   Fichaje
                 </h3>
                 <p id="estadoFichaje" class="estado-fichaje"></p>
@@ -1469,14 +1469,14 @@
                     class="btn-fichar btn-entrada"
                     data-action="fichar-entrada"
                   >
-                    <i class="ri-login-box-line" aria-hidden="true"></i>Entrada
+                    <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>Entrada
                   </button>
                   <button
                     type="button"
                     class="btn-fichar btn-salida"
                     data-action="fichar-salida"
                   >
-                    <i class="ri-logout-box-line" aria-hidden="true"></i>Salida
+                    <i class="bi bi-box-arrow-right" aria-hidden="true"></i>Salida
                   </button>
                 </div>
                 <div id="msgFichaje" class="msg-inline font-15"></div>
@@ -1488,7 +1488,7 @@
               </div>
               <hr class="hr-divider" />
               <h3>
-                <i class="ri-file-list-3-line" aria-hidden="true"></i>Tus
+                <i class="bi bi-file-earmark-text" aria-hidden="true"></i>Tus
                 últimos 10 fichajes
               </h3>
               <div class="table-wrap">
@@ -1513,7 +1513,7 @@
             <div class="card card-narrow" id="cardContrato">
               <div class="card-head">
                 <h3>
-                  <i class="ri-file-user-line" aria-hidden="true"></i>Mi
+                  <i class="bi bi-person-vcard" aria-hidden="true"></i>Mi
                   contrato
                 </h3>
                 <button
@@ -1521,7 +1521,7 @@
                   class="btn-add blue"
                   id="btnEditarContrato"
                 >
-                  <i class="ri-edit-line" aria-hidden="true"></i>Indicar /
+                  <i class="bi bi-pencil-square" aria-hidden="true"></i>Indicar /
                   modificar
                 </button>
               </div>
@@ -1531,7 +1531,7 @@
             </div>
             <div class="card" id="cardRegistroJornada">
               <h3>
-                <i class="ri-file-chart-line" aria-hidden="true"></i>Registro de
+                <i class="bi bi-file-earmark-bar-graph" aria-hidden="true"></i>Registro de
                 jornada
               </h3>
               <div class="form-inline">
@@ -1556,14 +1556,14 @@
               </div>
               <div class="flex-row-fx">
                 <button type="button" class="btn-add" id="fxVer">
-                  <i class="ri-search-line" aria-hidden="true"></i>Ver registro
+                  <i class="bi bi-search" aria-hidden="true"></i>Ver registro
                 </button>
                 <button type="button" class="btn-add blue" id="fxCsv">
-                  <i class="ri-download-2-line" aria-hidden="true"></i>Descargar
+                  <i class="bi bi-download" aria-hidden="true"></i>Descargar
                   CSV
                 </button>
                 <button type="button" class="btn-add gray" id="fxImprimir">
-                  <i class="ri-printer-line" aria-hidden="true"></i>Imprimir /
+                  <i class="bi bi-printer" aria-hidden="true"></i>Imprimir /
                   PDF
                 </button>
                 <button
@@ -1572,7 +1572,7 @@
                   id="fxSubsanar"
                   style="display: none"
                 >
-                  <i class="ri-history-line" aria-hidden="true"></i>Subsanar
+                  <i class="bi bi-clock-history" aria-hidden="true"></i>Subsanar
                   incidencia
                 </button>
                 <button
@@ -1581,7 +1581,7 @@
                   id="fxContratoEmp"
                   style="display: none"
                 >
-                  <i class="ri-file-user-line" aria-hidden="true"></i>Contrato
+                  <i class="bi bi-person-vcard" aria-hidden="true"></i>Contrato
                   empleado
                 </button>
               </div>
@@ -1601,7 +1601,7 @@
             <div id="avisoLimpiezaBanner" class="aviso-limpieza" hidden></div>
             <div class="card">
               <h3>
-                <i class="ri-brush-line" aria-hidden="true"></i>Registrar
+                <i class="bi bi-brush" aria-hidden="true"></i>Registrar
                 limpieza
               </h3>
               <form id="formLimpieza" novalidate>
@@ -1647,7 +1647,7 @@
                   /></label>
                 </div>
                 <button type="submit" id="btnLimpieza" class="btn-add mt-14">
-                  <i class="ri-check-line" aria-hidden="true"></i>Registrar
+                  <i class="bi bi-check-lg" aria-hidden="true"></i>Registrar
                   limpieza
                 </button>
                 <div id="msgLimpieza" class="msg-inline"></div>
@@ -1655,7 +1655,7 @@
             </div>
             <div class="card">
               <h3>
-                <i class="ri-calendar-check-line" aria-hidden="true"></i>Última
+                <i class="bi bi-calendar-check" aria-hidden="true"></i>Última
                 limpieza por pista
               </h3>
               <p class="limp-leyenda">
@@ -1681,7 +1681,7 @@
             </div>
             <div class="card">
               <h3>
-                <i class="ri-file-list-3-line" aria-hidden="true"></i>Historial
+                <i class="bi bi-file-earmark-text" aria-hidden="true"></i>Historial
                 de limpiezas
               </h3>
               <div class="table-wrap">
@@ -1707,7 +1707,7 @@
                 class="btn-add gray mt-14"
                 data-exp="limpiezas"
               >
-                <i class="ri-download-2-line" aria-hidden="true"></i>Exportar
+                <i class="bi bi-download" aria-hidden="true"></i>Exportar
                 todas las limpiezas (CSV)
               </button>
             </div>
@@ -1723,7 +1723,7 @@
             <div class="card" id="cardTurnosPeticiones" hidden>
               <div class="card-head">
                 <h3>
-                  <i class="ri-arrow-left-right-line" aria-hidden="true"></i>Cambios y cesiones
+                  <i class="bi bi-arrow-left-right" aria-hidden="true"></i>Cambios y cesiones
                 </h3>
                 <button
                   type="button"
@@ -1746,7 +1746,7 @@
                     id="btnTurnosMesAnt"
                     aria-label="Mes anterior"
                   >
-                    <i class="ri-arrow-left-s-line" aria-hidden="true"></i>
+                    <i class="bi bi-chevron-left" aria-hidden="true"></i>
                   </button>
                   <span id="turnosMesTitulo" class="turnos-mes-titulo">—</span>
                   <button
@@ -1755,7 +1755,7 @@
                     id="btnTurnosMesSig"
                     aria-label="Mes siguiente"
                   >
-                    <i class="ri-arrow-right-s-line" aria-hidden="true"></i>
+                    <i class="bi bi-chevron-right" aria-hidden="true"></i>
                   </button>
                   <button
                     type="button"
@@ -1770,7 +1770,7 @@
                     id="btnTurnosRefrescar"
                     aria-label="Recargar turnos"
                   >
-                    <i class="ri-refresh-line" aria-hidden="true"></i>
+                    <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
                   </button>
                 </div>
                 <div class="turnos-actions-top">
@@ -1780,7 +1780,7 @@
                     id="btnGenerarTurnosMes"
                     style="display: none"
                   >
-                    <i class="ri-calendar-check-line" aria-hidden="true"></i>Generar plantilla del mes
+                    <i class="bi bi-calendar-check" aria-hidden="true"></i>Generar plantilla del mes
                   </button>
                   <button
                     type="button"
@@ -1788,7 +1788,7 @@
                     id="btnNuevoTurno"
                     style="display: none"
                   >
-                    <i class="ri-add-line" aria-hidden="true"></i>Nuevo turno
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i>Nuevo turno
                   </button>
                 </div>
               </div>
@@ -1804,7 +1804,7 @@
         <section id="tab-ajustes" class="tab-content">
           <div class="card">
             <h3>
-              <i class="ri-user-settings-line" aria-hidden="true"></i>Clientes y
+              <i class="bi bi-person-gear" aria-hidden="true"></i>Clientes y
               acceso web
             </h3>
             <p class="limp-leyenda">
@@ -1849,7 +1849,7 @@
           <div class="card">
             <div class="card-head">
               <h3>
-                <i class="ri-forbid-line" aria-hidden="true"></i>Teléfonos
+                <i class="bi bi-slash-circle" aria-hidden="true"></i>Teléfonos
                 bloqueados
               </h3>
               <button
@@ -1857,7 +1857,7 @@
                 class="btn-add gray"
                 id="btnRefrescarBloqueos"
               >
-                <i class="ri-refresh-line" aria-hidden="true"></i>Refrescar
+                <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>Refrescar
               </button>
             </div>
             <p class="limp-leyenda">
@@ -1889,7 +1889,7 @@
           </div>
           <div class="card">
             <h3>
-              <i class="ri-price-tag-3-line" aria-hidden="true"></i>Tarifas de
+              <i class="bi bi-tag" aria-hidden="true"></i>Tarifas de
               pista por duración
             </h3>
             <div class="table-wrap">
@@ -2062,7 +2062,7 @@
           <div class="card" id="cardCatalogo">
             <div class="card-head">
               <h3>
-                <i class="ri-store-2-line" aria-hidden="true"></i>Catálogo
+                <i class="bi bi-shop" aria-hidden="true"></i>Catálogo
               </h3>
               <button
                 type="button"
@@ -2116,7 +2116,7 @@
           </div>
           <div class="card" id="cardFidCanje">
             <h3>
-              <i class="ri-coupon-3-line" aria-hidden="true"></i>Canjear cupón
+              <i class="bi bi-ticket-perforated" aria-hidden="true"></i>Canjear cupón
               de fidelización
             </h3>
             <p class="limp-leyenda">
@@ -2135,7 +2135,7 @@
                 aria-label="Código de cupón de fidelización"
               />
               <button type="button" class="btn-add blue" id="btnFidBuscar">
-                <i class="ri-search-line" aria-hidden="true"></i>Buscar cupón
+                <i class="bi bi-search" aria-hidden="true"></i>Buscar cupón
               </button>
             </div>
             <div id="fidCupResult" class="mt-10" aria-live="polite"></div>
@@ -2144,7 +2144,7 @@
           <div class="card" id="cardFidPremios">
             <div class="card-head">
               <h3>
-                <i class="ri-gift-2-line" aria-hidden="true"></i>Configuración
+                <i class="bi bi-gift" aria-hidden="true"></i>Configuración
                 de premios (Sobres)
               </h3>
               <span id="fidProbSuma" class="fid-sum-badge">—</span>
@@ -2181,14 +2181,14 @@
                 class="btn-add blue"
                 id="btnFidGuardarPremios"
               >
-                <i class="ri-save-line" aria-hidden="true"></i>Guardar premios
+                <i class="bi bi-save" aria-hidden="true"></i>Guardar premios
               </button>
               <button
                 type="button"
                 class="btn-add gray"
                 id="btnFidRecargarPremios"
               >
-                <i class="ri-refresh-line" aria-hidden="true"></i>Recargar
+                <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>Recargar
               </button>
             </div>
             <div id="msgFidPremios" class="msg-inline" aria-live="polite"></div>
@@ -2196,7 +2196,7 @@
 
           <div class="card" id="cardFacConfig">
             <h3>
-              <i class="ri-building-4-line" aria-hidden="true"></i>Datos
+              <i class="bi bi-building" aria-hidden="true"></i>Datos
               fiscales
             </h3>
             <p class="limp-leyenda">
@@ -2273,7 +2273,7 @@
               </label>
             </div>
             <button type="button" id="facCfgGuardar" class="btn-add blue">
-              <i class="ri-save-line" aria-hidden="true"></i>Guardar datos
+              <i class="bi bi-save" aria-hidden="true"></i>Guardar datos
               fiscales
             </button>
             <div id="msgFacCfg" class="msg-inline"></div>
@@ -2282,7 +2282,7 @@
       </main>
     </div>
     <div id="gpSync">
-      <i class="ri-refresh-line" aria-hidden="true"></i>Sincronizado en tiempo
+      <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>Sincronizado en tiempo
       real
     </div>
     <div class="footer-links-inline">
@@ -2308,7 +2308,7 @@
             data-action="cerrar-confirm"
             aria-label="Cerrar"
           >
-            <i class="ri-close-line" aria-hidden="true"></i>
+            <i class="bi bi-x-lg" aria-hidden="true"></i>
           </button>
         </div>
         <div class="modal-single-body">
@@ -2351,7 +2351,7 @@
         <div class="modal-header-bar">
           <h4><span class="gp-modal-brand">GEOPADEL</span> · <span id="modalTurnoTitulo">Turno</span></h4>
           <button type="button" class="modal-close" data-close-dialog="modalTurno" aria-label="Cerrar">
-            <i class="ri-close-line" aria-hidden="true"></i>
+            <i class="bi bi-x-lg" aria-hidden="true"></i>
           </button>
         </div>
         <div class="modal-single-body">
@@ -2390,7 +2390,7 @@
         <div class="modal-header-bar">
           <h4><span class="gp-modal-brand">GEOPADEL</span> · <span id="modalGenTurnosTit">Generar plantilla del mes</span></h4>
           <button type="button" class="modal-close" data-close-dialog="modalGenerarTurnos" aria-label="Cerrar">
-            <i class="ri-close-line" aria-hidden="true"></i>
+            <i class="bi bi-x-lg" aria-hidden="true"></i>
           </button>
         </div>
         <div class="modal-single-body">
@@ -2432,7 +2432,7 @@
         <div class="modal-header-bar">
           <h4><span class="gp-modal-brand">GEOPADEL</span> · <span id="modalPetTurnoTit">Cambiar o ceder turno</span></h4>
           <button type="button" class="modal-close" data-close-dialog="modalPeticionTurno" aria-label="Cerrar">
-            <i class="ri-close-line" aria-hidden="true"></i>
+            <i class="bi bi-x-lg" aria-hidden="true"></i>
           </button>
         </div>
         <div class="modal-single-body">

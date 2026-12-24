@@ -50,7 +50,7 @@
       data.clientes.forEach((c) => {
         partes.push(
           `<button type="button" class="gp-search-item" data-tipo="cliente" data-id="${esc(c.id)}" data-q="${esc(c.nombre || c.telefono || "")}">
-            <span class="gp-search-icon"><i class="ri-user-line"></i></span>
+            <span class="gp-search-icon"><i class="bi bi-person"></i></span>
             <span class="gp-search-body">
               <b>${esc(c.nombre)}</b>
               <small>${esc(c.telefono || "sin teléfono")}${c.bloqueado ? " · BLOQUEADO" : ""}</small>
@@ -67,7 +67,7 @@
       data.reservas.forEach((r) => {
         partes.push(
           `<button type="button" class="gp-search-item" data-tipo="reserva" data-id="${esc(r.id)}" data-fecha="${esc(r.fecha)}">
-            <span class="gp-search-icon"><i class="ri-calendar-event-line"></i></span>
+            <span class="gp-search-icon"><i class="bi bi-calendar-event"></i></span>
             <span class="gp-search-body">
               <b>${esc(r.cliente)}</b>
               <small>${esc(fechaBonitaLocal(r.fecha))} · ${esc(String(r.hora_inicio).slice(0, 5))} · ${esc(r.pista)}</small>
@@ -82,7 +82,7 @@
       data.deudas.forEach((d) => {
         partes.push(
           `<button type="button" class="gp-search-item" data-tipo="deuda" data-id="${esc(d.id)}" data-q="${esc(d.nombre || d.telefono || "")}">
-            <span class="gp-search-icon"><i class="ri-wallet-3-line"></i></span>
+            <span class="gp-search-icon"><i class="bi bi-wallet2"></i></span>
             <span class="gp-search-body">
               <b>${esc(d.nombre)} · ${eur(d.importe)}</b>
               <small>${esc(d.telefono || "sin teléfono")}</small>
@@ -99,7 +99,7 @@
       data.facturas.forEach((f) => {
         partes.push(
           `<button type="button" class="gp-search-item" data-tipo="factura" data-id="${esc(f.id)}" data-q="${esc(f.numero || f.cliente_nombre || "")}">
-            <span class="gp-search-icon"><i class="ri-file-list-3-line"></i></span>
+            <span class="gp-search-icon"><i class="bi bi-file-earmark-text"></i></span>
             <span class="gp-search-body">
               <b>${esc(f.numero)} · ${esc(f.cliente_nombre)}</b>
               <small>${esc(fechaBonitaLocal(f.fecha))} · ${eur(f.total)}</small>

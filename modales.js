@@ -4,7 +4,7 @@ const HTML_MODAL_RESERVA = `
   <div class="modal-card-double">
     <div class="modal-header-bar">
       <h4><span class="gp-modal-brand">GEOPADEL</span> · <span id="modalTitulo">Gestionar reserva</span></h4>
-      <button type="button" class="modal-close" data-action="cerrar-modal" aria-label="Cerrar"><i class="ri-close-line" aria-hidden="true"></i></button>
+      <button type="button" class="modal-close" data-action="cerrar-modal" aria-label="Cerrar"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
     </div>
     <div class="modal-double-body">
       <div class="modal-section-box">
@@ -13,7 +13,7 @@ const HTML_MODAL_RESERVA = `
         <input type="text" id="modalCliente" maxlength="80" placeholder="Escribe el nombre para buscar..." autocomplete="off" /><label for="modalTelefono">Teléfono</label>
         <div class="input-tel-wrapper">
           <input type="tel" id="modalTelefono" maxlength="20" placeholder="Escribe el teléfono para buscar..." autocomplete="off" />
-          <button type="button" id="btnCopiarTelReserva" class="btn-add gray btn-copiar-tel-modal" aria-label="Copiar teléfono" title="Copiar teléfono"><i class="ri-file-copy-line" aria-hidden="true"></i></button>
+          <button type="button" id="btnCopiarTelReserva" class="btn-add gray btn-copiar-tel-modal" aria-label="Copiar teléfono" title="Copiar teléfono"><i class="bi bi-clipboard" aria-hidden="true"></i></button>
         </div>
         <label>Pistas</label>
         <div id="modalPistasContainer" class="pistas-checkbox-grid"></div>
@@ -44,7 +44,7 @@ const HTML_MODAL_RESERVA = `
         </div>
         <div id="boxRepetir" hidden>
           <label for="modalRepetirFin">
-            <i class="ri-repeat-line" aria-hidden="true"></i>Repetir peña hasta (fecha del último partido)
+            <i class="bi bi-repeat" aria-hidden="true"></i>Repetir peña hasta (fecha del último partido)
           </label>
           <input type="date" id="modalRepetirFin" />
             <p id="modalRepetirInfo" class="repetir-info"></p>
@@ -64,30 +64,30 @@ const HTML_MODAL_RESERVA = `
             <div class="pago-unico-botones">
               <button type="button" class="btn-pay btn-cash btn-pay-flex" id="btnUnicoEfectivo">Efectivo</button>
               <button type="button" class="btn-pay btn-card btn-pay-flex" id="btnUnicoTarjeta">Tarjeta</button>
-              <button type="button" class="btn-pay btn-pay-reset btn-pay-flex-auto" id="btnUnicoReset" hidden aria-label="Quitar pago"><i class="ri-close-line"></i></button>
+              <button type="button" class="btn-pay btn-pay-reset btn-pay-flex-auto" id="btnUnicoReset" hidden aria-label="Quitar pago"><i class="bi bi-x-lg"></i></button>
             </div>
             <p id="msgPagoUnico" class="msg-inline msg-pago-unico"></p>
           </div>
           <div id="boxCobroDividido" hidden>
             <h5>Cobro dividido <span id="badgePrecioUnitario" class="badge-precio-unitario"></span></h5>
             <div id="splitJugadoresContainer" class="jugadores-split-grid"></div>
-            <div class="estado-global">Estado global: <span id="badgeEstadoPagoGlobal" class="badge-sin-pagar ml-6"><i class="ri-error-warning-line" aria-hidden="true"></i>Sin pagar</span></div>
+            <div class="estado-global">Estado global: <span id="badgeEstadoPagoGlobal" class="badge-sin-pagar ml-6"><i class="bi bi-exclamation-circle" aria-hidden="true"></i>Sin pagar</span></div>
           </div>
         </div>
         <div class="modal-section-box nota-box">
-          <h5><span><i class="ri-sticky-note-line" aria-hidden="true"></i>Bloc de notas</span><span class="nota-hint">Se marca en el cuadrante</span></h5>
+          <h5><span><i class="bi bi-sticky" aria-hidden="true"></i>Bloc de notas</span><span class="nota-hint">Se marca en el cuadrante</span></h5>
           <textarea id="modalNotas" rows="4" maxlength="1000" placeholder="Apuntes de esta reserva: debe dinero, trae pala prestada, avisar si llega tarde..." aria-label="Notas de la reserva"></textarea>
         </div>
       </div>
     </div>
 <div class="modal-footer-bar">
-  <button type="button" id="btnGuardarReserva" data-action="guardar-reserva" class="btn-add"><i class="ri-save-line" aria-hidden="true"></i>Guardar reserva</button>
-  <button type="button" id="btnEliminarSerie" data-action="eliminar-serie" class="btn-add danger-dark" hidden><i class="ri-delete-bin-line" aria-hidden="true"></i>Eliminar serie</button>
-  <button type="button" id="btnAplicarSerie" data-action="aplicar-serie" class="btn-add blue" hidden><i class="ri-repeat-line" aria-hidden="true"></i>Aplicar a toda la serie</button>
-  <button type="button" id="btnHistorialReserva" data-action="ver-historial" class="btn-add gray" hidden><i class="ri-history-line" aria-hidden="true"></i>Historial</button>
-  <button type="button" id="btnEliminarReserva" data-action="eliminar-reserva" class="btn-add danger" hidden><i class="ri-delete-bin-line" aria-hidden="true"></i>Eliminar</button>
-  <button type="button" id="btnDuplicarReserva" class="btn-add blue" hidden><i class="ri-file-copy-2-line" aria-hidden="true"></i>Duplicar</button>
-  <button type="button" id="btnWhatsAppReserva" class="btn-add wa" hidden><i class="ri-whatsapp-line" aria-hidden="true"></i>Avisar por WhatsApp</button>
+  <button type="button" id="btnGuardarReserva" data-action="guardar-reserva" class="btn-add"><i class="bi bi-save" aria-hidden="true"></i>Guardar reserva</button>
+  <button type="button" id="btnEliminarSerie" data-action="eliminar-serie" class="btn-add danger-dark" hidden><i class="bi bi-trash3" aria-hidden="true"></i>Eliminar serie</button>
+  <button type="button" id="btnAplicarSerie" data-action="aplicar-serie" class="btn-add blue" hidden><i class="bi bi-repeat" aria-hidden="true"></i>Aplicar a toda la serie</button>
+  <button type="button" id="btnHistorialReserva" data-action="ver-historial" class="btn-add gray" hidden><i class="bi bi-clock-history" aria-hidden="true"></i>Historial</button>
+  <button type="button" id="btnEliminarReserva" data-action="eliminar-reserva" class="btn-add danger" hidden><i class="bi bi-trash3" aria-hidden="true"></i>Eliminar</button>
+  <button type="button" id="btnDuplicarReserva" class="btn-add blue" hidden><i class="bi bi-files" aria-hidden="true"></i>Duplicar</button>
+  <button type="button" id="btnWhatsAppReserva" class="btn-add wa" hidden><i class="bi bi-whatsapp" aria-hidden="true"></i>Avisar por WhatsApp</button>
   <button type="button" data-action="cerrar-modal" class="btn-add gray">Cancelar</button>
 </div>
   </div>
@@ -99,7 +99,7 @@ const HTML_MODAL_PRODUCTO = `
   <div class="modal-card-double small">
     <div class="modal-header-bar">
       <h4><span class="gp-modal-brand">GEOPADEL</span> · <span id="modalProductoTitulo">Editar artículo</span></h4>
-      <button type="button" class="modal-close" data-action="cerrar-modal-producto" aria-label="Cerrar"><i class="ri-close-line" aria-hidden="true"></i></button>
+      <button type="button" class="modal-close" data-action="cerrar-modal-producto" aria-label="Cerrar"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
     </div>
     <div class="modal-single-body">
       <input type="hidden" id="modalProdId" />
@@ -109,7 +109,7 @@ const HTML_MODAL_PRODUCTO = `
       <div class="form-group"><label for="modalProdEstado">Estado</label><select id="modalProdEstado"><option value="Activo">Activo</option><option value="Inactivo">Inactivo</option></select></div>
     </div>
     <div class="modal-footer-bar">
-      <button type="button" id="btnGuardarProducto" data-action="guardar-producto" class="btn-add blue"><i class="ri-save-line" aria-hidden="true"></i>Guardar artículo</button>
+      <button type="button" id="btnGuardarProducto" data-action="guardar-producto" class="btn-add blue"><i class="bi bi-save" aria-hidden="true"></i>Guardar artículo</button>
       <button type="button" data-action="cerrar-modal-producto" class="btn-add gray">Cancelar</button>
     </div>
   </div>
@@ -121,7 +121,7 @@ const HTML_MODAL_AVISO_LIMPIEZA = `
   <div class="modal-card-double small">
     <div class="modal-header-bar">
       <h4><span class="gp-modal-brand">GEOPADEL</span> · <span id="avisoLimpTitulo">Aviso de limpieza</span></h4>
-      <button type="button" class="modal-close" data-action="cerrar-aviso-limpieza" aria-label="Cerrar"><i class="ri-close-line" aria-hidden="true"></i></button>
+      <button type="button" class="modal-close" data-action="cerrar-aviso-limpieza" aria-label="Cerrar"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
     </div>
     <div class="modal-single-body" id="avisoLimpCuerpo"></div>
     <div class="modal-footer-bar"><button type="button" data-action="cerrar-aviso-limpieza" class="btn-add">Entendido</button></div>
@@ -134,14 +134,14 @@ const HTML_MODAL_ARTICULO = `
   <div class="modal-card-double small">
     <div class="modal-header-bar">
       <h4><span class="gp-modal-brand">GEOPADEL</span> · <span id="modalArticuloTitulo">Nuevo artículo</span></h4>
-      <button type="button" class="modal-close" data-action="cerrar-modal-articulo" aria-label="Cerrar"><i class="ri-close-line" aria-hidden="true"></i></button>
+      <button type="button" class="modal-close" data-action="cerrar-modal-articulo" aria-label="Cerrar"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
     </div>
     <div class="modal-single-body">
       <div class="form-group">
         <label for="artFoto">Foto</label>
         <div id="artFotoPreview" class="art-preview"></div>
         <input type="file" id="artFoto" accept="image/*" />
-        <button type="button" class="btn-add gray mt-8" id="btnArtQuitarFoto" hidden><i class="ri-delete-bin-line" aria-hidden="true"></i>Quitar foto</button>
+        <button type="button" class="btn-add gray mt-8" id="btnArtQuitarFoto" hidden><i class="bi bi-trash3" aria-hidden="true"></i>Quitar foto</button>
         <p class="limp-leyenda mt-6">Se reduce y se convierte a WebP automáticamente para que pese poco.</p>
       </div>
       <div class="form-group"><label for="artTitulo">Título</label><input type="text" id="artTitulo" maxlength="80" placeholder="Ej. Pala Bullpadel Vertex" /></div>
@@ -151,7 +151,7 @@ const HTML_MODAL_ARTICULO = `
       <div id="msgArticulo" class="msg-inline" aria-live="polite"></div>
     </div>
     <div class="modal-footer-bar">
-      <button type="button" id="btnGuardarArticulo" class="btn-add blue"><i class="ri-save-line" aria-hidden="true"></i>Guardar artículo</button>
+      <button type="button" id="btnGuardarArticulo" class="btn-add blue"><i class="bi bi-save" aria-hidden="true"></i>Guardar artículo</button>
       <button type="button" data-action="cerrar-modal-articulo" class="btn-add gray">Cancelar</button>
     </div>
   </div>
@@ -163,10 +163,10 @@ const HTML_MODAL_CONTRATO = `
   <div class="modal-card-double">
     <div class="modal-header-bar">
       <h4><span class="gp-modal-brand">GEOPADEL</span> · <span id="ctTitulo">Tu contrato</span></h4>
-      <button type="button" class="modal-close" id="btnCerrarContrato" aria-label="Cerrar"><i class="ri-close-line" aria-hidden="true"></i></button>
+      <button type="button" class="modal-close" id="btnCerrarContrato" aria-label="Cerrar"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
     </div>
     <div class="modal-single-body">
-      <p id="ctObligatorio" class="aviso-limpieza" hidden><i class="ri-information-line" aria-hidden="true"></i>Antes de fichar por primera vez necesitamos saber tu contrato.</p>
+      <p id="ctObligatorio" class="aviso-limpieza" hidden><i class="bi bi-info-circle" aria-hidden="true"></i>Antes de fichar por primera vez necesitamos saber tu contrato.</p>
       <p class="limp-leyenda">Indica lo que figura en tu contrato firmado. Sirve para comparar tu jornada con tus fichajes. Si cambia, vuelve a entrar aquí y guárdalo de nuevo: se conserva el histórico. No sustituye a tu contrato.</p>
       <div class="form-inline my-12">
         <label>Horas semanales del contrato<input type="number" inputmode="decimal" id="ctHoras" step="0.5" min="0.5" max="48" placeholder="Ej. 14" /></label>
@@ -182,7 +182,7 @@ const HTML_MODAL_CONTRATO = `
       <div id="msgContrato" class="msg-inline" aria-live="polite"></div>
     </div>
     <div class="modal-footer-bar">
-      <button type="button" id="btnGuardarContrato" class="btn-add blue"><i class="ri-save-line" aria-hidden="true"></i>Guardar contrato</button>
+      <button type="button" id="btnGuardarContrato" class="btn-add blue"><i class="bi bi-save" aria-hidden="true"></i>Guardar contrato</button>
       <button type="button" id="btnCancelarContrato" class="btn-add gray">Cancelar</button>
     </div>
   </div>
@@ -194,7 +194,7 @@ const HTML_MODAL_HISTORIAL = `
   <div class="modal-card-double small">
     <div class="modal-header-bar">
       <h4><span class="gp-modal-brand">GEOPADEL</span> · <span id="histTitulo">Historial de cambios</span></h4>
-      <button type="button" class="modal-close" data-action="cerrar-historial" aria-label="Cerrar"><i class="ri-close-line" aria-hidden="true"></i></button>
+      <button type="button" class="modal-close" data-action="cerrar-historial" aria-label="Cerrar"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
     </div>
     <div class="modal-single-body" id="histCuerpo"><p class="text-muted">Cargando...</p></div>
     <div class="modal-footer-bar"><button type="button" data-action="cerrar-historial" class="btn-add gray">Cerrar</button></div>

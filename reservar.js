@@ -1,5 +1,5 @@
 /* © Geopadel · Todos los derechos reservados. Queda prohibida la reproducción total o parcial sin autorización. */
-const SPIN = '<i class="ri-loader-4-line ri-spin" aria-hidden="true"></i>';
+const SPIN = '<i class="bi bi-arrow-repeat bi-spin" aria-hidden="true"></i>';
 
 let cfg = {
   dias_max: 30,
@@ -688,7 +688,7 @@ function abrirWaitlist(hora) {
   const form = document.getElementById("clWaitlistForm");
   form.innerHTML = `
     <p class="cl-waitlist-info">
-      <i class="ri-information-line" aria-hidden="true"></i>
+      <i class="bi bi-info-circle" aria-hidden="true"></i>
       <span>${t("reservar.waitlist.promptShort", { hora, dur: duracionTxt(sel.dur), fecha: fechaWeb(sel.fecha) })}</span>
     </p>
     <div class="form-group">
@@ -811,7 +811,7 @@ function renderSelectorPistasStep2() {
   const botones = disponibles
     .map((pista) => {
       const activa = sel.pistasSeleccionadas.includes(pista);
-      const icono = activa ? "ri-checkbox-line" : "ri-checkbox-blank-line";
+      const icono = activa ? "bi bi-check-square-fill" : "bi bi-square";
       return `<button type="button" class="cl-pista-btn${activa ? " active" : ""}" data-pista="${esc(pista)}" aria-pressed="${activa}">
         <span class="cl-pista-name">${esc(pista)}</span>
         <i class="${icono} cl-pista-check" aria-hidden="true"></i>
@@ -849,7 +849,7 @@ function renderResumenPaso2() {
         : eur(total);
     const elTotal = document.getElementById("clPrecioTotal");
     if (elTotal) {
-      elTotal.innerHTML = `<i class="ri-money-euro-circle-line" aria-hidden="true"></i>${txt}`;
+      elTotal.innerHTML = `<i class="bi bi-currency-euro" aria-hidden="true"></i>${txt}`;
     }
   };
 
@@ -860,9 +860,9 @@ function renderResumenPaso2() {
       : eur(totalInicial);
 
   document.getElementById("clResumen").innerHTML = `
-    <span><i class="ri-calendar-event-line" aria-hidden="true"></i>${esc(fechaWeb(sel.fecha))}</span>
-    <span><i class="ri-time-line" aria-hidden="true"></i>${esc(sel.hora)} – ${minToTimeStr(timeToMin(sel.hora) + sel.dur)}</span>
-    <span id="clPrecioTotal"><i class="ri-money-euro-circle-line" aria-hidden="true"></i>${totalTxt}</span>
+    <span><i class="bi bi-calendar-event" aria-hidden="true"></i>${esc(fechaWeb(sel.fecha))}</span>
+    <span><i class="bi bi-clock" aria-hidden="true"></i>${esc(sel.hora)} – ${minToTimeStr(timeToMin(sel.hora) + sel.dur)}</span>
+    <span id="clPrecioTotal"><i class="bi bi-currency-euro" aria-hidden="true"></i>${totalTxt}</span>
     ${renderSelectorPistasStep2()}
   `;
 
@@ -890,7 +890,7 @@ function renderResumenPaso2() {
         b.setAttribute("aria-pressed", activa ? "true" : "false");
         const ic = b.querySelector(".cl-pista-check");
         if (ic) {
-          ic.className = `${activa ? "ri-checkbox-line" : "ri-checkbox-blank-line"} cl-pista-check`;
+          ic.className = `${activa ? "bi bi-check-square-fill" : "bi bi-square"} cl-pista-check`;
         }
       });
       actualizarTotalHtml();
@@ -930,7 +930,7 @@ function renderBloques() {
     iniciarTurnstile("cfTurnstile");
   if (flujo.fase === "listo") {
     document.getElementById("clHola").innerHTML =
-      `<i class="ri-user-line" aria-hidden="true"></i>${t("mis-reservas.hola", { nombre: `<b>${esc(flujo.nombre)}</b>` })}`;
+      `<i class="bi bi-person" aria-hidden="true"></i>${t("mis-reservas.hola", { nombre: `<b>${esc(flujo.nombre)}</b>` })}`;
   }
 }
 function volverPaso1() {
@@ -1199,7 +1199,7 @@ function mostrarExito(reservas) {
   const pistasHtml = lista
     .map(
       (r) =>
-        `<div><i class="ri-map-pin-line" aria-hidden="true"></i>${esc(r.pista)}</div>`,
+        `<div><i class="bi bi-geo-alt" aria-hidden="true"></i>${esc(r.pista)}</div>`,
     )
     .join("");
   const precioHtml =
@@ -1207,11 +1207,11 @@ function mostrarExito(reservas) {
       ? `${eur(total)} · ${t("reservar.pago")} <small>(${lista.length} × ${eur(lista[0].precio)})</small>`
       : `${eur(total)} · ${t("reservar.pago")}`;
   document.getElementById("okDetalle").innerHTML = `
-    <div><i class="ri-calendar-event-line" aria-hidden="true"></i>${esc(fechaWeb(lista[0].fecha))}</div>
-    <div><i class="ri-time-line" aria-hidden="true"></i>${esc(lista[0].hora)} – ${minToTimeStr(timeToMin(lista[0].hora) + lista[0].duracion)} (${esc(duracionTxt(lista[0].duracion))})</div>
+    <div><i class="bi bi-calendar-event" aria-hidden="true"></i>${esc(fechaWeb(lista[0].fecha))}</div>
+    <div><i class="bi bi-clock" aria-hidden="true"></i>${esc(lista[0].hora)} – ${minToTimeStr(timeToMin(lista[0].hora) + lista[0].duracion)} (${esc(duracionTxt(lista[0].duracion))})</div>
     ${pistasHtml}
-    <div><i class="ri-money-euro-circle-line" aria-hidden="true"></i>${precioHtml}</div>
-    <div><i class="ri-checkbox-circle-line" aria-hidden="true"></i>${t("mis-reservas.confirmada")}</div>
+    <div><i class="bi bi-currency-euro" aria-hidden="true"></i>${precioHtml}</div>
+    <div><i class="bi bi-check-circle" aria-hidden="true"></i>${t("mis-reservas.confirmada")}</div>
   `;
   const msgEmail = document.getElementById("msgEmail");
   const btnMail = document.getElementById("btnEnviarEmail");
@@ -1221,7 +1221,7 @@ function mostrarExito(reservas) {
   }
   if (btnMail) {
     btnMail.disabled = false;
-    btnMail.innerHTML = `<i class="ri-mail-send-line" aria-hidden="true"></i><span>${t("reservar.enviarEmail")}</span>`;
+    btnMail.innerHTML = `<i class="bi bi-envelope-check" aria-hidden="true"></i><span>${t("reservar.enviarEmail")}</span>`;
     btnMail.dataset.enviado = "";
   }
   let emailLocal = "";
@@ -1319,7 +1319,7 @@ async function guardarEmail() {
     msg.innerText = t("reservar.emailGuardado");
     btn.dataset.enviado = "1";
     btn.disabled = true;
-    btn.innerHTML = `<i class="ri-check-line" aria-hidden="true"></i><span>${t("reservar.emailGuardadoBtn")}</span>`;
+    btn.innerHTML = `<i class="bi bi-check-lg" aria-hidden="true"></i><span>${t("reservar.emailGuardadoBtn")}</span>`;
     input.disabled = true;
   } catch (err) {
     console.error(err);
@@ -1558,9 +1558,9 @@ function dibujarMisReservas(data) {
           const entidad =
             g.nombre_entidad || (g.cliente && g.cliente !== data.nombre);
           const entidadChip = entidad
-            ? `<span class="chip chip-entidad"><i class="ri-group-line" aria-hidden="true"></i>${esc(g.nombre_entidad || g.cliente)}</span>`
+            ? `<span class="chip chip-entidad"><i class="bi bi-people" aria-hidden="true"></i>${esc(g.nombre_entidad || g.cliente)}</span>`
             : "";
-          const confirmada = `<span class="badge-confirmada"><i class="ri-check-line" aria-hidden="true"></i>${t("mis-reservas.confirmada")}</span>`;
+          const confirmada = `<span class="badge-confirmada"><i class="bi bi-check-lg" aria-hidden="true"></i>${t("mis-reservas.confirmada")}</span>`;
           let fechaTxt = esc(fechaWeb(g.fecha));
           let acciones = "";
           if (g.repeticion) {
@@ -1572,22 +1572,22 @@ function dibujarMisReservas(data) {
               if (fechas[i] >= hoy && (idx < 0 || fechas[i] < fechas[idx]))
                 idx = i;
             }
-            const repetir = `<button type="button" class="btn-add gray" data-repetir="${esc(g.id)}" data-fecha="${esc(g.fecha)}" data-hora="${esc(g.hora)}" data-dur="${esc(g.duracion)}" data-pista="${esc(g.pista)}"><i class="ri-repeat-line" aria-hidden="true"></i>${t("mis-reservas.repetir")}</button>`;
-            fechaTxt = `<span class="repetir-fechas-txt"><i class="ri-repeat-line repetir-icon"></i> ${t("mis-reservas.todos")} ${fechas.length} semanas</span>`;
+            const repetir = `<button type="button" class="btn-add gray" data-repetir="${esc(g.id)}" data-fecha="${esc(g.fecha)}" data-hora="${esc(g.hora)}" data-dur="${esc(g.duracion)}" data-pista="${esc(g.pista)}"><i class="bi bi-repeat" aria-hidden="true"></i>${t("mis-reservas.repetir")}</button>`;
+            fechaTxt = `<span class="repetir-fechas-txt"><i class="bi bi-repeat repetir-icon"></i> ${t("mis-reservas.todos")} ${fechas.length} semanas</span>`;
             acciones =
               idx >= 0
-                ? `<div class="cl-res-acciones"><button type="button" class="btn-add danger" data-cancelar="${esc(ids[idx])}"><i class="ri-delete-bin-line" aria-hidden="true"></i>${t("mis-reservas.cancelar")} (${esc(fechaWeb(fechas[idx]))})</button>${repetir}</div><p class="cl-hint">${t("mis-reservas.recurrente", { n: fechas.length })}</p>`
+                ? `<div class="cl-res-acciones"><button type="button" class="btn-add danger" data-cancelar="${esc(ids[idx])}"><i class="bi bi-trash3" aria-hidden="true"></i>${t("mis-reservas.cancelar")} (${esc(fechaWeb(fechas[idx]))})</button>${repetir}</div><p class="cl-hint">${t("mis-reservas.recurrente", { n: fechas.length })}</p>`
                 : `<div class="cl-res-acciones">${repetir}</div><p class="cl-hint">${t("mis-reservas.recurrente", { n: fechas.length })}</p>`;
           } else {
-            const repetir = `<button type="button" class="btn-add gray" data-repetir="${esc(g.id)}" data-fecha="${esc(g.fecha)}" data-hora="${esc(g.hora)}" data-dur="${esc(g.duracion)}" data-pista="${esc(g.pista)}"><i class="ri-repeat-line" aria-hidden="true"></i>${t("mis-reservas.repetir")}</button>`;
+            const repetir = `<button type="button" class="btn-add gray" data-repetir="${esc(g.id)}" data-fecha="${esc(g.fecha)}" data-hora="${esc(g.hora)}" data-dur="${esc(g.duracion)}" data-pista="${esc(g.pista)}"><i class="bi bi-repeat" aria-hidden="true"></i>${t("mis-reservas.repetir")}</button>`;
             const modificar = g.motivo
               ? ""
-              : `<button type="button" class="btn-add gray" data-modificar="${esc(g.id)}"><i class="ri-edit-line" aria-hidden="true"></i>${t("mis-reservas.modificar")}</button>`;
+              : `<button type="button" class="btn-add gray" data-modificar="${esc(g.id)}"><i class="bi bi-pencil-square" aria-hidden="true"></i>${t("mis-reservas.modificar")}</button>`;
             acciones = g.motivo
               ? `<p class="cl-hint" style="margin-bottom:8px">${esc(motivoTexto(g.motivo))}</p><div class="cl-res-acciones">${repetir}</div>`
-              : `<div class="cl-res-acciones"><button type="button" class="btn-add danger" data-cancelar="${esc(g.id)}"><i class="ri-delete-bin-line" aria-hidden="true"></i>${t("mis-reservas.cancelar")}</button>${modificar}${repetir}</div>`;
+              : `<div class="cl-res-acciones"><button type="button" class="btn-add danger" data-cancelar="${esc(g.id)}"><i class="bi bi-trash3" aria-hidden="true"></i>${t("mis-reservas.cancelar")}</button>${modificar}${repetir}</div>`;
           }
-          return `<article class="cl-res"><div class="cl-res-top"><b>${fechaTxt}</b><div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">${entidadChip} ${tipoChip} ${confirmada}</div></div><div class="cl-res-info"><span><i class="ri-time-line" aria-hidden="true"></i>${esc(g.hora)} – ${fin}</span><span><i class="ri-map-pin-line" aria-hidden="true"></i>${esc(g.pista)}</span><span><i class="ri-money-euro-circle-line" aria-hidden="true"></i>${eur(g.precio)}</span></div>${acciones}</article>`;
+          return `<article class="cl-res"><div class="cl-res-top"><b>${fechaTxt}</b><div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">${entidadChip} ${tipoChip} ${confirmada}</div></div><div class="cl-res-info"><span><i class="bi bi-clock" aria-hidden="true"></i>${esc(g.hora)} – ${fin}</span><span><i class="bi bi-geo-alt" aria-hidden="true"></i>${esc(g.pista)}</span><span><i class="bi bi-currency-euro" aria-hidden="true"></i>${eur(g.precio)}</span></div>${acciones}</article>`;
         })
         .join("")
     : `<p class="cl-empty">${t("mis-reservas.vacio")}</p>`;
@@ -2434,7 +2434,7 @@ function renderFidelizacion(data) {
   const hola = document.getElementById("fidHola");
   if (hola) {
     const nombre = data.nombre || (cuenta && cuenta.nombre) || "";
-    hola.innerHTML = `<i class="ri-user-line" aria-hidden="true"></i>${t("mis-reservas.hola", { nombre: `<b>${esc(nombre)}</b>` })}`;
+    hola.innerHTML = `<i class="bi bi-person" aria-hidden="true"></i>${t("mis-reservas.hola", { nombre: `<b>${esc(nombre)}</b>` })}`;
   }
 
   const pts = Number(data.puntos) || 0;
@@ -2474,15 +2474,15 @@ function renderFidelizacion(data) {
       const dias = Number(data.dias_restantes);
       if (dias <= 0) {
         aviso.classList.add("danger");
-        aviso.innerHTML = `<i class="ri-alarm-warning-line" aria-hidden="true"></i><span>${t("fid.caduca.hoy", { fecha: esc(f) })}</span>`;
+        aviso.innerHTML = `<i class="bi bi-exclamation-triangle" aria-hidden="true"></i><span>${t("fid.caduca.hoy", { fecha: esc(f) })}</span>`;
       } else if (dias <= 4) {
         aviso.classList.add("warn");
-        aviso.innerHTML = `<i class="ri-time-line" aria-hidden="true"></i><span>${t("fid.caduca.urgente", { fecha: esc(f), dias: esc(dias) })}</span>`;
+        aviso.innerHTML = `<i class="bi bi-clock" aria-hidden="true"></i><span>${t("fid.caduca.urgente", { fecha: esc(f), dias: esc(dias) })}</span>`;
       } else {
-        aviso.innerHTML = `<i class="ri-calendar-check-line" aria-hidden="true"></i><span>${t("fid.caduca.ok", { fecha: esc(f), dias: esc(dias) })}</span>`;
+        aviso.innerHTML = `<i class="bi bi-calendar-check" aria-hidden="true"></i><span>${t("fid.caduca.ok", { fecha: esc(f), dias: esc(dias) })}</span>`;
       }
     } else {
-      aviso.innerHTML = `<i class="ri-information-line" aria-hidden="true"></i><span>${esc(t("fid.caduca.sinSaldo"))}</span>`;
+      aviso.innerHTML = `<i class="bi bi-info-circle" aria-hidden="true"></i><span>${esc(t("fid.caduca.sinSaldo"))}</span>`;
     }
   }
 
@@ -2585,7 +2585,7 @@ function renderCuponesFid() {
       const copiarBtn =
         estado === "activo"
           ? `<button type="button" class="btn-add gray" data-fid-copiar="${esc(c.codigo)}">
-               <i class="ri-file-copy-line" aria-hidden="true"></i>
+               <i class="bi bi-clipboard" aria-hidden="true"></i>
                <span>${esc(t("fid.cupones.copiar"))}</span>
              </button>`
           : "";
@@ -2634,7 +2634,7 @@ async function abrirSobreFid() {
         const ptsG = Number(res.puntos_ganados) || 30;
         resBox.className = "fid-resultado rebote";
         resBox.innerHTML = `
-          <h4><i class="ri-loop-right-line" aria-hidden="true"></i> ${esc(t("fid.res.rebote", { n: ptsG }))}</h4>
+          <h4><i class="bi bi-arrow-clockwise" aria-hidden="true"></i> ${esc(t("fid.res.rebote", { n: ptsG }))}</h4>
           <p class="fid-res-premio">+${esc(ptsG)} pts</p>
           <p>${esc(t("fid.res.rebote.desc", { n: ptsG }))}</p>`;
       } else {
@@ -2644,13 +2644,13 @@ async function abrirSobreFid() {
         const desc = en && pr.descripcion_en ? pr.descripcion_en : pr.descripcion || cup.premio_descripcion;
         resBox.className = "fid-resultado";
         resBox.innerHTML = `
-          <h4><i class="ri-gift-2-line" aria-hidden="true"></i> ${esc(t("fid.res.cupon"))}</h4>
+          <h4><i class="bi bi-gift" aria-hidden="true"></i> ${esc(t("fid.res.cupon"))}</h4>
           <div class="fid-res-premio">${esc(nom || "")}</div>
           ${desc ? `<p class="cl-hint">${esc(desc)}</p>` : ""}
           <div class="fid-code-pill">
             <span>${esc(cup.codigo || "")}</span>
             <button type="button" class="btn-add gray" data-fid-copiar="${esc(cup.codigo || "")}" aria-label="${esc(t("fid.cupones.copiar"))}">
-              <i class="ri-file-copy-line" aria-hidden="true"></i>
+              <i class="bi bi-clipboard" aria-hidden="true"></i>
             </button>
           </div>
           <p class="cl-hint">${esc(t("fid.res.validoHasta", { fecha: fechaCorta(cup.caduca_at) }))}</p>`;

@@ -845,7 +845,7 @@ async function cargarMisFichajes() {
       const esEntrada = f.tipo === "Entrada";
       return `<tr>
 <td><b>${esc(fmt(f.created_at))}</b></td>
-<td><span class="badge-fichaje ${esEntrada ? "in" : "out"}">${esEntrada ? '<i class="ri-login-box-line" aria-hidden="true"></i>Entrada' : '<i class="ri-logout-box-line" aria-hidden="true"></i>Salida'}</span></td>
+<td><span class="badge-fichaje ${esEntrada ? "in" : "out"}">${esEntrada ? '<i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>Entrada' : '<i class="bi bi-box-arrow-right" aria-hidden="true"></i>Salida'}</span></td>
 <td><b>${esc(f.empleado)}</b></td>
 </tr>`;
     })

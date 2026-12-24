@@ -1,6 +1,6 @@
 /* © Geopadel · Todos los derechos reservados. Queda prohibida la reproducción total o parcial sin autorización. */
 const CLI_MAX_FILAS = 30;
-const CLI_SPIN = '<i class="ri-loader-4-line ri-spin" aria-hidden="true"></i>';
+const CLI_SPIN = '<i class="bi bi-arrow-repeat bi-spin" aria-hidden="true"></i>';
 let cliFiltrados = [];
 let cliBloqueados = new Set();
 const cliNorm = (s) => String(s || "").trim();
@@ -92,7 +92,7 @@ async function dibujarClientesAjustes() {
       No hay clientes con ese nombre o teléfono.
       ${
         puedeCrear
-          ? `<br><button type="button" class="btn-add blue" id="btnCrearCliente" data-tel="${esc(telDigits)}" style="margin-top:12px"><i class="ri-user-add-line" aria-hidden="true"></i>Crear cliente con teléfono ${esc(telDigits)}</button>`
+          ? `<br><button type="button" class="btn-add blue" id="btnCrearCliente" data-tel="${esc(telDigits)}" style="margin-top:12px"><i class="bi bi-person-plus" aria-hidden="true"></i>Crear cliente con teléfono ${esc(telDigits)}</button>`
           : ""
       }
     </td></tr>`;
@@ -116,21 +116,21 @@ async function dibujarClientesAjustes() {
         : ' disabled title="El cliente no tiene teléfono"';
       const soloJefa = esJefa();
       const estadoBloq = estaBloqueado
-        ? '<br><span style="color:var(--red);font-weight:800;font-size:11px"><i class="ri-forbid-line" aria-hidden="true"></i> BLOQUEADO</span>'
+        ? '<br><span style="color:var(--red);font-weight:800;font-size:11px"><i class="bi bi-slash-circle" aria-hidden="true"></i> BLOQUEADO</span>'
         : "";
       const deudaHtml =
         deuda > 0
           ? `<b style="color:${debeDemasiado ? "var(--red)" : "var(--orange-text)"};font-weight:800">${eur(deuda)}</b>${debeDemasiado ? '<br><small style="color:var(--red);font-weight:700;font-size:10px">NO PUEDE RESERVAR</small>' : ""}`
           : '<span style="color:var(--muted)">—</span>';
       return `<tr><td><b>${esc(c.nombre)}</b>${estadoBloq}</td><td>${tel}</td><td>${deudaHtml}</td><td class="esc-acciones">
-${soloJefa ? `<button type="button" class="btn-add gray" data-cli="reset" data-i="${i}"${sinTel}><i class="ri-key-2-line" aria-hidden="true"></i>Restablecer código</button>` : ""}
-<button type="button" class="btn-add blue" data-cli="habilitar" data-i="${i}"${sinTel}><i class="ri-global-line" aria-hidden="true"></i>Habilitar acceso web</button>
+${soloJefa ? `<button type="button" class="btn-add gray" data-cli="reset" data-i="${i}"${sinTel}><i class="bi bi-key" aria-hidden="true"></i>Restablecer código</button>` : ""}
+<button type="button" class="btn-add blue" data-cli="habilitar" data-i="${i}"${sinTel}><i class="bi bi-globe2" aria-hidden="true"></i>Habilitar acceso web</button>
 ${
   estaBloqueado
-    ? `<button type="button" class="btn-add gray" data-cli="desbloquear" data-i="${i}"${sinTel}><i class="ri-lock-unlock-line" aria-hidden="true"></i>Desbloquear</button>`
-    : `<button type="button" class="btn-add danger" data-cli="bloquear" data-i="${i}"${sinTel}><i class="ri-forbid-line" aria-hidden="true"></i>Bloquear</button>`
+    ? `<button type="button" class="btn-add gray" data-cli="desbloquear" data-i="${i}"${sinTel}><i class="bi bi-unlock" aria-hidden="true"></i>Desbloquear</button>`
+    : `<button type="button" class="btn-add danger" data-cli="bloquear" data-i="${i}"${sinTel}><i class="bi bi-slash-circle" aria-hidden="true"></i>Bloquear</button>`
 }
-${soloJefa ? `<button type="button" class="btn-add danger" data-cli="borrar" data-i="${i}"><i class="ri-user-unfollow-line" aria-hidden="true"></i>Borrar datos (RGPD)</button>` : ""}
+${soloJefa ? `<button type="button" class="btn-add danger" data-cli="borrar" data-i="${i}"><i class="bi bi-person-x" aria-hidden="true"></i>Borrar datos (RGPD)</button>` : ""}
 </td></tr>`;
     })
     .join("");
@@ -405,7 +405,7 @@ function dibujarBloqueosPersistentes(lista) {
     .map((b) => {
       const sinFicha = !b.tiene_ficha;
       const fichaTxt = sinFicha
-        ? '<br><span style="color:var(--orange-text);font-weight:800;font-size:10px"><i class="ri-user-unfollow-line" aria-hidden="true"></i> SIN FICHA (RGPD)</span>'
+        ? '<br><span style="color:var(--orange-text);font-weight:800;font-size:10px"><i class="bi bi-person-x" aria-hidden="true"></i> SIN FICHA (RGPD)</span>'
         : b.cliente_nombre
           ? `<br><small style="color:var(--muted);font-weight:600">${esc(b.cliente_nombre)}</small>`
           : "";
@@ -415,7 +415,7 @@ function dibujarBloqueosPersistentes(lista) {
 <td>${esc(b.bloqueado_por || "—")}</td>
 <td>${esc(fechaCorta(b.bloqueado_at))}</td>
 <td>${esc(fechaCorta(b.expira_at))}</td>
-<td><button type="button" class="btn-add gray" data-bloqueo-tel="${esc(b.telefono_norm)}"><i class="ri-lock-unlock-line" aria-hidden="true"></i>Desbloquear</button></td>
+<td><button type="button" class="btn-add gray" data-bloqueo-tel="${esc(b.telefono_norm)}"><i class="bi bi-unlock" aria-hidden="true"></i>Desbloquear</button></td>
 </tr>`;
     })
     .join("");
@@ -559,7 +559,7 @@ async function buscarCuponFid() {
     });
     if (error) throw error;
     if (!data || !data.ok || !data.cupon) {
-      cont.innerHTML = `<div class="fid-cup-box err"><i class="ri-error-warning-line" aria-hidden="true"></i> ${esc(fidTextoErrorPanel(data))}</div>`;
+      cont.innerHTML = `<div class="fid-cup-box err"><i class="bi bi-exclamation-circle" aria-hidden="true"></i> ${esc(fidTextoErrorPanel(data))}</div>`;
       return;
     }
     fidCuponActual = data.cupon;
@@ -609,7 +609,7 @@ function renderCuponFidPanel(c) {
     </div>
     ${
       es3x2 && estado === "activo"
-        ? '<p class="fid-cup-warn"><i class="ri-alert-line" aria-hidden="true"></i> Promoción 3x2: verifica manualmente las 3 reservas en menos de 3 semanas (mín. 1/semana) y misma franja antes de marcarlo como canjeado.</p>'
+        ? '<p class="fid-cup-warn"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> Promoción 3x2: verifica manualmente las 3 reservas en menos de 3 semanas (mín. 1/semana) y misma franja antes de marcarlo como canjeado.</p>'
         : ""
     }
     ${
@@ -617,7 +617,7 @@ function renderCuponFidPanel(c) {
         ? `<div class="fid-canje-form">
              <input type="text" id="fidCanjeNotas" class="toolbar-input" maxlength="200" placeholder="Notas opcionales (ej. pista / turno / comprobación 3x2)" />
              <button type="button" class="btn-add" id="btnFidCanjear">
-               <i class="ri-check-double-line" aria-hidden="true"></i>Marcar como canjeado
+               <i class="bi bi-check2-all" aria-hidden="true"></i>Marcar como canjeado
              </button>
            </div>`
         : ""

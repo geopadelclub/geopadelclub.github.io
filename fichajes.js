@@ -254,7 +254,7 @@ function fxDibujar(e) {
     { t: 0, o: 0, e: 0, i: 0, n: 0 },
   );
   $("fxContenido").innerHTML =
-    `<div class="card"><div class="kpi-row"><div class="kpi ef"><span>Horas trabajadas</span><h2>${esc(minToTimeStr(t.t))} h</h2></div><div class="kpi"><span>Ordinarias</span><h2>${esc(minToTimeStr(t.o))} h</h2></div><div class="kpi ta"><span>Exceso sobre jornada</span><h2>${esc(minToTimeStr(t.e))} h</h2></div><div class="kpi"><span>Días trabajados</span><h2>${t.n}</h2></div><div class="kpi"><span>Incidencias</span><h2 class="${t.i ? "limp-ko" : ""}">${t.i}</h2></div></div></div><div class="card"><h3><i class="ri-calendar-2-line" aria-hidden="true"></i>Resumen por mes</h3>${fxTabla(FX_CAB_MES, fxFilasMes(e.meses), "tabla-productos", "Sin fichajes en este periodo")}<p class="limp-leyenda" style="margin-top:12px">Los meses solo suman los días incluidos en el periodo elegido.</p></div><div class="card"><h3><i class="ri-list-check-2" aria-hidden="true"></i>Detalle por día</h3>${fxTabla(FX_CAB_DIA, fxFilasDia(e.dias, !0), "tabla-productos", "Sin fichajes en este periodo")}<p class="limp-leyenda" style="margin-top:12px">Horas netas = suma de cada tramo Entrada→Salida. Las pausas son el tiempo entre una Salida y la siguiente Entrada del mismo día y no se cuentan como trabajadas. «Jornada del día» sale del contrato de cada trabajador (minutos reales del horario de cada día según el contrato; los días de libranza tienen jornada 0). «Exceso s/ jornada» = horas que superan esa jornada; que sean horas extraordinarias legalmente depende del convenio y del contrato. ${e.sinContrato.length ? `<b>*</b> Sin contrato indicado (${esc(e.sinContrato.map(fxNombre).join(", "))}): no se puede calcular el exceso hasta que lo indiquen.` : ""} Una incidencia es una Entrada sin Salida (o al revés): conviene revisarla.</p></div>`;
+    `<div class="card"><div class="kpi-row"><div class="kpi ef"><span>Horas trabajadas</span><h2>${esc(minToTimeStr(t.t))} h</h2></div><div class="kpi"><span>Ordinarias</span><h2>${esc(minToTimeStr(t.o))} h</h2></div><div class="kpi ta"><span>Exceso sobre jornada</span><h2>${esc(minToTimeStr(t.e))} h</h2></div><div class="kpi"><span>Días trabajados</span><h2>${t.n}</h2></div><div class="kpi"><span>Incidencias</span><h2 class="${t.i ? "limp-ko" : ""}">${t.i}</h2></div></div></div><div class="card"><h3><i class="bi bi-calendar3" aria-hidden="true"></i>Resumen por mes</h3>${fxTabla(FX_CAB_MES, fxFilasMes(e.meses), "tabla-productos", "Sin fichajes en este periodo")}<p class="limp-leyenda" style="margin-top:12px">Los meses solo suman los días incluidos en el periodo elegido.</p></div><div class="card"><h3><i class="bi bi-list-check" aria-hidden="true"></i>Detalle por día</h3>${fxTabla(FX_CAB_DIA, fxFilasDia(e.dias, !0), "tabla-productos", "Sin fichajes en este periodo")}<p class="limp-leyenda" style="margin-top:12px">Horas netas = suma de cada tramo Entrada→Salida. Las pausas son el tiempo entre una Salida y la siguiente Entrada del mismo día y no se cuentan como trabajadas. «Jornada del día» sale del contrato de cada trabajador (minutos reales del horario de cada día según el contrato; los días de libranza tienen jornada 0). «Exceso s/ jornada» = horas que superan esa jornada; que sean horas extraordinarias legalmente depende del convenio y del contrato. ${e.sinContrato.length ? `<b>*</b> Sin contrato indicado (${esc(e.sinContrato.map(fxNombre).join(", "))}): no se puede calcular el exceso hasta que lo indiquen.` : ""} Una incidencia es una Entrada sin Salida (o al revés): conviene revisarla.</p></div>`;
 }
 async function fxCargarContratos(e) {
   const t = {};
@@ -299,7 +299,7 @@ async function fxGenerar() {
   setBusy(
     t,
     !0,
-    '<i class="ri-loader-4-line ri-spin" aria-hidden="true"></i>Calculando...',
+    '<i class="bi bi-arrow-repeat bi-spin" aria-hidden="true"></i>Calculando...',
   );
   e.innerText = "";
   try {
@@ -522,7 +522,7 @@ async function fxAbrirSubsanacion() {
         <div class="modal-card-double small">
           <div class="modal-header-bar">
             <h4><span class="gp-modal-brand">GEOPADEL</span> · <span id="subFichTitulo">Subsanar incidencia de fichaje</span></h4>
-            <button type="button" class="modal-close" id="btnCerrarSubFich" aria-label="Cerrar"><i class="ri-close-line" aria-hidden="true"></i></button>
+            <button type="button" class="modal-close" id="btnCerrarSubFich" aria-label="Cerrar"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
           </div>
           <div class="modal-single-body">
             <p class="limp-leyenda">Registra una entrada o salida omitida sin modificar ni borrar los fichajes anteriores. Quedará marcada como <b>subsanada</b> y auditada en el historial.</p>
@@ -547,7 +547,7 @@ async function fxAbrirSubsanacion() {
             <div id="msgSubFich" class="msg-inline" aria-live="polite"></div>
           </div>
           <div class="modal-footer-bar">
-            <button type="button" id="btnGuardarSubFich" class="btn-add blue"><i class="ri-check-line" aria-hidden="true"></i>Registrar subsanación</button>
+            <button type="button" id="btnGuardarSubFich" class="btn-add blue"><i class="bi bi-check-lg" aria-hidden="true"></i>Registrar subsanación</button>
             <button type="button" id="btnCancelarSubFich" class="btn-add gray">Cancelar</button>
           </div>
         </div>

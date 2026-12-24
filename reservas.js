@@ -9,7 +9,7 @@ function resetBtnGuardar() {
   if (!btn) return;
   btn.disabled = false;
   btn.innerHTML =
-    '<i class="ri-save-line" aria-hidden="true"></i>Guardar reserva';
+    '<i class="bi bi-save" aria-hidden="true"></i>Guardar reserva';
   delete btn.dataset.txt;
   _guardandoReserva = false;
 }
@@ -309,34 +309,34 @@ function renderizarCuadrantePlaytomic(reservas) {
           `Reserva de ${r.cliente}, pista ${pista}, de ${r.horaInicio} a ${minToTimeStr(iniMin + dur)}. ${tieneNota ? "Tiene nota." : ""}`,
         );
         const badge = totalPagado
-          ? `<div class="badge-pagado"><i class="ri-check-line" aria-hidden="true"></i>Pagado</div>`
+          ? `<div class="badge-pagado"><i class="bi bi-check-lg" aria-hidden="true"></i>Pagado</div>`
           : pagados > 0
             ? `<div class="badge-parcial">Parcial ${pagados}/${nJug}</div>`
             : `<div class="badge-sin-pagar">Sin pagar</div>`;
         let dots = '<div class="pagos-dots-container">';
         for (let i = 0; i < nJug; i++) {
           const ok = esPagadoIdx(i);
-          dots += `<span class="pago-dot ${ok ? "pagado" : "pendiente"}">${ok ? '<i class="ri-check-line" aria-hidden="true"></i>' : '<i class="ri-close-line" aria-hidden="true"></i>'}</span>`;
+          dots += `<span class="pago-dot ${ok ? "pagado" : "pendiente"}">${ok ? '<i class="bi bi-check-lg" aria-hidden="true"></i>' : '<i class="bi bi-x-lg" aria-hidden="true"></i>'}</span>`;
         }
         dots += "</div>";
 
         const iconoOrigen = r.esHappyHour
-          ? '<i class="ri-sun-line" aria-hidden="true" style="color:#eab308;" title="Reserva con Happy Hour"></i>'
+          ? '<i class="bi bi-sun" aria-hidden="true" style="color:#eab308;" title="Reserva con Happy Hour"></i>'
           : r.origen === "web"
-            ? '<i class="ri-global-line" aria-hidden="true" title="Reserva hecha desde la web"></i>'
+            ? '<i class="bi bi-globe2" aria-hidden="true" title="Reserva hecha desde la web"></i>'
             : "";
 
         const tieneDeuda = tieneDeudaPendiente(r.telefono);
         const iconoDeuda = tieneDeuda
-          ? '<span class="badge-deuda-reserva" title="Atención: cliente con deuda pendiente"><i class="ri-error-warning-line" aria-hidden="true"></i> Deuda</span>'
+          ? '<span class="badge-deuda-reserva" title="Atención: cliente con deuda pendiente"><i class="bi bi-exclamation-circle" aria-hidden="true"></i> Deuda</span>'
           : "";
 
         card.innerHTML = `
 <div class="resize-handle resize-top" data-resize="top"></div>
 <div class="reserva-top">${badge}${iconoDeuda}${dots}</div>
-<div class="reserva-title">${iconoOrigen}${r.serie ? '<i class="ri-repeat-line" aria-hidden="true"></i>' : ""}${esc(r.nombreEntidad ? r.nombreEntidad : r.cliente)}</div>
+<div class="reserva-title">${iconoOrigen}${r.serie ? '<i class="bi bi-repeat" aria-hidden="true"></i>' : ""}${esc(r.nombreEntidad ? r.nombreEntidad : r.cliente)}</div>
 ${tieneNota && heightPx >= 150 ? `<div class="reserva-nota-txt">${esc(r.notas)}</div>` : ""}
-<div class="reserva-time"><span>${esc(r.horaInicio)} - ${minToTimeStr(iniMin + dur)}</span>${tieneNota ? '<span class="nota-flag"><i class="ri-sticky-note-fill" aria-hidden="true"></i>Nota</span>' : ""}</div>
+<div class="reserva-time"><span>${esc(r.horaInicio)} - ${minToTimeStr(iniMin + dur)}</span>${tieneNota ? '<span class="nota-flag"><i class="bi bi-sticky-fill" aria-hidden="true"></i>Nota</span>' : ""}</div>
 <div class="resize-handle resize-bottom" data-resize="bottom"></div>`;
         card.title = `${r.cliente} · ${r.horaInicio}-${minToTimeStr(iniMin + dur)}${tieneNota ? "\nNota: " + r.notas : ""}`;
         colPista.appendChild(card);
@@ -361,7 +361,7 @@ ${tieneNota && heightPx >= 150 ? `<div class="reserva-nota-txt">${esc(r.notas)}<
         );
         card.title = b.motivo || "Pista bloqueada";
         card.innerHTML = `
-<div class="reserva-top"><div class="badge-bloqueo"><i class="ri-lock-line" aria-hidden="true"></i>Bloqueada</div></div>
+<div class="reserva-top"><div class="badge-bloqueo"><i class="bi bi-lock" aria-hidden="true"></i>Bloqueada</div></div>
 <div class="reserva-title">${esc(b.motivo || "No disponible")}</div>
 <div class="reserva-time"><span>${esc(String(b.hora_inicio).slice(0, 5))} - ${esc(String(b.hora_fin).slice(0, 5))}</span></div>`;
         colPista.appendChild(card);
@@ -980,7 +980,7 @@ async function aplicarCambiosSerie({
   setBusy(
     btn,
     true,
-    '<i class="ri-loader-4-line ri-spin" aria-hidden="true"></i>Aplicando...',
+    '<i class="bi bi-arrow-repeat bi-spin" aria-hidden="true"></i>Aplicando...',
   );
   try {
     const { data, error } = await supabaseClient.rpc("aplicar_cambio_serie", {
@@ -1489,12 +1489,12 @@ function actualizarVistasJugadoresSplit() {
     cardJ.innerHTML = `
 <div>
 <div class="jugador-info-title">Jugador ${j}</div>
-<div class="jugador-info-sub">${pagado ? `<i class="ri-check-line" aria-hidden="true"></i>Pagado (${metodo})` : '<i class="ri-time-line" aria-hidden="true"></i>Pendiente'} · ${eur(precioUnitario)}</div>
+<div class="jugador-info-sub">${pagado ? `<i class="bi bi-check-lg" aria-hidden="true"></i>Pagado (${metodo})` : '<i class="bi bi-clock" aria-hidden="true"></i>Pendiente'} · ${eur(precioUnitario)}</div>
 </div>
 <div class="jugador-actions">
-<button type="button" ${dis} data-j="${j}" data-m="Efectivo" class="btn-pay-toggle btn-pay-efectivo" aria-label="Pagar en efectivo"><i class="ri-money-euro-circle-line" aria-hidden="true"></i></button>
-<button type="button" ${dis} data-j="${j}" data-m="Tarjeta" class="btn-pay-toggle btn-pay-tarjeta" aria-label="Pagar con tarjeta"><i class="ri-bank-card-line" aria-hidden="true"></i></button>
-${pagado ? `<button type="button" ${dis} data-j="${j}" data-m="0" class="btn-pay-toggle btn-pay-reset" aria-label="Quitar pago"><i class="ri-close-line" aria-hidden="true"></i></button>` : ""}
+<button type="button" ${dis} data-j="${j}" data-m="Efectivo" class="btn-pay-toggle btn-pay-efectivo" aria-label="Pagar en efectivo"><i class="bi bi-currency-euro" aria-hidden="true"></i></button>
+<button type="button" ${dis} data-j="${j}" data-m="Tarjeta" class="btn-pay-toggle btn-pay-tarjeta" aria-label="Pagar con tarjeta"><i class="bi bi-credit-card" aria-hidden="true"></i></button>
+${pagado ? `<button type="button" ${dis} data-j="${j}" data-m="0" class="btn-pay-toggle btn-pay-reset" aria-label="Quitar pago"><i class="bi bi-x-lg" aria-hidden="true"></i></button>` : ""}
 </div>`;
     container.appendChild(cardJ);
   }
@@ -1508,13 +1508,13 @@ ${pagado ? `<button type="button" ${dis} data-j="${j}" data-m="0" class="btn-pay
   if (pagados >= nJug) {
     badge.className = "badge-pagado";
     badge.innerHTML =
-      '<i class="ri-checkbox-circle-line" aria-hidden="true"></i>Totalmente pagado';
+      '<i class="bi bi-check-circle" aria-hidden="true"></i>Totalmente pagado';
   } else if (pagados > 0) {
     badge.className = "badge-parcial";
     badge.innerText = `Pendiente (${pagados}/${nJug} pagados)`;
   } else {
     badge.className = "badge-sin-pagar";
-    badge.innerHTML = `<i class="ri-error-warning-line" aria-hidden="true"></i>Sin pagar (0/${nJug})`;
+    badge.innerHTML = `<i class="bi bi-exclamation-circle" aria-hidden="true"></i>Sin pagar (0/${nJug})`;
   }
 }
 
@@ -1836,7 +1836,7 @@ async function confirmarGuardarReserva() {
   setBusy(
     btn,
     true,
-    '<i class="ri-loader-4-line ri-spin" aria-hidden="true"></i>Guardando...',
+    '<i class="bi bi-arrow-repeat bi-spin" aria-hidden="true"></i>Guardando...',
   );
   try {
     const tipoPagoSeleccionado = document.querySelector(
@@ -2466,10 +2466,10 @@ function valorBonito(v) {
 
 function iconoAccion(a) {
   if (a === "INSERT")
-    return '<i class="ri-add-circle-line" aria-hidden="true"></i>';
+    return '<i class="bi bi-plus-circle" aria-hidden="true"></i>';
   if (a === "DELETE")
-    return '<i class="ri-delete-bin-line" aria-hidden="true"></i>';
-  return '<i class="ri-edit-line" aria-hidden="true"></i>';
+    return '<i class="bi bi-trash3" aria-hidden="true"></i>';
+  return '<i class="bi bi-pencil-square" aria-hidden="true"></i>';
 }
 
 function textoAccion(a) {
@@ -2657,8 +2657,8 @@ async function cargarListaEspera() {
         x.duracion,
       );
       const botonAvisar = hayHueco
-        ? `<button type="button" class="btn-add gray" data-espera-avisar="${esc(x.id)}"><i class="ri-whatsapp-line" aria-hidden="true"></i>Avisar (WhatsApp)</button>`
-        : `<button type="button" class="btn-add gray btn-sin-hueco" aria-disabled="true" title="No hay pista libre en ese día, hora y duración"><i class="ri-whatsapp-line" aria-hidden="true"></i>Sin hueco</button>`;
+        ? `<button type="button" class="btn-add gray" data-espera-avisar="${esc(x.id)}"><i class="bi bi-whatsapp" aria-hidden="true"></i>Avisar (WhatsApp)</button>`
+        : `<button type="button" class="btn-add gray btn-sin-hueco" aria-disabled="true" title="No hay pista libre en ese día, hora y duración"><i class="bi bi-whatsapp" aria-hidden="true"></i>Sin hueco</button>`;
       return `
         <tr>
             <td><b>${esc(fmtF(x.fecha))}</b></td>
@@ -2667,7 +2667,7 @@ async function cargarListaEspera() {
             <td><a href="tel:${esc(x.telefono)}" style="color:var(--blue);font-weight:700">${esc(x.telefono)}</a>${botonCopiarTel(x.telefono)}</td>
             <td>
                 ${botonAvisar}
-                <button type="button" class="btn-add danger" data-espera-borrar="${esc(x.id)}"><i class="ri-delete-bin-line" aria-hidden="true"></i>Quitar</button>
+                <button type="button" class="btn-add danger" data-espera-borrar="${esc(x.id)}"><i class="bi bi-trash3" aria-hidden="true"></i>Quitar</button>
             </td>
         </tr>
     `;
@@ -2760,7 +2760,7 @@ async function anadirEsperaManual(e) {
   setBusy(
     btn,
     true,
-    '<i class="ri-loader-4-line ri-spin" aria-hidden="true"></i>Añadiendo...',
+    '<i class="bi bi-arrow-repeat bi-spin" aria-hidden="true"></i>Añadiendo...',
   );
   try {
     const horaNorm = hora.length === 5 ? hora + ":00" : hora;
@@ -2900,7 +2900,7 @@ function dibujarBloqueos() {
 <td><b>${esc(b.pista)}</b></td>
 <td>${esc(String(b.hora_inicio).slice(0, 5))} – ${esc(String(b.hora_fin).slice(0, 5))}</td>
 <td>${esc(b.motivo || "—")}</td>
-<td><button type="button" class="btn-del-prod" data-bloqueo-del="${esc(b.id)}" aria-label="Desbloquear"><i class="ri-lock-unlock-line" aria-hidden="true"></i></button></td>
+<td><button type="button" class="btn-del-prod" data-bloqueo-del="${esc(b.id)}" aria-label="Desbloquear"><i class="bi bi-unlock" aria-hidden="true"></i></button></td>
 </tr>`,
     )
     .join("");
@@ -2922,7 +2922,7 @@ async function crearBloqueo() {
   setBusy(
     btn,
     true,
-    '<i class="ri-loader-4-line ri-spin" aria-hidden="true"></i>Comprobando...',
+    '<i class="bi bi-arrow-repeat bi-spin" aria-hidden="true"></i>Comprobando...',
   );
 
   try {
@@ -2989,7 +2989,7 @@ async function crearBloqueo() {
         setBusy(
           btn,
           true,
-          '<i class="ri-loader-4-line ri-spin" aria-hidden="true"></i>Guardando...',
+          '<i class="bi bi-arrow-repeat bi-spin" aria-hidden="true"></i>Guardando...',
         );
       }
     }
@@ -3141,7 +3141,7 @@ async function generarPlantillasManana() {
   setBusy(
     btn,
     true,
-    '<i class="ri-loader-4-line ri-spin" aria-hidden="true"></i>Generando...',
+    '<i class="bi bi-arrow-repeat bi-spin" aria-hidden="true"></i>Generando...',
   );
   cont.innerHTML =
     '<p class="limp-leyenda">Cargando disponibilidad de mañana...</p>';
@@ -3203,10 +3203,10 @@ async function generarPlantillasManana() {
     cont.innerHTML = `
       <div style="margin-bottom:16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
         <button type="button" class="btn-add blue" id="btnCopiarTodasPlantillas">
-          <i class="ri-file-copy-line" aria-hidden="true"></i>Copiar todas (${plantillas.length})
+          <i class="bi bi-clipboard" aria-hidden="true"></i>Copiar todas (${plantillas.length})
         </button>
         <button type="button" class="btn-add" id="btnModoEnvio" style="background:var(--ok-btn)">
-          <i class="ri-send-plane-line" aria-hidden="true"></i>Modo envío paso a paso
+          <i class="bi bi-send" aria-hidden="true"></i>Modo envío paso a paso
         </button>
         <span style="font-size:12px;color:var(--muted);font-weight:700">
           ${plantillas.length} ${plantillas.length === 1 ? "plantilla generada" : "plantillas generadas"}
@@ -3227,7 +3227,7 @@ async function generarPlantillasManana() {
             </div>
             <pre style="margin:0;font-family:'Courier New',monospace;font-size:14px;white-space:pre-wrap;line-height:1.6;color:var(--text)">${esc(p.texto)}</pre>
             <button type="button" class="btn-add blue" style="margin-top:10px;font-size:12px;padding:6px 12px" data-copiar-plantilla="${idx}">
-              <i class="ri-file-copy-line" aria-hidden="true"></i>Copiar
+              <i class="bi bi-clipboard" aria-hidden="true"></i>Copiar
             </button>
           </div>
         `,
@@ -3291,11 +3291,11 @@ function abrirModoEnvioPlantillas(plantillas) {
     card.innerHTML = `
       <div style="background:var(--header-bg);padding:16px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border)">
         <div style="display:flex;align-items:center;gap:8px;color:var(--on-header);font-weight:800">
-          <i class="ri-whatsapp-line" style="font-size:22px;color:#25d366"></i>
+          <i class="bi bi-whatsapp" style="font-size:22px;color:#25d366"></i>
           <span>Envío paso a paso</span>
         </div>
         <button type="button" id="envioCerrar" style="background:var(--surface-3);border:none;width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:16px;color:var(--heading)">
-          <i class="ri-close-line"></i>
+          <i class="bi bi-x-lg"></i>
         </button>
       </div>
 
@@ -3316,7 +3316,7 @@ function abrirModoEnvioPlantillas(plantillas) {
       <div style="padding:12px 20px;overflow-y:auto;flex:1">
         <pre style="margin:0;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:16px;font-family:'Courier New',monospace;font-size:15px;white-space:pre-wrap;line-height:1.6;color:var(--text)">${esc(p.texto)}</pre>
         <p style="font-size:12px;color:var(--muted);font-weight:600;margin:12px 0 0;line-height:1.5">
-          <i class="ri-information-line"></i>
+          <i class="bi bi-info-circle"></i>
           1. Pulsa "Copiar".<br>
           2. Abre WhatsApp en tu grupo y pega el mensaje (Ctrl+V).<br>
           3. Envía. Vuelve aquí y pulsa "Siguiente".
@@ -3325,7 +3325,7 @@ function abrirModoEnvioPlantillas(plantillas) {
 
       <div style="padding:14px 20px;border-top:1px solid var(--border);background:var(--surface-3);display:flex;gap:8px;flex-wrap:wrap">
         <button type="button" id="envioCopiar" style="flex:1;min-width:130px;padding:12px;border:none;border-radius:10px;background:var(--blue-btn);color:#fff;font-weight:800;font-size:14px;cursor:pointer">
-          <i class="ri-file-copy-line"></i> Copiar${esUltima ? " y terminar" : " y siguiente"}
+          <i class="bi bi-clipboard"></i> Copiar${esUltima ? " y terminar" : " y siguiente"}
         </button>
         <button type="button" id="envioSaltar" style="flex:0 0 auto;padding:12px 14px;border:none;border-radius:10px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-weight:700;font-size:13px;cursor:pointer">
           ${esUltima ? "Cerrar" : "Saltar"}
@@ -3413,7 +3413,7 @@ if ($("btnRefrescarReservas")) {
     const btn = $("btnRefrescarReservas");
     const icon = btn.querySelector("i");
 
-    if (icon) icon.classList.add("ri-spin");
+    if (icon) icon.classList.add("bi-spin");
     btn.disabled = true;
 
     try {
@@ -3427,7 +3427,7 @@ if ($("btnRefrescarReservas")) {
       console.error(e);
       toast("Error al recargar", "err");
     } finally {
-      if (icon) icon.classList.remove("ri-spin");
+      if (icon) icon.classList.remove("bi-spin");
       btn.disabled = false;
     }
   });

@@ -64,9 +64,9 @@ function dibujarResumen() {
 
   let p = "";
   if (d > 0)
-    p += `<div class="res-alerta res-alerta-warn"><i class="ri-brush-line" aria-hidden="true"></i><div><b>${d} ${d === 1 ? "limpieza pendiente" : "limpiezas pendientes"}</b><p>Hay pistas sin limpiar en las últimas 2 semanas.</p></div><button type="button" class="btn-add" data-ir="limpieza">Ir a Limpieza</button></div>`;
+    p += `<div class="res-alerta res-alerta-warn"><i class="bi bi-brush" aria-hidden="true"></i><div><b>${d} ${d === 1 ? "limpieza pendiente" : "limpiezas pendientes"}</b><p>Hay pistas sin limpiar en las últimas 2 semanas.</p></div><button type="button" class="btn-add" data-ir="limpieza">Ir a Limpieza</button></div>`;
   if (l > 0)
-    p += `<div class="res-alerta"><i class="ri-wallet-3-line" aria-hidden="true"></i><div><b>${eur(l)} en deudas pendientes</b><p>${s.length} ${s.length === 1 ? "cliente" : "clientes"} con pagos pendientes.</p></div><button type="button" class="btn-add" data-ir="deudas">Ir a Deudas</button></div>`;
+    p += `<div class="res-alerta"><i class="bi bi-wallet2" aria-hidden="true"></i><div><b>${eur(l)} en deudas pendientes</b><p>${s.length} ${s.length === 1 ? "cliente" : "clientes"} con pagos pendientes.</p></div><button type="button" class="btn-add" data-ir="deudas">Ir a Deudas</button></div>`;
   let m;
   if (a.length)
     m = a
@@ -76,14 +76,14 @@ function dibujarResumen() {
           n = timeToMin(e.horaInicio),
           r = minToTimeStr(n + t),
           a =
-            '<span class="badge-confirmada"><i class="ri-check-line" aria-hidden="true"></i>Confirmada</span>';
+            '<span class="badge-confirmada"><i class="bi bi-check-lg" aria-hidden="true"></i>Confirmada</span>';
         return `<li class="res-agenda-item"><div class="res-agenda-hora"><b>${esc(e.horaInicio)}</b><small>${esc(r)}</small></div><div class="res-agenda-info"><b>${esc(e.pista)}</b><span>${esc(e.cliente)}</span></div><div class="res-agenda-estado">${a}</div></li>`;
       })
       .join("");
   else m = '<li class="res-agenda-vacia">No hay más reservas para hoy.</li>';
 
   const esT = typeof esTrabajador === "function" && esTrabajador();
-  const kpiIngresos = `<div class="res-kpi res-kpi-green"><span><i class="ri-money-euro-circle-line" aria-hidden="true"></i>Ingresos hoy</span><h3>${eur(r.totalGeneral)}</h3><small>${eur(r.totalEfectivo)} efectivo · ${eur(r.totalTarjeta)} tarjeta</small></div>`;
+  const kpiIngresos = `<div class="res-kpi res-kpi-green"><span><i class="bi bi-currency-euro" aria-hidden="true"></i>Ingresos hoy</span><h3>${eur(r.totalGeneral)}</h3><small>${eur(r.totalEfectivo)} efectivo · ${eur(r.totalTarjeta)} tarjeta</small></div>`;
 
   let kpis;
   if (esT) {
@@ -102,9 +102,9 @@ function dibujarResumen() {
             day: "2-digit",
             month: "short",
           });
-      kpiFichaje = `<div class="res-kpi res-kpi-amber"><span><i class="ri-time-line" aria-hidden="true"></i>Último fichaje</span><h3>${esc(ultimoFichaje.tipo)} ${esc(hora)}</h3><small>${esc(fechaTxt)}</small></div>`;
+      kpiFichaje = `<div class="res-kpi res-kpi-amber"><span><i class="bi bi-clock" aria-hidden="true"></i>Último fichaje</span><h3>${esc(ultimoFichaje.tipo)} ${esc(hora)}</h3><small>${esc(fechaTxt)}</small></div>`;
     } else {
-      kpiFichaje = `<div class="res-kpi res-kpi-amber"><span><i class="ri-time-line" aria-hidden="true"></i>Último fichaje</span><h3>—</h3><small>Sin fichajes registrados</small></div>`;
+      kpiFichaje = `<div class="res-kpi res-kpi-amber"><span><i class="bi bi-clock" aria-hidden="true"></i>Último fichaje</span><h3>—</h3><small>Sin fichajes registrados</small></div>`;
     }
     kpis = kpiFichaje + kpiIngresos;
   } else {
@@ -112,10 +112,10 @@ function dibujarResumen() {
   }
 
   const btnFicharOCaja = esT
-    ? '<button type="button" class="res-accion" data-ir="fichajes"><i class="ri-time-line" aria-hidden="true"></i><span>Fichar</span></button>'
-    : '<button type="button" class="res-accion" data-ir="caja"><i class="ri-lock-line" aria-hidden="true"></i><span>Cerrar caja</span></button>';
+    ? '<button type="button" class="res-accion" data-ir="fichajes"><i class="bi bi-clock" aria-hidden="true"></i><span>Fichar</span></button>'
+    : '<button type="button" class="res-accion" data-ir="caja"><i class="bi bi-lock" aria-hidden="true"></i><span>Cerrar caja</span></button>';
 
-  e.innerHTML = `<div class="res-kpis">${kpis}<div class="res-kpi res-kpi-red"><span><i class="ri-wallet-3-line" aria-hidden="true"></i>Deudas pendientes</span><h3>${eur(l)}</h3><small>${s.length} ${s.length === 1 ? "cliente" : "clientes"}</small></div><div class="res-kpi res-kpi-amber"><span><i class="ri-brush-line" aria-hidden="true"></i>Limpiezas</span><h3>${c.length}</h3><small>${d === 0 ? "Todo al día" : `${d} ${d === 1 ? "tarea pendiente" : "tareas pendientes"}`}</small></div></div>${p ? `<div class="res-alertas">${p}</div>` : ""}<div class="res-acciones"><h3><i class="ri-flashlight-line" aria-hidden="true"></i>Acciones rápidas</h3><div class="res-acciones-grid"><button type="button" class="res-accion" data-ir="nueva-reserva"><i class="ri-add-line" aria-hidden="true"></i><span>Nueva reserva</span></button><button type="button" class="res-accion" data-ir="tienda"><i class="ri-goblet-line" aria-hidden="true"></i><span>Abrir bar</span></button>${btnFicharOCaja}<a href="guia.html" target="_blank" rel="noopener" class="res-accion"><i class="ri-book-open-line" aria-hidden="true"></i><span>Ver guía</span></a></div></div><div class="res-agenda"><h3><i class="ri-list-ordered" aria-hidden="true"></i>Próximas reservas</h3><ul class="res-agenda-lista">${m}</ul></div>`;
+  e.innerHTML = `<div class="res-kpis">${kpis}<div class="res-kpi res-kpi-red"><span><i class="bi bi-wallet2" aria-hidden="true"></i>Deudas pendientes</span><h3>${eur(l)}</h3><small>${s.length} ${s.length === 1 ? "cliente" : "clientes"}</small></div><div class="res-kpi res-kpi-amber"><span><i class="bi bi-brush" aria-hidden="true"></i>Limpiezas</span><h3>${c.length}</h3><small>${d === 0 ? "Todo al día" : `${d} ${d === 1 ? "tarea pendiente" : "tareas pendientes"}`}</small></div></div>${p ? `<div class="res-alertas">${p}</div>` : ""}<div class="res-acciones"><h3><i class="bi bi-lightning-charge" aria-hidden="true"></i>Acciones rápidas</h3><div class="res-acciones-grid"><button type="button" class="res-accion" data-ir="nueva-reserva"><i class="bi bi-plus-lg" aria-hidden="true"></i><span>Nueva reserva</span></button><button type="button" class="res-accion" data-ir="tienda"><i class="bi bi-cup-straw" aria-hidden="true"></i><span>Abrir bar</span></button>${btnFicharOCaja}<a href="guia.html" target="_blank" rel="noopener" class="res-accion"><i class="bi bi-book" aria-hidden="true"></i><span>Ver guía</span></a></div></div><div class="res-agenda"><h3><i class="bi bi-list-ol" aria-hidden="true"></i>Próximas reservas</h3><ul class="res-agenda-lista">${m}</ul></div>`;
 }
 document.addEventListener("click", (e) => {
   const t = e.target.closest("[data-ir]");
@@ -133,7 +133,7 @@ async function recargarResumen() {
   const htmlOrig = btn.innerHTML;
   btn.disabled = true;
   btn.innerHTML =
-    '<i class="ri-refresh-line ri-spin" aria-hidden="true"></i>Recargando...';
+    '<i class="bi bi-arrow-clockwise bi-spin" aria-hidden="true"></i>Recargando...';
   try {
     await cargarDatosGlobales();
     await entrarResumen();

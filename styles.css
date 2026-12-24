@@ -1141,21 +1141,25 @@ dialog.modal-overlay::backdrop {
   display: block;
 }
 
-[class^="ri-"],
-[class*=" ri-"] {
+.bi,
+[class^="bi-"],
+[class*=" bi-"] {
   line-height: 1;
   vertical-align: -0.12em;
 }
 
-i[class^="ri-"],
-i[class*=" ri-"] {
+i.bi,
+i[class^="bi-"],
+i[class*=" bi-"] {
   margin-right: 0.35em;
 }
 
-button i[class^="ri-"],
-button i[class*=" ri-"],
-[role="button"] i[class^="ri-"],
-[role="button"] i[class*=" ri-"],
+button i.bi,
+button i[class^="bi-"],
+button i[class*=" bi-"],
+[role="button"] i.bi,
+[role="button"] i[class^="bi-"],
+[role="button"] i[class*=" bi-"],
 .theme-toggle i,
 .modal-close i,
 .ni i,
@@ -1196,7 +1200,8 @@ button i[class*=" ri-"],
   flex-shrink: 0;
 }
 
-.ri-spin {
+.bi-spin {
+  display: inline-block;
   animation: gp-spin 1s linear infinite;
 }
 

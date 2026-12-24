@@ -45,10 +45,10 @@ function dibujarArticulos() {
     .map((a, i) => {
       const foto = a.foto_path
         ? `<img class="esc-thumb" src="${esc(urlFoto(a.foto_path))}" alt="" loading="lazy" width="64" height="64">`
-        : '<span class="esc-thumb esc-sin"><i class="ri-image-line" aria-hidden="true"></i></span>';
+        : '<span class="esc-thumb esc-sin"><i class="bi bi-card-image" aria-hidden="true"></i></span>';
       const estado = a.visible
-        ? '<span class="badge-deuda ok"><i class="ri-eye-line" aria-hidden="true"></i>Visible</span>'
-        : '<span class="badge-deuda pend"><i class="ri-eye-off-line" aria-hidden="true"></i>Oculto</span>';
+        ? '<span class="badge-deuda ok"><i class="bi bi-eye" aria-hidden="true"></i>Visible</span>'
+        : '<span class="badge-deuda pend"><i class="bi bi-eye-slash" aria-hidden="true"></i>Oculto</span>';
       const desc = a.descripcion
         ? `<small class="esc-desc">${esc(a.descripcion)}</small>`
         : "";
@@ -58,11 +58,11 @@ function dibujarArticulos() {
 <td><b>${eur(a.precio)}</b></td>
 <td>${estado}</td>
 <td class="esc-acciones">
-<button type="button" class="btn-add gray" data-esc="subir" data-id="${esc(a.id)}" aria-label="Subir posición" ${i === 0 ? "disabled" : ""}><i class="ri-arrow-up-line" aria-hidden="true"></i></button>
-<button type="button" class="btn-add gray" data-esc="bajar" data-id="${esc(a.id)}" aria-label="Bajar posición" ${i === articulos.length - 1 ? "disabled" : ""}><i class="ri-arrow-down-line" aria-hidden="true"></i></button>
-<button type="button" class="btn-add blue" data-esc="editar" data-id="${esc(a.id)}"><i class="ri-edit-line" aria-hidden="true"></i>Editar</button>
-<button type="button" class="btn-add gray" data-esc="visible" data-id="${esc(a.id)}"><i class="${a.visible ? "ri-eye-off-line" : "ri-eye-line"}" aria-hidden="true"></i>${a.visible ? "Ocultar" : "Mostrar"}</button>
-<button type="button" class="btn-add danger" data-esc="eliminar" data-id="${esc(a.id)}"><i class="ri-delete-bin-line" aria-hidden="true"></i>Eliminar</button>
+<button type="button" class="btn-add gray" data-esc="subir" data-id="${esc(a.id)}" aria-label="Subir posición" ${i === 0 ? "disabled" : ""}><i class="bi bi-arrow-up" aria-hidden="true"></i></button>
+<button type="button" class="btn-add gray" data-esc="bajar" data-id="${esc(a.id)}" aria-label="Bajar posición" ${i === articulos.length - 1 ? "disabled" : ""}><i class="bi bi-arrow-down" aria-hidden="true"></i></button>
+<button type="button" class="btn-add blue" data-esc="editar" data-id="${esc(a.id)}"><i class="bi bi-pencil-square" aria-hidden="true"></i>Editar</button>
+<button type="button" class="btn-add gray" data-esc="visible" data-id="${esc(a.id)}"><i class="${a.visible ? "bi bi-eye-slash" : "bi bi-eye"}" aria-hidden="true"></i>${a.visible ? "Ocultar" : "Mostrar"}</button>
+<button type="button" class="btn-add danger" data-esc="eliminar" data-id="${esc(a.id)}"><i class="bi bi-trash3" aria-hidden="true"></i>Eliminar</button>
 </td></tr>`;
     })
     .join("");
@@ -137,7 +137,7 @@ function ponerPreview(src) {
     $("btnArtQuitarFoto").hidden = false;
   } else {
     box.innerHTML =
-      '<span><i class="ri-image-add-line" aria-hidden="true"></i>Sin foto</span>';
+      '<span><i class="bi bi-image" aria-hidden="true"></i>Sin foto</span>';
     $("btnArtQuitarFoto").hidden = true;
   }
 }
@@ -222,7 +222,7 @@ async function guardarArticulo() {
   setBusy(
     btn,
     true,
-    '<i class="ri-loader-4-line ri-spin" aria-hidden="true"></i>Guardando...',
+    '<i class="bi bi-arrow-repeat bi-spin" aria-hidden="true"></i>Guardando...',
   );
   let subido = null;
   try {

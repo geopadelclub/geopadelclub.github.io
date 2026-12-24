@@ -142,7 +142,7 @@ function agregarLineaFactura(e = "", t = 1, n = 0) {
   const i = document.createElement("div");
   i.className = "fac-linea";
   i.dataset.linea = "1";
-  i.innerHTML = `<label>Concepto<input class="fac-concepto" type="text" maxlength="160" value="${esc(e)}"></label><label>Cantidad<input class="fac-cantidad" type="number" inputmode="decimal" min="0.01" step="0.01" value="${esc(t)}"></label><label>Precio IVA inc.<input class="fac-precio" type="number" inputmode="decimal" min="0" step="0.01" value="${esc(n)}"></label><div class="fac-linea-total"><span>Total</span><b>0,00 €</b></div><button type="button" class="btn-add danger" data-fac-quitar aria-label="Quitar línea"><i class="ri-close-line" aria-hidden="true"></i></button>`;
+  i.innerHTML = `<label>Concepto<input class="fac-concepto" type="text" maxlength="160" value="${esc(e)}"></label><label>Cantidad<input class="fac-cantidad" type="number" inputmode="decimal" min="0.01" step="0.01" value="${esc(t)}"></label><label>Precio IVA inc.<input class="fac-precio" type="number" inputmode="decimal" min="0" step="0.01" value="${esc(n)}"></label><div class="fac-linea-total"><span>Total</span><b>0,00 €</b></div><button type="button" class="btn-add danger" data-fac-quitar aria-label="Quitar línea"><i class="bi bi-x-lg" aria-hidden="true"></i></button>`;
   r.appendChild(i);
   actualizarTotalesFactura();
 }
@@ -628,8 +628,8 @@ function actualizarEstadoImpresora() {
     if (!el) return;
     el.className = "imp-badge " + (ok ? "imp-ok" : "imp-ko");
     el.innerHTML = ok
-      ? '<i class="ri-usb-line" aria-hidden="true"></i>USB conectada'
-      : '<i class="ri-usb-off-line" aria-hidden="true"></i>USB desconectada';
+      ? '<i class="bi bi-usb-plug" aria-hidden="true"></i>USB conectada'
+      : '<i class="bi bi-slash-circle" aria-hidden="true"></i>USB desconectada';
   });
 }
 async function conectarImpresoraUSB(silencioso = false) {
@@ -1003,7 +1003,7 @@ async function guardarClienteActualComoHabitual() {
   setBusy(
     btn,
     true,
-    '<i class="ri-loader-4-line ri-spin" aria-hidden="true"></i>Guardando...',
+    '<i class="bi bi-arrow-repeat bi-spin" aria-hidden="true"></i>Guardando...',
   );
   try {
     const { data, error } = await supabaseClient.rpc(

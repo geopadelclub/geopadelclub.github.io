@@ -86,20 +86,20 @@ function dibujarDeudas() {
       const hora = String(d.hora || "").slice(0, 5);
       let estado = "";
       if (res) {
-        estado = `<span class="badge-deuda ok"><i class="ri-check-line" aria-hidden="true"></i>Resuelta</span>${d.resuelta_por ? `<small style="display:block;color:var(--muted);font-weight:600;margin-top:3px">${esc(d.resuelta_por)} · ${esc(fmtFechaHora(d.resuelta_at))}</small>` : ""}`;
+        estado = `<span class="badge-deuda ok"><i class="bi bi-check-lg" aria-hidden="true"></i>Resuelta</span>${d.resuelta_por ? `<small style="display:block;color:var(--muted);font-weight:600;margin-top:3px">${esc(d.resuelta_por)} · ${esc(fmtFechaHora(d.resuelta_at))}</small>` : ""}`;
       } else if (anu) {
-        estado = `<span class="badge-deuda anu"><i class="ri-close-line" aria-hidden="true"></i>Anulada</span>${d.anulada_por ? `<small style="display:block;color:var(--muted);font-weight:600;margin-top:3px">${esc(d.anulada_por)} · ${esc(fmtFechaHora(d.anulada_at))}</small>` : ""}`;
+        estado = `<span class="badge-deuda anu"><i class="bi bi-x-lg" aria-hidden="true"></i>Anulada</span>${d.anulada_por ? `<small style="display:block;color:var(--muted);font-weight:600;margin-top:3px">${esc(d.anulada_por)} · ${esc(fmtFechaHora(d.anulada_at))}</small>` : ""}`;
       } else {
         estado =
-          '<span class="badge-deuda pend"><i class="ri-time-line" aria-hidden="true"></i>Pendiente</span>';
+          '<span class="badge-deuda pend"><i class="bi bi-clock" aria-hidden="true"></i>Pendiente</span>';
       }
       let acciones = "";
       if (res || anu) {
-        acciones = `<button type="button" class="btn-add gray" data-act="reabrir" data-id="${esc(d.id)}"><i class="ri-arrow-go-back-line" aria-hidden="true"></i>Reabrir</button>`;
+        acciones = `<button type="button" class="btn-add gray" data-act="reabrir" data-id="${esc(d.id)}"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>Reabrir</button>`;
       } else {
         acciones =
-          `<button type="button" class="btn-add" data-act="resolver" data-id="${esc(d.id)}"><i class="ri-check-double-line" aria-hidden="true"></i>Resolver</button>` +
-          `<button type="button" class="btn-add danger" data-act="eliminar" data-id="${esc(d.id)}"><i class="ri-close-line" aria-hidden="true"></i>Anular</button>`;
+          `<button type="button" class="btn-add" data-act="resolver" data-id="${esc(d.id)}"><i class="bi bi-check2-all" aria-hidden="true"></i>Resolver</button>` +
+          `<button type="button" class="btn-add danger" data-act="eliminar" data-id="${esc(d.id)}"><i class="bi bi-x-lg" aria-hidden="true"></i>Anular</button>`;
       }
       return `<tr class="${res ? "deuda-resuelta" : ""}${anu ? " deuda-anulada" : ""}">
 <td><b>${esc(d.nombre)}</b></td>
@@ -137,7 +137,7 @@ async function anadirDeuda(e) {
   setBusy(
     btn,
     true,
-    '<i class="ri-loader-4-line ri-spin" aria-hidden="true"></i>Guardando...',
+    '<i class="bi bi-arrow-repeat bi-spin" aria-hidden="true"></i>Guardando...',
   );
   try {
     const { error } = await supabaseClient.from("deudas").insert({
@@ -350,7 +350,7 @@ function dibujarLimpieza() {
         .map(
           (l) => `<tr>
 <td>${esc(fmtFechaHora(l.fecha_hora))}</td><td><b>${esc(l.pista)}</b></td><td>${esc(l.tarea)}</td><td>${esc(l.empleado)}</td>
-<td><button type="button" class="btn-del-prod" data-id="${esc(l.id)}" aria-label="Eliminar registro"><i class="ri-delete-bin-line" aria-hidden="true"></i></button></td></tr>`,
+<td><button type="button" class="btn-del-prod" data-id="${esc(l.id)}" aria-label="Eliminar registro"><i class="bi bi-trash3" aria-hidden="true"></i></button></td></tr>`,
         )
         .join("")
     : '<tr><td colspan="5" class="tabla-empty">Aún no hay limpiezas registradas</td></tr>';
@@ -358,7 +358,7 @@ function dibujarLimpieza() {
     banner = $("avisoLimpiezaBanner");
   if (venc.length) {
     const n = venc.reduce((s, v) => s + v.items.length, 0);
-    banner.innerHTML = `<i class="ri-error-warning-line" aria-hidden="true"></i>${n} ${n === 1 ? "limpieza pendiente" : "limpiezas pendientes"} en ${venc.length} ${venc.length === 1 ? "pista" : "pistas"} (más de 2 semanas o sin registro). Revisa la tabla en rojo.`;
+    banner.innerHTML = `<i class="bi bi-exclamation-circle" aria-hidden="true"></i>${n} ${n === 1 ? "limpieza pendiente" : "limpiezas pendientes"} en ${venc.length} ${venc.length === 1 ? "pista" : "pistas"} (más de 2 semanas o sin registro). Revisa la tabla en rojo.`;
     banner.hidden = false;
   } else banner.hidden = true;
 }
@@ -412,7 +412,7 @@ async function registrarLimpieza(e) {
   setBusy(
     btn,
     true,
-    '<i class="ri-loader-4-line ri-spin" aria-hidden="true"></i>Guardando...',
+    '<i class="bi bi-arrow-repeat bi-spin" aria-hidden="true"></i>Guardando...',
   );
   try {
     const { error } = await supabaseClient.from("limpiezas").insert(filas);

@@ -114,8 +114,8 @@
 }
 
 .cl-step-done .cl-step-num::before {
-  content: "\eb7b";
-  font-family: remixicon;
+  content: "\f633";
+  font-family: "bootstrap-icons";
   font-size: 16px;
 }
 

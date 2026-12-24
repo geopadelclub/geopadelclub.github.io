@@ -119,7 +119,7 @@ async function exportarTabla(e, t) {
   setBusy(
     t,
     !0,
-    '<i class="ri-loader-4-line ri-spin" aria-hidden="true"></i>Exportando...',
+    '<i class="bi bi-arrow-repeat bi-spin" aria-hidden="true"></i>Exportando...',
   );
   try {
     const r = await obtenerTabla(e),
@@ -221,7 +221,7 @@ async function descargarCopiaCompleta() {
   setBusy(
     e,
     !0,
-    '<i class="ri-loader-4-line ri-spin" aria-hidden="true"></i>Preparando copia...',
+    '<i class="bi bi-arrow-repeat bi-spin" aria-hidden="true"></i>Preparando copia...',
   );
   try {
     for (const e of Object.keys(COPIA_TABLAS)) {

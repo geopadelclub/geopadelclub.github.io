@@ -29,7 +29,7 @@ function crearBotonDeshacer() {
   b.className = "btn-add gray btn-deshacer-ticket";
   b.hidden = true;
   b.innerHTML =
-    '<i class="ri-arrow-go-back-line" aria-hidden="true"></i>Deshacer último cambio';
+    '<i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>Deshacer último cambio';
 
   const target = box.querySelector(".ticket-total");
   if (target) target.after(b);
@@ -128,7 +128,7 @@ function renderTicketMesaActiva() {
       "aria-label",
       `Quitar ${cant > 1 ? "una unidad de " : ""}${g.item.nombre} (${eur(precioUnit)})`,
     );
-    li.innerHTML = `<span>${esc(g.item.nombre)}${cant > 1 ? ` <small class="ticket-cant">×${cant}</small>` : ""}</span> <span>${eur(precioUnit * cant)} <i class="ri-close-line" aria-hidden="true"></i></span>`;
+    li.innerHTML = `<span>${esc(g.item.nombre)}${cant > 1 ? ` <small class="ticket-cant">×${cant}</small>` : ""}</span> <span>${eur(precioUnit * cant)} <i class="bi bi-x-lg" aria-hidden="true"></i></span>`;
     list.appendChild(li);
   });
   $("ticketTotal").innerText = eur(totalItems(items));
@@ -287,9 +287,9 @@ function filtrarGestionCatalogo() {
 <td><b>${esc(p.nombre)}</b></td>
 <td><b>${eur(p.precio)}</b></td>
 <td>${esc(p.categoria)}</td>
-<td><span style="color:${p.estado === "Activo" ? "var(--green)" : "var(--orange-text)"};font-weight:800">${p.estado === "Activo" ? '<i class="ri-checkbox-circle-line" aria-hidden="true"></i>Activo' : '<i class="ri-pause-circle-line" aria-hidden="true"></i>Inactivo'}</span></td><td>
-<button type="button" class="btn-edit-prod" data-act="edit" data-id="${esc(p.id)}"><i class="ri-edit-line" aria-hidden="true"></i>Editar</button>
-<button type="button" class="btn-del-prod" data-act="del" data-id="${esc(p.id)}"><i class="ri-delete-bin-line" aria-hidden="true"></i>Eliminar</button>
+<td><span style="color:${p.estado === "Activo" ? "var(--green)" : "var(--orange-text)"};font-weight:800">${p.estado === "Activo" ? '<i class="bi bi-check-circle" aria-hidden="true"></i>Activo' : '<i class="bi bi-pause-circle" aria-hidden="true"></i>Inactivo'}</span></td><td>
+<button type="button" class="btn-edit-prod" data-act="edit" data-id="${esc(p.id)}"><i class="bi bi-pencil-square" aria-hidden="true"></i>Editar</button>
+<button type="button" class="btn-del-prod" data-act="del" data-id="${esc(p.id)}"><i class="bi bi-trash3" aria-hidden="true"></i>Eliminar</button>
 </td>
 </tr>`,
     )
@@ -341,7 +341,7 @@ async function guardarProductoModal() {
   setBusy(
     btn,
     true,
-    '<i class="ri-loader-4-line ri-spin" aria-hidden="true"></i>Guardando...',
+    '<i class="bi bi-arrow-repeat bi-spin" aria-hidden="true"></i>Guardando...',
   );
   try {
     const q = id
@@ -387,8 +387,8 @@ function elegirMetodoPago() {
           <p style="font-size:15px;font-weight:600;color:var(--text)">¿Con qué método se ha cobrado el justificante?</p>
         </div>
         <div class="modal-footer-bar">
-          <button type="button" class="btn-add" data-m="Efectivo"><i class="ri-money-euro-circle-line" aria-hidden="true"></i>Efectivo</button>
-          <button type="button" class="btn-add blue" data-m="Tarjeta"><i class="ri-bank-card-line" aria-hidden="true"></i>Tarjeta</button>
+          <button type="button" class="btn-add" data-m="Efectivo"><i class="bi bi-currency-euro" aria-hidden="true"></i>Efectivo</button>
+          <button type="button" class="btn-add blue" data-m="Tarjeta"><i class="bi bi-credit-card" aria-hidden="true"></i>Tarjeta</button>
           <button type="button" class="btn-add gray" data-m="">Cancelar</button>
         </div>
       </div>`;
@@ -443,7 +443,7 @@ async function emitirJustificanteTPV() {
   setBusy(
     btn,
     true,
-    '<i class="ri-loader-4-line ri-spin" aria-hidden="true"></i>Emitiendo...',
+    '<i class="bi bi-arrow-repeat bi-spin" aria-hidden="true"></i>Emitiendo...',
   );
   try {
     const { data, error } = await supabaseClient.rpc("gp_emitir_documento", {

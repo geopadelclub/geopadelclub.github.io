@@ -488,22 +488,22 @@
           const btns = [];
           if (esHueco && !esPasado) {
             btns.push(
-              `<button type="button" class="btn-turno-mini tomar" data-turno-tomar="${t.id}"><i class="ri-user-add-line" aria-hidden="true"></i>Apuntarme</button>`,
+              `<button type="button" class="btn-turno-mini tomar" data-turno-tomar="${t.id}"><i class="bi bi-person-plus" aria-hidden="true"></i>Apuntarme</button>`,
             );
           }
           if (esMio && !esPasado) {
             btns.push(
-              `<button type="button" class="btn-turno-mini" data-turno-pet="${t.id}"><i class="ri-arrow-left-right-line" aria-hidden="true"></i>Cambiar/Ceder</button>`,
+              `<button type="button" class="btn-turno-mini" data-turno-pet="${t.id}"><i class="bi bi-arrow-left-right" aria-hidden="true"></i>Cambiar/Ceder</button>`,
             );
           }
           if (puedeEditar) {
             btns.push(
-              `<button type="button" class="btn-turno-mini" data-turno-edit="${t.id}" title="Editar turno" aria-label="Editar turno"><i class="ri-edit-line" aria-hidden="true"></i></button>`,
+              `<button type="button" class="btn-turno-mini" data-turno-edit="${t.id}" title="Editar turno" aria-label="Editar turno"><i class="bi bi-pencil-square" aria-hidden="true"></i></button>`,
             );
           }
           if (puedeBorrar) {
             btns.push(
-              `<button type="button" class="btn-turno-mini danger" data-turno-del="${t.id}" title="Borrar turno" aria-label="Borrar turno"><i class="ri-delete-bin-line" aria-hidden="true"></i></button>`,
+              `<button type="button" class="btn-turno-mini danger" data-turno-del="${t.id}" title="Borrar turno" aria-label="Borrar turno"><i class="bi bi-trash3" aria-hidden="true"></i></button>`,
             );
           }
 
@@ -538,7 +538,7 @@
         .join("");
 
       const txtAdd = esJefa ? "Añadir turno" : "Añadir mi turno";
-      const btnAddDia = `<button type="button" class="turno-dia-add" data-turno-nuevo-fecha="${iso}" title="${txtAdd} el ${esc(fechaCorta(iso))}" aria-label="${txtAdd} el ${esc(fechaCorta(iso))}"><i class="ri-add-line" aria-hidden="true"></i></button>`;
+      const btnAddDia = `<button type="button" class="turno-dia-add" data-turno-nuevo-fecha="${iso}" title="${txtAdd} el ${esc(fechaCorta(iso))}" aria-label="${txtAdd} el ${esc(fechaCorta(iso))}"><i class="bi bi-plus-lg" aria-hidden="true"></i></button>`;
 
       celdas.push(`
         <div class="${clases.join(" ")}">

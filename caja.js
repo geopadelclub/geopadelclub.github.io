@@ -108,7 +108,7 @@ async function cerrarCajaHoy() {
   setBusy(
     btn,
     true,
-    '<i class="ri-loader-4-line ri-spin" aria-hidden="true"></i>Cerrando...',
+    '<i class="bi bi-arrow-repeat bi-spin" aria-hidden="true"></i>Cerrando...',
   );
   try {
     await cargarCajaHoy();
@@ -233,8 +233,8 @@ function dibujarCierresRango(cierres) {
 <td><b>${eur(d.total)}</b></td>
 <td>${dif(d.dif_efectivo)}</td>
 <td>${dif(d.dif_datafono)}</td>
-<td><i class="ri-lock-line" aria-hidden="true"></i>${esc(d.cerrado_por)}</td>
-<td>${adm ? `<button type="button" class="btn-add gray" data-reabrir="${esc(d.fecha)}"><i class="ri-lock-unlock-line" aria-hidden="true"></i>Reabrir</button>` : ""}</td>
+<td><i class="bi bi-lock" aria-hidden="true"></i>${esc(d.cerrado_por)}</td>
+<td>${adm ? `<button type="button" class="btn-add gray" data-reabrir="${esc(d.fecha)}"><i class="bi bi-unlock" aria-hidden="true"></i>Reabrir</button>` : ""}</td>
 </tr>`,
       )
       .join("") ||
@@ -363,7 +363,7 @@ async function imprimirInformeCaja() {
   setBusy(
     btn,
     true,
-    '<i class="ri-loader-4-line ri-spin" aria-hidden="true"></i>Preparando...',
+    '<i class="bi bi-arrow-repeat bi-spin" aria-hidden="true"></i>Preparando...',
   );
 
   try {
@@ -548,7 +548,7 @@ async function buscarVentaProducto() {
   setBusy(
     btn,
     true,
-    '<i class="ri-loader-4-line ri-spin" aria-hidden="true"></i>Buscando...',
+    '<i class="bi bi-arrow-repeat bi-spin" aria-hidden="true"></i>Buscando...',
   );
   cont.innerHTML = '<p class="limp-leyenda">Buscando...</p>';
 

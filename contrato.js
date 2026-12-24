@@ -70,7 +70,7 @@ function ctJornadaDeContrato(e, t) {
 }
 function ctResumenHtml(e) {
   if (!e)
-    return '<p class="limp-leyenda" style="color:var(--orange-text);font-weight:700"><i class="ri-error-warning-line" aria-hidden="true"></i>Aún no has indicado tu contrato. Se te pedirá al fichar por primera vez.</p>';
+    return '<p class="limp-leyenda" style="color:var(--orange-text);font-weight:700"><i class="bi bi-exclamation-circle" aria-hidden="true"></i>Aún no has indicado tu contrato. Se te pedirá al fichar por primera vez.</p>';
   const t = CT_DIAS.map(([t, n]) => {
       const r = (e.horario || {})[t];
       if (!r || !r.on)
@@ -270,7 +270,7 @@ async function guardarContrato() {
   setBusy(
     btn,
     !0,
-    '<i class="ri-loader-4-line ri-spin" aria-hidden="true"></i>Guardando...',
+    '<i class="bi bi-arrow-repeat bi-spin" aria-hidden="true"></i>Guardando...',
   );
   try {
     const usuarioActual = ctUsuario(),

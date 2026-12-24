@@ -163,8 +163,8 @@ function aplicarTema(e, t = !0) {
     .forEach((t) => {
       t.innerHTML =
         e === "dark"
-          ? '<i class="ri-sun-line" aria-hidden="true"></i>'
-          : '<i class="ri-moon-line" aria-hidden="true"></i>';
+          ? '<i class="bi bi-sun" aria-hidden="true"></i>'
+          : '<i class="bi bi-moon" aria-hidden="true"></i>';
       t.setAttribute(
         "aria-label",
         e === "dark" ? "Cambiar a modo claro" : "Cambiar a modo oscuro",
@@ -540,7 +540,7 @@ async function copiarTelefono(tel) {
 function botonCopiarTel(tel) {
   const t = String(tel || "").trim();
   if (!t) return "";
-  return `<button type="button" class="btn-copiar-tel" data-copiar-tel="${esc(t)}" aria-label="Copiar teléfono" title="Copiar ${esc(t)}"><i class="ri-file-copy-line" aria-hidden="true"></i></button>`;
+  return `<button type="button" class="btn-copiar-tel" data-copiar-tel="${esc(t)}" aria-label="Copiar teléfono" title="Copiar ${esc(t)}"><i class="bi bi-clipboard" aria-hidden="true"></i></button>`;
 }
 
 function aplicarEnterGuardar(dialogId, btnSelector) {
