@@ -8,16 +8,40 @@
   Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
 
 /*.css
-  Cache-Control: public, max-age=0, must-revalidate
-/*.js
-  Cache-Control: public, max-age=0, must-revalidate
+  Cache-Control: public, max-age=31536000, immutable
+/assets/bootstrap-icons/*.css
+  Cache-Control: public, max-age=31536000, immutable
+/assets/bootstrap-icons/fonts/*.woff2
+  Cache-Control: public, max-age=31536000, immutable
+/assets/supabase.min.js
+  Cache-Control: public, max-age=31536000, immutable
+/panel.bundle.js
+  Cache-Control: public, max-age=31536000, immutable
+/config.js
+  Cache-Control: public, max-age=31536000, immutable
+/utils.js
+  Cache-Control: public, max-age=31536000, immutable
+/acciones.js
+  Cache-Control: public, max-age=31536000, immutable
+/i18n.js
+  Cache-Control: public, max-age=31536000, immutable
+/menu.js
+  Cache-Control: public, max-age=31536000, immutable
+/landing.js
+  Cache-Control: public, max-age=31536000, immutable
+/cookies.js
+  Cache-Control: public, max-age=31536000, immutable
+/whatsapp-banner.js
+  Cache-Control: public, max-age=31536000, immutable
+/theme-init.js
+  Cache-Control: public, max-age=31536000, immutable
+/reservar.js
+  Cache-Control: public, max-age=31536000, immutable
+/tienda-publica.js
+  Cache-Control: public, max-age=31536000, immutable
 /*.webp
   Cache-Control: public, max-age=31536000, immutable
 /*.woff2
-  Cache-Control: public, max-age=31536000, immutable
-/assets/*
-  Cache-Control: public, max-age=0, must-revalidate
-/assets/*.woff2
   Cache-Control: public, max-age=31536000, immutable
 
 /*.html

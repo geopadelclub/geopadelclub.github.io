@@ -35,6 +35,79 @@ git ls-files -z '*.css' \
       echo "  ✓ $f"
     done
 
+echo "→ Generando panel.bundle.js..."
+PANEL_SCRIPTS=(
+  notificaciones.js modales.js core.js auth.js busqueda-global.js
+  datos.js reservas.js bar.js caja.js tarifas.js turnos.js
+  gestion.js copia-zip.js copia.js fichajes.js contrato.js
+  tienda.js facturas.js ajustes.js resumen.js
+)
+: > panel.bundle.js
+for s in "${PANEL_SCRIPTS[@]}"; do
+  if [[ ! -f "$s" ]]; then
+    echo "❌ Error: Falta $s para panel.bundle.js"
+    exit 1
+  fi
+  printf '\n;/*%s*/\n' "$s" >> panel.bundle.js
+  cat "$s" >> panel.bundle.js
+done
+"$BIN/terser" panel.bundle.js -o panel.bundle.js -c -m --comments false --preamble "$HEADER_JS"
+node -c panel.bundle.js || { echo "❌ Error de sintaxis en panel.bundle.js"; exit 1; }
+echo "  ✓ panel.bundle.js"
+
+echo "→ Reemplazando scripts del panel por panel.bundle.js y añadiendo hashes ?v= a CSS/JS..."
+node -e '
+const fs = require("fs");
+const crypto = require("crypto");
+
+const panelOnly = new Set([
+  "notificaciones.js","modales.js","core.js","auth.js","busqueda-global.js",
+  "datos.js","reservas.js","bar.js","caja.js","tarifas.js","turnos.js",
+  "gestion.js","copia-zip.js","copia.js","fichajes.js","contrato.js",
+  "tienda.js","facturas.js","ajustes.js","resumen.js"
+]);
+
+const hashCache = new Map();
+function fileHash(p) {
+  const clean = p.replace(/^\.\//, "");
+  if (hashCache.has(clean)) return hashCache.get(clean);
+  if (!fs.existsSync(clean) || !fs.statSync(clean).isFile()) return null;
+  const h = crypto.createHash("sha256").update(fs.readFileSync(clean)).digest("hex").slice(0, 8);
+  hashCache.set(clean, h);
+  return h;
+}
+
+const htmlFiles = fs.readdirSync(".").filter(f => f.endsWith(".html"));
+for (const f of htmlFiles) {
+  let html = fs.readFileSync(f, "utf8");
+
+  if (f === "panel.html") {
+    let inserted = false;
+    html = html.replace(/<script\s+defer\s+src="([^"]+)"><\/script>\s*/g, (full, src) => {
+      const clean = src.split("?")[0].replace(/^\.\//, "");
+      if (!panelOnly.has(clean)) return full;
+      if (!inserted) {
+        inserted = true;
+        return `<script defer src="panel.bundle.js"></script>\n    `;
+      }
+      return "";
+    });
+  }
+
+  // Append ?v=<hash> to local stylesheet href and script src (skip fonts/external/query already set)
+  html = html.replace(/(<(?:link[^>]+rel="stylesheet"[^>]*href|script[^>]+src)=")([^"?:]+\.(?:css|js))(")/gi, (full, pre, url, post) => {
+    if (/^(https?:|\/\/|data:)/i.test(url)) return full;
+    if (url.endsWith("sw.js")) return full;
+    const h = fileHash(url);
+    if (!h) return full;
+    return `${pre}${url}?v=${h}${post}`;
+  });
+
+  fs.writeFileSync(f, html, "utf8");
+  console.log("  ✓ versionado:", f);
+}
+'
+
 echo "→ Minificando HTML..."
 git ls-files -z '*.html' \
   | grep -zvE "$EXCLUDE_PATTERN" \

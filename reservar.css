@@ -628,15 +628,60 @@
 }
 
 .cl-hola {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
   margin: 4px 0 10px;
   color: var(--heading);
   font-size: 15px;
   font-weight: 600;
 }
 
+.cl-hola-txt {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+
 .cl-hola i {
   margin-right: 6px;
   color: var(--primary);
+}
+
+.cl-hola-salir {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 5px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.cl-hola-salir i {
+  margin-right: 0;
+  font-size: 13px;
+  color: currentColor;
+}
+
+.cl-hola-salir:hover {
+  color: var(--heading);
+  border-color: var(--heading);
+  background: var(--surface-2, rgba(0, 0, 0, 0.04));
+}
+
+.cl-hola-salir:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 
 .btn-submit i {
@@ -1275,6 +1320,12 @@
   color: #ffffff;
 }
 
+[data-theme="dark"] .cl-pista-btn.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+}
+
 .cl-pista-name {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1296,6 +1347,10 @@
 }
 
 .cl-pista-btn.active .cl-pista-check {
+  color: var(--gp-lime);
+}
+
+[data-theme="dark"] .cl-pista-btn.active .cl-pista-check {
   color: var(--on-primary);
 }
 
@@ -1678,4 +1733,267 @@
   color: var(--primary);
   white-space: nowrap;
 }
+
+/* ==================== SKELETON SESIÓN (MIS RESERVAS / PUNTOS) ==================== */
+html[data-sesion="1"] #cardMisLogin,
+html[data-sesion="1"] #cardPuntosLogin {
+  display: none !important;
+}
+
+html[data-sesion="1"] #cardMisSkeleton:not([data-ready="1"]),
+html[data-sesion="1"] #cardPuntosSkeleton:not([data-ready="1"]) {
+  display: block !important;
+}
+
+.gp-skel-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.gp-skel-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+.gp-skel {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--surface-3, #e6eef6);
+}
+
+.gp-skel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.55),
+    transparent
+  );
+  animation: gp-shimmer 1.15s infinite;
+}
+
+[data-theme="dark"] .gp-skel::after {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.08),
+    transparent
+  );
+}
+
+@keyframes gp-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.gp-skel-line {
+  height: 20px;
+}
+
+.gp-skel-w45 {
+  width: 45%;
+  min-width: 120px;
+}
+
+.gp-skel-btn-sm {
+  width: 72px;
+  height: 32px;
+  border-radius: 10px;
+}
+
+.gp-skel-item {
+  height: 92px;
+  border-radius: 16px;
+}
+
+.gp-skel-hero {
+  height: 68px;
+  width: 58%;
+  border-radius: 14px;
+}
+
+.gp-skel-bar {
+  height: 14px;
+  width: 100%;
+  border-radius: 999px;
+}
+
+.gp-skel-btn {
+  height: 48px;
+  width: 100%;
+  border-radius: 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gp-skel::after {
+    animation: none;
+  }
+}
+
+/* ==================== MEJORAS UX RESERVAS ==================== */
+.gp-brand-link {
+  text-decoration: none;
+}
+
+.gp-logo-square {
+  aspect-ratio: 1 / 1;
+}
+
+.reservar-header-tienda {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 12px;
+  color: var(--heading);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background 0.15s var(--ease-md),
+    color 0.15s var(--ease-md);
+}
+
+.reservar-header-tienda:hover {
+  background: var(--surface-3);
+  color: var(--primary);
+}
+
+@media (max-width: 520px) {
+  .reservar-header-tienda {
+    display: none;
+  }
+}
+
+.cl-pass-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.cl-pass-wrap input {
+  width: 100%;
+  padding-right: 46px;
+}
+
+.cl-pass-toggle {
+  position: absolute;
+  right: 3px;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    color 0.14s var(--ease-md),
+    background 0.14s var(--ease-md);
+}
+
+.cl-pass-toggle:hover {
+  color: var(--heading);
+  background: var(--surface-3);
+}
+
+.cl-pass-toggle:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+
+.cl-pass-toggle i {
+  margin-right: 0;
+}
+
+.cl-session-note {
+  margin-top: 14px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--muted);
+  text-align: center;
+}
+
+.cl-confirm-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+  padding: 10px 13px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--heading);
+}
+
+.cl-confirm-summary strong {
+  font-size: 15.5px;
+  font-weight: 900;
+  color: var(--primary);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-theme="dark"] .cl-confirm-summary strong {
+  color: var(--gp-lime);
+}
+
+.cl-btn-mt {
+  margin-top: 14px;
+}
+
+.cl-confirm-msg {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 10px;
+}
+
+.cl-confirm-input-box {
+  display: none;
+  margin-top: 12px;
+}
+
+.cl-confirm-input {
+  width: 100%;
+}
+
+.cl-slot-hh-tag {
+  font-size: 10px;
+  font-weight: 800;
+  display: block;
+  color: var(--orange-text);
+  margin-bottom: 2px;
+  text-transform: uppercase;
+}
+
+.cl-hint-mb {
+  margin-bottom: 8px;
+}
+
+.cl-res-badges {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+
 

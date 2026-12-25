@@ -82,8 +82,13 @@
       }
     </script>
     <link rel="manifest" href="manifest-reservar.webmanifest" />
-    <link rel="icon" type="image/webp" sizes="192x192" href="./geopadel.webp" />
+    <link rel="icon" type="image/webp" sizes="256x256" href="./geopadel.webp" />
     <link rel="apple-touch-icon" href="./geopadel.webp" />
+    <link
+      rel="preconnect"
+      href="https://gprpyxeamjmvmqtkjvtn.supabase.co"
+      crossorigin
+    />
     <script src="theme-init.js"></script>
     <link rel="stylesheet" href="assets/bootstrap-icons/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="styles.css" />
@@ -115,21 +120,25 @@
     <header class="app-header">
       <a
         href="/"
-        class="gp-brand"
+        class="gp-brand gp-brand-link"
         aria-label="Volver al inicio"
-        style="text-decoration: none"
       >
         <img
-          class="gp-logo"
-          src="./geopadel.webp"
+          class="gp-logo gp-logo-square"
+          src="./geopadel-128.webp"
           alt="Geopadel"
           draggable="false"
-          width="150"
-          height="150"
-          style="aspect-ratio: 1/1"
+          width="128"
+          height="128"
         />
       </a>
       <div class="user-info">
+        <a
+          href="tienda"
+          class="reservar-header-tienda"
+          data-i18n="nav.tienda"
+          >Tienda</a
+        >
         <button type="button" class="btn-install" id="btnInstalar">
           <i class="bi bi-download" aria-hidden="true"></i
           ><span data-i18n="app.install">Instalar</span>
@@ -344,12 +353,23 @@
               <label for="clCodigoEx" data-i18n="reservar.tu-codigo"
                 >Tu código</label
               >
-              <input
-                type="password"
-                id="clCodigoEx"
-                autocomplete="off"
-                maxlength="30"
-              />
+              <div class="cl-pass-wrap">
+                <input
+                  type="password"
+                  id="clCodigoEx"
+                  autocomplete="off"
+                  maxlength="30"
+                />
+                <button
+                  type="button"
+                  class="cl-pass-toggle"
+                  data-toggle-pass="clCodigoEx"
+                  aria-label="Mostrar código"
+                  aria-pressed="false"
+                >
+                  <i class="bi bi-eye" aria-hidden="true"></i>
+                </button>
+              </div>
               <p class="cl-hint" data-i18n="reservar.recuperar">
                 ¿Lo has olvidado? Llama al club y te lo restablecemos.
               </p>
@@ -373,6 +393,15 @@
             >
               Entrar
             </button>
+            <button
+              type="button"
+              class="cl-link cl-mis-change-tel"
+              id="btnCambiarTelEx"
+            >
+              <span data-i18n="mis-reservas.cambiar-tel"
+                >Usar otro teléfono</span
+              >
+            </button>
           </div>
 
           <div id="bloqueNuevo" hidden>
@@ -391,12 +420,23 @@
               <label for="clCodigoNew" data-i18n="reservar.crea-codigo"
                 >Crea tu código</label
               >
-              <input
-                type="password"
-                id="clCodigoNew"
-                autocomplete="new-password"
-                maxlength="30"
-              />
+              <div class="cl-pass-wrap">
+                <input
+                  type="password"
+                  id="clCodigoNew"
+                  autocomplete="new-password"
+                  maxlength="30"
+                />
+                <button
+                  type="button"
+                  class="cl-pass-toggle"
+                  data-toggle-pass="clCodigoNew"
+                  aria-label="Mostrar código"
+                  aria-pressed="false"
+                >
+                  <i class="bi bi-eye" aria-hidden="true"></i>
+                </button>
+              </div>
               <p class="cl-hint" data-i18n="reservar.codigo-hint">
                 Mínimo 6 caracteres. Lo necesitarás para ver y cancelar tus
                 reservas.
@@ -406,12 +446,23 @@
               <label for="clCodigoNew2" data-i18n="reservar.repite-codigo"
                 >Repite el código</label
               >
-              <input
-                type="password"
-                id="clCodigoNew2"
-                autocomplete="new-password"
-                maxlength="30"
-              />
+              <div class="cl-pass-wrap">
+                <input
+                  type="password"
+                  id="clCodigoNew2"
+                  autocomplete="new-password"
+                  maxlength="30"
+                />
+                <button
+                  type="button"
+                  class="cl-pass-toggle"
+                  data-toggle-pass="clCodigoNew2"
+                  aria-label="Mostrar código"
+                  aria-pressed="false"
+                >
+                  <i class="bi bi-eye" aria-hidden="true"></i>
+                </button>
+              </div>
             </div>
             <label class="cl-check">
               <input type="checkbox" id="clConsent" />
@@ -419,12 +470,22 @@
                 >He leído y acepto la política de privacidad.</span
               >
             </label>
+            <button
+              type="button"
+              class="cl-link cl-mis-change-tel"
+              id="btnCambiarTelNew"
+            >
+              <span data-i18n="mis-reservas.cambiar-tel"
+                >Usar otro teléfono</span
+              >
+            </button>
           </div>
 
           <div id="bloqueConfirmar" hidden>
   <p id="cfTurnstileHint" class="cl-hint-info" aria-live="polite" hidden></p>
   <div id="cfTurnstile" hidden></div>
   <div id="clHola" class="cl-hola" hidden></div>
+  <div id="clConfirmSummary" class="cl-confirm-summary" hidden></div>
   <button type="button" class="btn-submit" id="btnConfirmar">
     <i class="bi bi-check-lg" aria-hidden="true"></i>
     <span data-i18n="reservar.confirmar">Confirmar reserva</span>
@@ -586,6 +647,21 @@
           </p>
         </div>
 
+        <div
+          id="cardMisSkeleton"
+          class="card gp-skel-card"
+          aria-busy="true"
+          aria-live="polite"
+          hidden
+        >
+          <div class="gp-skel-row">
+            <div class="gp-skel gp-skel-line gp-skel-w45"></div>
+            <div class="gp-skel gp-skel-btn-sm"></div>
+          </div>
+          <div class="gp-skel gp-skel-item"></div>
+          <div class="gp-skel gp-skel-item"></div>
+        </div>
+
         <div id="cardMisLogin" class="card">
           <h2 class="cl-step2-header">
             <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>
@@ -616,12 +692,23 @@
               <label for="misCodigo" data-i18n="reservar.tu-codigo"
                 >Tu código</label
               >
-              <input
-                type="password"
-                id="misCodigo"
-                autocomplete="off"
-                maxlength="30"
-              />
+              <div class="cl-pass-wrap">
+                <input
+                  type="password"
+                  id="misCodigo"
+                  autocomplete="off"
+                  maxlength="30"
+                />
+                <button
+                  type="button"
+                  class="cl-pass-toggle"
+                  data-toggle-pass="misCodigo"
+                  aria-label="Mostrar código"
+                  aria-pressed="false"
+                >
+                  <i class="bi bi-eye" aria-hidden="true"></i>
+                </button>
+              </div>
               <p class="cl-hint" data-i18n="reservar.recuperar">
                 ¿Lo has olvidado? Llama al club y te lo restablecemos.
               </p>
@@ -674,12 +761,23 @@
               <label for="misCodigoNew" data-i18n="reservar.crea-codigo"
                 >Crea tu código</label
               >
-              <input
-                type="password"
-                id="misCodigoNew"
-                autocomplete="new-password"
-                maxlength="30"
-              />
+              <div class="cl-pass-wrap">
+                <input
+                  type="password"
+                  id="misCodigoNew"
+                  autocomplete="new-password"
+                  maxlength="30"
+                />
+                <button
+                  type="button"
+                  class="cl-pass-toggle"
+                  data-toggle-pass="misCodigoNew"
+                  aria-label="Mostrar código"
+                  aria-pressed="false"
+                >
+                  <i class="bi bi-eye" aria-hidden="true"></i>
+                </button>
+              </div>
               <p class="cl-hint" data-i18n="reservar.codigo-hint">
                 Mínimo 6 caracteres.
               </p>
@@ -688,12 +786,23 @@
               <label for="misCodigoNew2" data-i18n="reservar.repite-codigo"
                 >Repite el código</label
               >
-              <input
-                type="password"
-                id="misCodigoNew2"
-                autocomplete="new-password"
-                maxlength="30"
-              />
+              <div class="cl-pass-wrap">
+                <input
+                  type="password"
+                  id="misCodigoNew2"
+                  autocomplete="new-password"
+                  maxlength="30"
+                />
+                <button
+                  type="button"
+                  class="cl-pass-toggle"
+                  data-toggle-pass="misCodigoNew2"
+                  aria-label="Mostrar código"
+                  aria-pressed="false"
+                >
+                  <i class="bi bi-eye" aria-hidden="true"></i>
+                </button>
+              </div>
             </div>
             <label class="cl-check">
               <input type="checkbox" id="misConsent" />
@@ -703,9 +812,8 @@
             </label>
             <button
               type="button"
-              class="btn-submit"
+              class="btn-submit cl-btn-mt"
               id="misBtnCrear"
-              style="margin-top: 14px"
             >
               <span data-i18n="mis-reservas.crear"
                 >Crear cuenta y ver reservas</span
@@ -722,6 +830,10 @@
             </button>
           </div>
 
+          <p class="cl-session-note" data-i18n="reservar.sesion-nota">
+            Tu sesión se mantendrá guardada en este dispositivo. Si usas un
+            móvil compartido, pulsa Salir al terminar.
+          </p>
           <div id="msgMis" class="msg-inline" aria-live="polite"></div>
         </div>
 
@@ -767,6 +879,22 @@
           </p>
         </div>
 
+        <div
+          id="cardPuntosSkeleton"
+          class="card gp-skel-card"
+          aria-busy="true"
+          aria-live="polite"
+          hidden
+        >
+          <div class="gp-skel-row">
+            <div class="gp-skel gp-skel-line gp-skel-w45"></div>
+            <div class="gp-skel gp-skel-btn-sm"></div>
+          </div>
+          <div class="gp-skel gp-skel-hero"></div>
+          <div class="gp-skel gp-skel-bar"></div>
+          <div class="gp-skel gp-skel-btn"></div>
+        </div>
+
         <div id="cardPuntosLogin" class="card">
           <h2 class="cl-step2-header">
             <i class="bi bi-gift" aria-hidden="true"></i>
@@ -791,15 +919,37 @@
           <div id="fidBloqueCodigo" hidden>
             <div class="form-group">
               <label for="fidCodigo" data-i18n="reservar.tu-codigo">Tu código</label>
-              <input
-                type="password"
-                id="fidCodigo"
-                autocomplete="off"
-                maxlength="30"
-              />
+              <div class="cl-pass-wrap">
+                <input
+                  type="password"
+                  id="fidCodigo"
+                  autocomplete="off"
+                  maxlength="30"
+                />
+                <button
+                  type="button"
+                  class="cl-pass-toggle"
+                  data-toggle-pass="fidCodigo"
+                  aria-label="Mostrar código"
+                  aria-pressed="false"
+                >
+                  <i class="bi bi-eye" aria-hidden="true"></i>
+                </button>
+              </div>
               <p class="cl-hint" data-i18n="reservar.recuperar">
                 ¿Lo has olvidado? Llama al club y te lo restablecemos.
               </p>
+              <a
+                href="https://wa.me/34646059962?text=Hola%2C%20he%20olvidado%20mi%20c%C3%B3digo%20de%20Geopadel"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="cl-link"
+              >
+                <i class="bi bi-whatsapp" aria-hidden="true"></i>
+                <span data-i18n="reservar.pedirCodigoWA"
+                  >Pedir por WhatsApp</span
+                >
+              </a>
             </div>
             <button type="button" class="btn-submit" id="fidBtnEntrar">
               <span data-i18n="fid.login.btn">Ver mis puntos</span>
@@ -812,6 +962,10 @@
               <span data-i18n="mis-reservas.cambiar-tel">Usar otro teléfono</span>
             </button>
           </div>
+          <p class="cl-session-note" data-i18n="reservar.sesion-nota">
+            Tu sesión se mantendrá guardada en este dispositivo. Si usas un
+            móvil compartido, pulsa Salir al terminar.
+          </p>
           <div id="msgFidLogin" class="msg-inline" aria-live="polite"></div>
         </div>
 
@@ -841,7 +995,7 @@
               </div>
             </div>
 
-            <div class="fid-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="fidProgressWrap">
+            <div class="fid-progress" role="progressbar" aria-label="Progreso hacia el próximo sobre" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="fidProgressWrap">
               <div class="fid-progress-bar" id="fidProgressBar"></div>
             </div>
 
@@ -1020,24 +1174,13 @@
           </button>
         </div>
         <div class="modal-single-body">
-          <p
-            id="confirmDialogMessage"
-            style="
-              font-size: 15px;
-              font-weight: 600;
-              color: var(--text);
-              margin-bottom: 10px;
-            "
-          ></p>
-          <div
-            id="confirmDialogInputBox"
-            style="display: none; margin-top: 12px"
-          >
+          <p id="confirmDialogMessage" class="cl-confirm-msg"></p>
+          <div id="confirmDialogInputBox" class="cl-confirm-input-box">
             <input
               type="text"
               id="confirmDialogInput"
-              class="toolbar-input"
-              style="width: 100%"
+              class="toolbar-input cl-confirm-input"
+              aria-labelledby="confirmDialogMessage"
               autocomplete="off"
             />
           </div>

@@ -94,11 +94,18 @@
       }
     </script>
     <link rel="manifest" href="manifest-reservar.webmanifest" />
-    <link rel="icon" type="image/webp" sizes="192x192" href="./geopadel.webp" />
+    <link rel="icon" type="image/webp" sizes="256x256" href="./geopadel.webp" />
     <link rel="apple-touch-icon" href="./geopadel.webp" />
     <link
       rel="preconnect"
       href="https://gprpyxeamjmvmqtkjvtn.supabase.co"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="assets/bootstrap-icons/fonts/bootstrap-icons.woff2"
+      as="font"
+      type="font/woff2"
       crossorigin
     />
     <script src="theme-init.js"></script>
@@ -120,11 +127,11 @@
       <a href="/" class="gp-brand gp-brand-link" aria-label="Volver al inicio"
         ><img
           class="gp-logo"
-          src="./geopadel.webp"
+          src="./geopadel-128.webp"
           alt="Geopadel"
           draggable="false"
-          width="150"
-          height="150"
+          width="128"
+          height="128"
       /></a>
       <div class="user-info">
         <nav class="tienda-header-nav" aria-label="Navegación principal">
@@ -187,6 +194,18 @@
         <p data-i18n="tienda.subtitulo">
           Esto es lo que tenemos en el club. Se compra en el club.
         </p>
+      </div>
+      <div class="tienda-prueba-banner">
+        <div class="tienda-prueba-copy">
+          <i class="bi bi-check-circle" aria-hidden="true"></i>
+          <span data-i18n="tienda.prueba.texto"
+            >¿Indeciso? Prueba la pala en tu partido antes de comprarla.</span
+          >
+        </div>
+        <a href="reservar" class="tienda-prueba-cta">
+          <span data-i18n="tienda.prueba.cta">Reservar pista</span>
+          <i class="bi bi-arrow-right" aria-hidden="true"></i>
+        </a>
       </div>
       <div id="tiendaGrid" class="tienda-grid" aria-live="polite"></div>
     </main>

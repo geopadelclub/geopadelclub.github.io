@@ -11,5 +11,8 @@
     document.documentElement.setAttribute("data-theme", t);
     var m = document.getElementById("metaTheme");
     if (m) m.setAttribute("content", t === "dark" ? "#132334" : "#ffffff");
+    if (localStorage.getItem("gp_cliente_sesion")) {
+      document.documentElement.setAttribute("data-sesion", "1");
+    }
   } catch (e) {}
 })();

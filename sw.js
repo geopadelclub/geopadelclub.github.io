@@ -1,5 +1,5 @@
 /* © Geopadel · Todos los derechos reservados. Queda prohibida la reproducción total o parcial sin autorización. */
-const VERSION = 'geopadel-56ec87dc5d';
+const VERSION = 'geopadel-fe17a34ee7';
 const BASE = [
   "./",
   "index.html",
@@ -14,6 +14,7 @@ const BASE = [
   "geopadel-512.webp",
   "geopadel-128.webp",
   "fondo.webp",
+  "fondo-mobile.webp",
   "bar.webp",
   "entreno.webp",
   "pista1.webp",
@@ -25,10 +26,10 @@ const BASE = [
   "assets/bootstrap-icons/fonts/bootstrap-icons.woff2",
   "theme-init.js",
   "cookies.js",
-  "guia.html",
 ];
 const PANEL = [
   "panel.html",
+  "guia.html",
   "core.js",
   "auth.js",
   "busqueda-global.js",

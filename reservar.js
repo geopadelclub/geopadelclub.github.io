@@ -21,6 +21,73 @@ let sel = {
 let flujo = { fase: "tel", tel: "", codigo: "", nombre: "", email: "" };
 let mis = { tel: "", codigo: "", nombre: "" };
 let cuenta = null;
+const SESION_KEY = "gp_cliente_sesion";
+
+function guardarSesionCliente(c) {
+  try {
+    if (c && c.ident && c.codigo && c.nombre) {
+      localStorage.setItem(
+        SESION_KEY,
+        JSON.stringify({
+          ident: String(c.ident),
+          codigo: String(c.codigo),
+          nombre: String(c.nombre),
+        }),
+      );
+      document.documentElement.setAttribute("data-sesion", "1");
+    } else {
+      localStorage.removeItem(SESION_KEY);
+      document.documentElement.removeAttribute("data-sesion");
+    }
+  } catch (e) {}
+}
+
+function cargarSesionCliente() {
+  try {
+    const raw = localStorage.getItem(SESION_KEY);
+    if (!raw) return null;
+    const data = JSON.parse(raw);
+    if (
+      data &&
+      typeof data.ident === "string" &&
+      data.ident &&
+      typeof data.codigo === "string" &&
+      data.codigo &&
+      typeof data.nombre === "string" &&
+      data.nombre
+    ) {
+      return {
+        ident: data.ident,
+        codigo: data.codigo,
+        nombre: data.nombre,
+      };
+    }
+  } catch (e) {}
+  return null;
+}
+
+function sincronizarFlujoConCuenta() {
+  if (!cuenta) return;
+  flujo.tel = cuenta.ident;
+  flujo.codigo = cuenta.codigo;
+  flujo.nombre = cuenta.nombre;
+  flujo.fase = "listo";
+}
+
+function establecerCuenta(ident, codigo, nombre) {
+  cuenta = { ident, codigo, nombre };
+  guardarSesionCliente(cuenta);
+  sincronizarFlujoConCuenta();
+}
+
+function esErrorAuthSesion(res) {
+  return Boolean(
+    res &&
+      (res.error === "codigo_incorrecto" ||
+        res.error === "no_encontrado" ||
+        res.error === "bloqueado"),
+  );
+}
 let fidData = null;
 let fidFiltro = "todos";
 let fidLoginTel = "";
@@ -664,7 +731,7 @@ function renderHuecos() {
         const isHH = s.op.happy_hour;
         const hhClass = isHH ? " happy-hour" : "";
         const hhIcon = isHH
-          ? `<span style="font-size:10px; font-weight:800; display:block; color:var(--orange-text); margin-bottom:2px; text-transform:uppercase;">${s.op.happy_hour_tipo === "ultima" ? "ÚLTIMA PISTA" : "HAPPY HOUR"}</span>`
+          ? `<span class="cl-slot-hh-tag">${s.op.happy_hour_tipo === "ultima" ? "ÚLTIMA PISTA" : "HAPPY HOUR"}</span>`
           : "";
 
         return `<button type="button" class="cl-slot ${urgencia}${hhClass}${s.hora === sel.hora ? " active" : ""}" data-hora="${esc(s.hora)}" data-precio="${esc(s.op.precio)}" data-libres="${libres}" aria-pressed="${s.hora === sel.hora}">${hhIcon}${esc(s.hora)}<span>${eur(s.op.precio)}${libresTxt}</span></button>`;
@@ -894,8 +961,27 @@ function renderResumenPaso2() {
         }
       });
       actualizarTotalHtml();
+      actualizarResumenConfirmar();
     });
   }
+}
+
+function actualizarResumenConfirmar() {
+  const el = document.getElementById("clConfirmSummary");
+  if (!el) return;
+  if (flujo.fase !== "listo" || !sel.fecha || !sel.hora) {
+    el.hidden = true;
+    return;
+  }
+  const n = sel.pistasSeleccionadas.length || sel.numPistas || 1;
+  const total = eur(sel.precio * n);
+  const pistaTxt = sel.pistasSeleccionadas.length
+    ? sel.pistasSeleccionadas.join(", ")
+    : `${n} ${n === 1 ? (_idioma === "en" ? "court" : "pista") : (_idioma === "en" ? "courts" : "pistas")}`;
+  el.innerHTML =
+    `<span>${esc(fechaWeb(sel.fecha))} · ${esc(sel.hora)} (${sel.dur} min) · ${esc(pistaTxt)}</span>` +
+    `<strong>${esc(total)}</strong>`;
+  el.hidden = false;
 }
 
 function mostrarPaso2() {
@@ -929,9 +1015,21 @@ function renderBloques() {
   if (!document.getElementById("bloqueConfirmar").hidden)
     iniciarTurnstile("cfTurnstile");
   if (flujo.fase === "listo") {
-    document.getElementById("clHola").innerHTML =
-      `<i class="bi bi-person" aria-hidden="true"></i>${t("mis-reservas.hola", { nombre: `<b>${esc(flujo.nombre)}</b>` })}`;
+    const txtSalir = _idioma === "en" ? "Log out" : "Salir";
+    const holaEl = document.getElementById("clHola");
+    holaEl.innerHTML =
+      `<span class="cl-hola-txt"><i class="bi bi-person" aria-hidden="true"></i>${t("mis-reservas.hola", { nombre: `<b>${esc(flujo.nombre)}</b>` })}</span>` +
+      `<button type="button" id="btnSalirPaso2" class="cl-hola-salir"><i class="bi bi-box-arrow-right" aria-hidden="true"></i>${esc(txtSalir)}</button>`;
+    const btnSalirPaso2 = document.getElementById("btnSalirPaso2");
+    if (btnSalirPaso2) {
+      btnSalirPaso2.addEventListener("click", () => {
+        cerrarSesionCliente();
+        const telEl = document.getElementById("clTel");
+        if (telEl) telEl.focus();
+      });
+    }
   }
+  actualizarResumenConfirmar();
 }
 function volverPaso1() {
   reqConfirmar += 1;
@@ -956,7 +1054,7 @@ function volverPaso1() {
     if (a) a.focus();
   }, 350);
 }
-function resetFlujo() {
+function resetFlujo(forzar = false) {
   reqConfirmar += 1;
   const btnConfirmar = document.getElementById("btnConfirmar");
   if (btnConfirmar && btnConfirmar.disabled) setBusy(btnConfirmar, false);
@@ -968,9 +1066,13 @@ function resetFlujo() {
   ) {
     reiniciarTurnstile();
   }
-  flujo.fase = "tel";
-  flujo.codigo = "";
-  flujo.nombre = "";
+  if (!forzar && cuenta) {
+    sincronizarFlujoConCuenta();
+  } else {
+    flujo.fase = "tel";
+    flujo.codigo = "";
+    flujo.nombre = "";
+  }
   ["clCodigoEx", "clNombre", "clCodigoNew", "clCodigoNew2"].forEach((id) => {
     const el = document.getElementById(id);
     if (el) el.value = "";
@@ -1025,9 +1127,7 @@ async function entrarExistente() {
       toast(textoError(res), res && res.error === "bloqueado" ? "err" : "warn");
       return;
     }
-    flujo.codigo = cod;
-    flujo.nombre = res.nombre;
-    flujo.fase = "listo";
+    establecerCuenta(flujo.tel, cod, res.nombre);
     document.getElementById("clCodigoEx").value = "";
     renderBloques();
   } catch (e) {
@@ -1133,20 +1233,21 @@ async function confirmarReserva() {
       }
       if (
         res &&
-        (res.error === "codigo_incorrecto" ||
-          res.error === "bloqueado" ||
-          res.error === "cliente_existente")
+        (res.error === "codigo_incorrecto" || res.error === "bloqueado")
       ) {
-        resetFlujo();
+        if (cuenta && cuenta.ident === telEnviar) {
+          cerrarSesionCliente();
+        } else {
+          resetFlujo(true);
+        }
+      } else if (res && res.error === "cliente_existente") {
+        resetFlujo(true);
       }
       return;
     }
     const arr =
       res.reservas && res.reservas.length ? res.reservas : [res.reserva];
-    flujo.fase = "listo";
-    flujo.nombre = arr[0].nombre;
-    flujo.codigo = codigo;
-    cuenta = { ident: telEnviar, codigo, nombre: arr[0].nombre };
+    establecerCuenta(telEnviar, codigo, arr[0].nombre);
     if (res.email) flujo.email = res.email;
     mostrarExito(arr);
   } catch (err) {
@@ -1392,9 +1493,19 @@ function cambiarPestana(tab) {
   if (tab === "puntos") actualizarVistaPuntos();
 }
 
+function mostrarMisEstado(estado) {
+  const login = document.getElementById("cardMisLogin");
+  const skel = document.getElementById("cardMisSkeleton");
+  const lista = document.getElementById("cardMisLista");
+  if (skel) {
+    skel.hidden = estado !== "loading";
+    skel.dataset.ready = estado === "loading" ? "0" : "1";
+  }
+  if (login) login.hidden = estado !== "login";
+  if (lista) lista.hidden = estado !== "logged";
+}
 function mostrarMis(logged) {
-  document.getElementById("cardMisLogin").hidden = logged;
-  document.getElementById("cardMisLista").hidden = !logged;
+  mostrarMisEstado(logged ? "logged" : "login");
 }
 function resetMisLogin() {
   mis.tel = "";
@@ -1414,7 +1525,10 @@ function resetMisLogin() {
   const msg = document.getElementById("msgMis");
   msg.innerText = "";
   msg.className = "msg-inline";
-  setTimeout(() => document.getElementById("misTel").focus(), 100);
+  setTimeout(() => {
+    const telInput = document.getElementById("misTel");
+    if (telInput && telInput.offsetParent !== null) telInput.focus();
+  }, 100);
 }
 function mostrarBloqueMis(bloque) {
   document.getElementById("misBloqueTel").hidden = bloque !== "tel";
@@ -1454,6 +1568,15 @@ async function misEntrarExistente() {
 async function cargarMisReservas(ident, codigo) {
   const btn = document.getElementById("misBtnEntrar");
   const msg = document.getElementById("msgMis");
+  const tieneCache =
+    Array.isArray(window.__misReservasCache) &&
+    window.__misReservasCache.length > 0;
+  const esSesionActiva = Boolean(
+    cuenta && cuenta.ident === ident && cuenta.codigo === codigo,
+  );
+  if (esSesionActiva && !tieneCache) {
+    mostrarMisEstado("loading");
+  }
   setBusy(btn, true, SPIN + t("mis-reservas.cargando"));
   msg.innerText = "";
   msg.className = "msg-inline";
@@ -1462,20 +1585,23 @@ async function cargarMisReservas(ident, codigo) {
       llamarEdge("mis_reservas", { p_ident: ident, p_codigo: codigo }),
     );
     if (!res || !res.ok) {
-      cuenta = null;
-      fidData = null;
-      mostrarFid(false);
+      if (esErrorAuthSesion(res) && cuenta && cuenta.ident === ident) {
+        cerrarSesionCliente();
+      } else if (esSesionActiva && !tieneCache) {
+        mostrarMisEstado("login");
+      }
       msg.className = "msg-inline msg-error";
       msg.innerText = textoError(res);
       return;
     }
-    cuenta = { ident, codigo, nombre: res.nombre };
+    establecerCuenta(ident, codigo, res.nombre);
     window.__misReservasCache = res.reservas || [];
     document.getElementById("misCodigo").value = "";
     dibujarMisReservas(res);
-    mostrarMis(true);
-    mostrarFid(true);
+    mostrarMisEstado("logged");
+    if (fidData) mostrarFidEstado("logged");
   } catch (e) {
+    if (esSesionActiva && !tieneCache) mostrarMisEstado("login");
     errorRed(e);
   } finally {
     setBusy(btn, false);
@@ -1584,10 +1710,10 @@ function dibujarMisReservas(data) {
               ? ""
               : `<button type="button" class="btn-add gray" data-modificar="${esc(g.id)}"><i class="bi bi-pencil-square" aria-hidden="true"></i>${t("mis-reservas.modificar")}</button>`;
             acciones = g.motivo
-              ? `<p class="cl-hint" style="margin-bottom:8px">${esc(motivoTexto(g.motivo))}</p><div class="cl-res-acciones">${repetir}</div>`
+              ? `<p class="cl-hint cl-hint-mb">${esc(motivoTexto(g.motivo))}</p><div class="cl-res-acciones">${repetir}</div>`
               : `<div class="cl-res-acciones"><button type="button" class="btn-add danger" data-cancelar="${esc(g.id)}"><i class="bi bi-trash3" aria-hidden="true"></i>${t("mis-reservas.cancelar")}</button>${modificar}${repetir}</div>`;
           }
-          return `<article class="cl-res"><div class="cl-res-top"><b>${fechaTxt}</b><div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">${entidadChip} ${tipoChip} ${confirmada}</div></div><div class="cl-res-info"><span><i class="bi bi-clock" aria-hidden="true"></i>${esc(g.hora)} – ${fin}</span><span><i class="bi bi-geo-alt" aria-hidden="true"></i>${esc(g.pista)}</span><span><i class="bi bi-currency-euro" aria-hidden="true"></i>${eur(g.precio)}</span></div>${acciones}</article>`;
+          return `<article class="cl-res"><div class="cl-res-top"><b>${fechaTxt}</b><div class="cl-res-badges">${entidadChip} ${tipoChip} ${confirmada}</div></div><div class="cl-res-info"><span><i class="bi bi-clock" aria-hidden="true"></i>${esc(g.hora)} – ${fin}</span><span><i class="bi bi-geo-alt" aria-hidden="true"></i>${esc(g.pista)}</span><span><i class="bi bi-currency-euro" aria-hidden="true"></i>${eur(g.precio)}</span></div>${acciones}</article>`;
         })
         .join("")
     : `<p class="cl-empty">${t("mis-reservas.vacio")}</p>`;
@@ -1731,9 +1857,11 @@ function renderPistasModificar(hora) {
       const tag = esActual
         ? `<span class="cl-pista-tag">${esc(t("reservar.pistaActual"))}</span>`
         : "";
+      const icono = activa ? "bi bi-check-square-fill" : "bi bi-square";
       return `<button type="button" class="cl-pista-btn${activa ? " active" : ""}" data-pista="${esc(pista)}" aria-pressed="${activa}">
         <span class="cl-pista-name">${esc(pista)}</span>
         ${tag}
+        <i class="${icono} cl-pista-check" aria-hidden="true"></i>
       </button>`;
     })
     .join("");
@@ -1918,7 +2046,7 @@ document.getElementById("cardStep2").addEventListener("keydown", (e) => {
 });
 
 document.getElementById("clTel").addEventListener("input", () => {
-  if (flujo.fase !== "tel") resetFlujo();
+  if (flujo.fase !== "tel") resetFlujo(true);
   const raw = document.getElementById("clTel").value.trim();
   const btn = document.getElementById("btnTel");
   const hint = document.getElementById("telHint");
@@ -2111,6 +2239,10 @@ document.getElementById("misLista").addEventListener("click", async (e) => {
         const activa = x === b;
         x.classList.toggle("active", activa);
         x.setAttribute("aria-pressed", activa ? "true" : "false");
+        const ic = x.querySelector(".cl-pista-check");
+        if (ic) {
+          ic.className = `${activa ? "bi bi-check-square-fill" : "bi bi-square"} cl-pista-check`;
+        }
       });
     });
   }
@@ -2244,18 +2376,39 @@ document.addEventListener("idioma-cambiado", () => {
 });
 
 // ==================== FIDELIZACIÓN (PUNTOS, SOBRES Y CUPONES) ====================
-function mostrarFid(logged) {
+function mostrarFidEstado(estado) {
   const loginCard = document.getElementById("cardPuntosLogin");
+  const skelCard = document.getElementById("cardPuntosSkeleton");
   const panelCard = document.getElementById("cardPuntosPanel");
-  if (loginCard) loginCard.hidden = logged;
-  if (panelCard) panelCard.hidden = !logged;
+  if (skelCard) {
+    skelCard.hidden = estado !== "loading";
+    skelCard.dataset.ready = estado === "loading" ? "0" : "1";
+  }
+  if (loginCard) loginCard.hidden = estado !== "login";
+  if (panelCard) panelCard.hidden = estado !== "logged";
+}
+function mostrarFid(logged) {
+  mostrarFidEstado(logged ? "logged" : "login");
 }
 
 function cerrarSesionCliente() {
   cuenta = null;
+  guardarSesionCliente(null);
   fidData = null;
   fidLoginTel = "";
   window.__misReservasCache = [];
+  flujo.tel = "";
+  flujo.email = "";
+  const clTel = document.getElementById("clTel");
+  if (clTel) {
+    clTel.value = "";
+    clTel.removeAttribute("aria-invalid");
+  }
+  const telHint = document.getElementById("telHint");
+  if (telHint) telHint.textContent = "";
+  const btnTel = document.getElementById("btnTel");
+  if (btnTel) btnTel.disabled = false;
+  resetFlujo(true);
   const resBox = document.getElementById("fidResultado");
   if (resBox) {
     resBox.hidden = true;
@@ -2287,10 +2440,10 @@ function resetFidLogin() {
 
 function actualizarVistaPuntos() {
   if (!cuenta) {
-    mostrarFid(false);
+    mostrarFidEstado("login");
     return;
   }
-  mostrarFid(true);
+  mostrarFidEstado(fidData ? "logged" : "loading");
   cargarFidelizacion();
 }
 
@@ -2366,7 +2519,7 @@ async function fidEntrarExistente() {
       }
       return;
     }
-    cuenta = { ident: fidLoginTel, codigo: cod, nombre: res.nombre };
+    establecerCuenta(fidLoginTel, cod, res.nombre);
     if (codInput) codInput.value = "";
     fidData = res;
     renderFidelizacion(res);
@@ -2387,11 +2540,12 @@ async function fidEntrarExistente() {
 
 async function cargarFidelizacion() {
   if (!cuenta) {
-    mostrarFid(false);
+    mostrarFidEstado("login");
     return;
   }
   const refBtn = document.getElementById("btnRefrescarFid");
   if (refBtn) refBtn.disabled = true;
+  if (!fidData) mostrarFidEstado("loading");
   try {
     const res = await conReintento(() =>
       llamarEdge("fidelizacion_resumen", {
@@ -2400,20 +2554,17 @@ async function cargarFidelizacion() {
       }),
     );
     if (!res || !res.ok) {
-      if (
-        res &&
-        (res.error === "codigo_incorrecto" ||
-          res.error === "no_encontrado" ||
-          res.error === "bloqueado")
-      ) {
+      if (esErrorAuthSesion(res)) {
         cerrarSesionCliente();
+      } else if (!fidData) {
+        mostrarFidEstado("login");
       }
       toast(textoError(res), "err");
       return;
     }
     fidData = res;
     renderFidelizacion(res);
-    mostrarFid(true);
+    mostrarFidEstado("logged");
     if (res.puntos_caducados_ahora > 0) {
       toast(
         t("fid.caducados.aviso", { n: res.puntos_caducados_ahora }),
@@ -2422,6 +2573,7 @@ async function cargarFidelizacion() {
       );
     }
   } catch (e) {
+    if (!fidData) mostrarFidEstado("login");
     errorRed(e);
   } finally {
     if (refBtn) refBtn.disabled = false;
@@ -2806,6 +2958,10 @@ window.addEventListener("DOMContentLoaded", async () => {
   renderDiasScroll();
   marcarDiaActivo();
   renderDuraciones();
+  cuenta = cargarSesionCliente();
+  if (cuenta) {
+    sincronizarFlujoConCuenta();
+  }
   await seleccionarDia(fechaIni, true);
   if (paramHora) {
     const slot = Array.from(document.querySelectorAll(".cl-slot")).find(
@@ -2816,6 +2972,61 @@ window.addEventListener("DOMContentLoaded", async () => {
   const paramTab = params.get("tab") || window.location.hash.replace("#", "");
   if (paramTab === "puntos" || paramTab === "mis") {
     cambiarPestana(paramTab);
+  } else if (cuenta) {
+    const sesionRef = { ident: cuenta.ident, codigo: cuenta.codigo };
+    llamarEdge("identificar", {
+      p_ident: sesionRef.ident,
+      p_codigo: sesionRef.codigo,
+    })
+      .then((res) => {
+        if (
+          !cuenta ||
+          cuenta.ident !== sesionRef.ident ||
+          cuenta.codigo !== sesionRef.codigo
+        ) {
+          return;
+        }
+        if (res && res.ok) {
+          if (res.nombre && res.nombre !== cuenta.nombre) {
+            establecerCuenta(cuenta.ident, cuenta.codigo, res.nombre);
+            if (!document.getElementById("cardStep2").hidden) renderBloques();
+          }
+        } else if (esErrorAuthSesion(res)) {
+          cerrarSesionCliente();
+        }
+      })
+      .catch(() => {});
   }
+  const btnCambiarEx = document.getElementById("btnCambiarTelEx");
+  if (btnCambiarEx) {
+    btnCambiarEx.addEventListener("click", () => {
+      resetFlujo(true);
+      const telEl = document.getElementById("clTel");
+      if (telEl) telEl.focus();
+    });
+  }
+  const btnCambiarNew = document.getElementById("btnCambiarTelNew");
+  if (btnCambiarNew) {
+    btnCambiarNew.addEventListener("click", () => {
+      resetFlujo(true);
+      const telEl = document.getElementById("clTel");
+      if (telEl) telEl.focus();
+    });
+  }
+  document.addEventListener("click", (e) => {
+    const toggle = e.target.closest(".cl-pass-toggle[data-toggle-pass]");
+    if (!toggle) return;
+    const inp = document.getElementById(toggle.dataset.togglePass);
+    if (!inp) return;
+    const mostrar = inp.type === "password";
+    inp.type = mostrar ? "text" : "password";
+    toggle.setAttribute("aria-pressed", mostrar ? "true" : "false");
+    toggle.setAttribute(
+      "aria-label",
+      t(mostrar ? "reservar.codigo.ocultar" : "reservar.codigo.ver"),
+    );
+    const ic = toggle.querySelector("i");
+    if (ic) ic.className = mostrar ? "bi bi-eye-slash" : "bi bi-eye";
+  });
   if (!cuenta) resetMisLogin();
 });

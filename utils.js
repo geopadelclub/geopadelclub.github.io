@@ -317,7 +317,7 @@ function enlazarBuscadorCliente(e, t, n) {
           const esPena = c.tipo_cliente === "Peña" || c.nombre_entidad;
           const badge = esPena ? '<span class="badge-pena">PEÑA</span>' : "";
           const blq = c.bloqueado
-            ? ' <span class="badge-pena" style="background:var(--red,#dc2626);color:#fff">BLOQUEADO</span>'
+            ? ' <span class="badge-pena badge-bloqueado">BLOQUEADO</span>'
             : "";
           return `<div class="cli-op" role="option" data-i="${k}"><b>${esc(c.nombre_entidad || c.nombre)} ${badge}${blq}</b><small>${c.telefono ? esc(c.telefono) : "Sin teléfono"}</small></div>`;
         })

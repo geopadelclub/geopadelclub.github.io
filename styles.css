@@ -1773,3 +1773,7 @@ button i.bi::before,
 .btn-add.wa i {
   color: #0b3d1e;
 }
+.badge-bloqueado {
+  background: var(--danger-btn, #c03940);
+  color: #fff;
+}

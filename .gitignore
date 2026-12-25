@@ -12,5 +12,6 @@ Thumbs.db
 public/
 supabase/
 server.js
+panel.bundle.js
 .env.example
 bun.lock

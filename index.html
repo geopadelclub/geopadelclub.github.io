@@ -37,7 +37,7 @@
     />
     <meta
       property="og:image:alt"
-      content="Pistas de pádel de Geopadel en Ogíjares, Granada"
+      content="Fachada del club Geopadel en Ogíjares, Granada"
     />
     <meta name="twitter:card" content="summary_large_image" />
     <meta
@@ -55,15 +55,17 @@
     <link rel="icon" type="image/webp" href="geopadel.webp" />
     <link
       rel="preload"
-      href="geopadel.webp"
-      as="image"
-      type="image/webp"
-      fetchpriority="high"
+      href="assets/bootstrap-icons/fonts/bootstrap-icons.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
     />
     <link
       rel="preload"
-      href="fondo.webp"
       as="image"
+      href="fondo.webp"
+      imagesrcset="fondo-mobile.webp 828w, fondo.webp 1920w"
+      imagesizes="100vw"
       type="image/webp"
       fetchpriority="high"
     />
@@ -272,24 +274,25 @@
 
   <body>
     <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
-    <header class="landing-header">
-      <a href="/" aria-label="Ir al principio de la página"
-        ><img
+
+    <header class="landing-header" id="landingHeader">
+      <a href="/" class="brand-link" aria-label="Geopadel, ir al inicio">
+        <img
           class="logo"
           src="geopadel-128.webp"
           alt="Geopadel"
           width="128"
           height="128"
-      /></a>
+        />
+      </a>
       <div class="header-right">
-        <nav id="mainNav">
+        <nav id="mainNav" aria-label="Navegación principal">
           <a href="#huecos" data-i18n="nav.huecos">Huecos</a>
           <a href="#tarifas" data-i18n="nav.tarifas">Tarifas</a>
-          <a href="#instalaciones" data-i18n="nav.instalaciones"
-            >Instalaciones</a
-          >
+          <a href="#instalaciones" data-i18n="nav.instalaciones">Instalaciones</a>
           <a href="#ubicacion" data-i18n="nav.ubicacion">Ubicación</a>
           <a href="tienda" data-i18n="nav.tienda">Tienda</a>
+          <a href="reservar?tab=mis" data-i18n="nav.mis">Mis reservas</a>
           <a href="reservar" class="btn-nav-reservar" data-i18n="nav.reservar"
             >Reservar pista</a
           >
@@ -325,52 +328,134 @@
     </header>
 
     <main id="main-content">
-      <div class="aviso-pago-banner">
-        <i class="bi bi-info-circle" aria-hidden="true"></i>
-        <span data-i18n="aviso.pago"
-          >Las pistas se abonan antes de jugar el partido. Se recomienda llegar
-          10 minutos antes.</span
-        >
-      </div>
-
-      <section class="hero">
+      <section class="hero" id="heroSection">
         <img
           src="fondo.webp"
+          srcset="fondo-mobile.webp 828w, fondo.webp 1920w"
+          sizes="100vw"
+          width="1920"
+          height="1072"
           class="hero-bg"
-          alt=""
+          alt="Fachada principal del club de pádel Geopadel en Ogíjares, Granada"
           fetchpriority="high"
           loading="eager"
+          decoding="async"
         />
-        <div class="hero-overlay"></div>
-        <div class="hero-content">
-          <h1 data-i18n="hero.titulo">Tu pista de pádel en Ogíjares</h1>
-          <p data-i18n="hero.subtitulo">
-            Consulta disponibilidad al instante, elige tu hora y juega. El pago
-            se realiza cómodamente en el club.
-          </p>
-          <div class="hero-ctas">
-            <a href="reservar" class="btn-hero" data-i18n="hero.cta"
-              >Reservar pista ahora</a
-            >
-            <a href="tienda" class="btn-hero-secondary">
-              <i class="bi bi-bag" aria-hidden="true"></i>
-              <span data-i18n="hero.verTienda">Ver la tienda</span>
+        <div class="hero-overlay" aria-hidden="true"></div>
+
+        <div class="hero-inner">
+          <div class="hero-copy">
+            <h1 data-i18n="hero.titulo">Tu pista de pádel en Ogíjares</h1>
+            <p class="hero-meta" data-i18n="hero.meta">
+              9 pistas · Ogíjares, Granada · Pago en el club · Sin prepago
+            </p>
+          </div>
+
+          <div class="quick-book" role="region" aria-label="Reserva rápida de pista">
+            <div class="qb-field qb-field--dia">
+              <span class="qb-label" id="qbDiaLabel" data-i18n="qb.dia">Día</span>
+              <div class="qb-select" id="qbDiaWrap">
+                <button
+                  type="button"
+                  class="qb-select-btn"
+                  id="qbDiaBtn"
+                  aria-haspopup="listbox"
+                  aria-expanded="false"
+                  aria-labelledby="qbDiaLabel qbDiaTxt"
+                >
+                  <i class="bi bi-calendar-event qb-select-icon" aria-hidden="true"></i>
+                  <span class="qb-select-txt" id="qbDiaTxt">—</span>
+                  <span class="qb-select-caret" aria-hidden="true"></span>
+                </button>
+                <ul
+                  class="qb-select-menu"
+                  id="qbDiaMenu"
+                  role="listbox"
+                  aria-labelledby="qbDiaLabel"
+                  hidden
+                ></ul>
+              </div>
+            </div>
+
+            <div class="qb-field qb-field--dur">
+              <span class="qb-label" id="qbDurLabel" data-i18n="qb.duracion"
+                >Duración</span
+              >
+              <div
+                class="qb-durs"
+                id="qbDurs"
+                role="group"
+                aria-labelledby="qbDurLabel"
+              >
+                <button type="button" class="qb-dur" data-dur="60" aria-pressed="false">
+                  60'
+                </button>
+                <button type="button" class="qb-dur active" data-dur="90" aria-pressed="true">
+                  90'
+                </button>
+                <button type="button" class="qb-dur" data-dur="120" aria-pressed="false">
+                  120'
+                </button>
+              </div>
+            </div>
+
+            <a href="reservar" id="qbSubmit" class="qb-cta">
+              <span data-i18n="qb.reservar">Reservar pista</span>
+              <i class="bi bi-arrow-right" aria-hidden="true"></i>
             </a>
           </div>
-          <ul class="hero-benefits">
-            <li>
-              <i class="bi bi-check-lg" aria-hidden="true"></i
-              ><span data-i18n="hero.benefit1">9 pistas</span>
-            </li>
-            <li>
-              <i class="bi bi-check-lg" aria-hidden="true"></i
-              ><span data-i18n="hero.benefit2">Pago en el club</span>
-            </li>
-            <li>
-              <i class="bi bi-check-lg" aria-hidden="true"></i
-              ><span data-i18n="hero.benefit3">Reserva en 1 minuto</span>
-            </li>
-          </ul>
+
+          <div class="qb-slots-row" id="qbSlotsRow" aria-live="polite">
+            <span class="qb-slots-label" data-i18n="qb.proximos"
+              >Próximos libres:</span
+            >
+            <div class="qb-slots" id="qbSlots">
+              <span class="qb-slots-loading" data-i18n="qb.cargando"
+                >Buscando huecos...</span
+              >
+            </div>
+          </div>
+
+          <p class="hero-note">
+            <i class="bi bi-info-circle" aria-hidden="true"></i>
+            <span data-i18n="aviso.pago"
+              >Las pistas se abonan antes de jugar el partido. Se recomienda
+              llegar 10 minutos antes.</span
+            >
+          </p>
+        </div>
+      </section>
+
+      <section class="steps-strip" id="como-funciona" aria-label="Cómo reservar">
+        <div class="steps-inner">
+          <div class="step-item">
+            <span class="step-num">01</span>
+            <div>
+              <h2 data-i18n="steps.1.titulo">Elige día y hora</h2>
+              <p data-i18n="steps.1.texto">
+                Consulta la disponibilidad real de nuestras 9 pistas en directo.
+              </p>
+            </div>
+          </div>
+          <div class="step-item">
+            <span class="step-num">02</span>
+            <div>
+              <h2 data-i18n="steps.2.titulo">Confirma en segundos</h2>
+              <p data-i18n="steps.2.texto">
+                Sin prepago. Tu sesión queda guardada para que la próxima vez
+                reserves aún más rápido.
+              </p>
+            </div>
+          </div>
+          <div class="step-item">
+            <span class="step-num">03</span>
+            <div>
+              <h2 data-i18n="steps.3.titulo">Juega y suma puntos</h2>
+              <p data-i18n="steps.3.texto">
+                Abona la pista en el club y acumula puntos con cada reserva web.
+              </p>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -497,6 +582,118 @@
             * Precios orientativos. Consulta el precio final en la pantalla de
             reserva. El pago se realiza en el club.
           </p>
+          <div class="tarifas-cta-wrap">
+            <a href="reservar" class="btn-primary-landing">
+              <span data-i18n="tarifas.cta">Reservar con estas tarifas</span>
+              <i class="bi bi-arrow-right" aria-hidden="true"></i>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section class="section instalaciones-section" id="instalaciones">
+        <h2 class="section-title" data-i18n="instalaciones.titulo">
+          Nuestras Instalaciones
+        </h2>
+        <p class="section-subtitle" data-i18n="instalaciones.subtitulo">
+          Descubre todo lo que Geopadel tiene para ti.
+        </p>
+        <div class="instalaciones-carousel">
+          <article class="inst-card">
+            <div class="inst-media">
+              <img
+                src="pista1.webp"
+                alt="Pista 1 Padel Master en Geopadel, club de pádel en Ogíjares, Granada"
+                width="618"
+                height="800"
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+            <div class="inst-body">
+              <h3 data-i18n="pista1.titulo">Pista 1 · Padel Master</h3>
+              <p data-i18n="pista1.texto">
+                Nuestra pista principal, patrocinada por Padel Master, con las
+                mejores prestaciones.
+              </p>
+            </div>
+          </article>
+          <article class="inst-card">
+            <div class="inst-media">
+              <img
+                src="pista3.webp"
+                alt="Pistas de pádel 2 a 9 en Ogíjares, Granada"
+                width="461"
+                height="800"
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+            <div class="inst-body">
+              <h3 data-i18n="pista3.titulo">Pistas 2 a 9</h3>
+              <p data-i18n="pista3.texto">
+                El resto de nuestras pistas, mantenidas a diario en perfecto
+                estado.
+              </p>
+            </div>
+          </article>
+          <article class="inst-card">
+            <div class="inst-media">
+              <img
+                src="bar.webp"
+                alt="Zona de bar y tapas en Geopadel Ogíjares"
+                width="800"
+                height="369"
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+            <div class="inst-body">
+              <h3 data-i18n="bar.titulo">Zona de Bar</h3>
+              <p data-i18n="bar.texto">
+                Tómate una cerveza con tu tapa mientras ves los mejores partidos
+                de pádel en la televisión o escuchas música.
+              </p>
+            </div>
+          </article>
+          <article class="inst-card">
+            <div class="inst-media">
+              <img
+                src="entreno.webp"
+                alt="Zona de calentamiento y entreno de pádel en Granada"
+                width="444"
+                height="800"
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+            <div class="inst-body">
+              <h3 data-i18n="entreno.titulo">Zona de Calentamiento</h3>
+              <p data-i18n="entreno.texto">
+                No entres en frío a la pista. Disponemos de zona de entreno para
+                que calientes antes de tu partido.
+              </p>
+            </div>
+          </article>
+          <article class="inst-card">
+            <div class="inst-media">
+              <img
+                src="palastest.webp"
+                alt="Prueba de palas de pádel en pista en Geopadel Granada"
+                width="800"
+                height="369"
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+            <div class="inst-body">
+              <h3 data-i18n="palas.titulo">Prueba de Palas</h3>
+              <p data-i18n="palas.texto">
+                ¿No sabes qué pala comprar? Ven al club y pruébala en tu propio
+                partido antes de decidirte.
+              </p>
+            </div>
+          </article>
         </div>
       </section>
 
@@ -597,102 +794,6 @@
             <span data-i18n="resenas.cta">Ver todas las reseñas en Google</span>
           </a>
         </p>
-      </section>
-
-      <section class="section instalaciones-section" id="instalaciones">
-        <h2 class="section-title" data-i18n="instalaciones.titulo">
-          Nuestras Instalaciones
-        </h2>
-        <p class="section-subtitle" data-i18n="instalaciones.subtitulo">
-          Descubre todo lo que Geopadel tiene para ti.
-        </p>
-        <div class="instalaciones-carousel">
-          <article class="feature-card feature-card--img">
-            <img
-              src="pista1.webp"
-              alt="Pista 1 Padel Master en Geopadel, club de pádel en Ogíjares, Granada"
-              width="800"
-              height="800"
-              loading="lazy"
-              decoding="async"
-            />
-            <div class="feature-card-body">
-              <h3 data-i18n="pista1.titulo">Pista 1 · Padel Master</h3>
-              <p data-i18n="pista1.texto">
-                Nuestra pista principal, patrocinada por Padel Master, con las
-                mejores prestaciones.
-              </p>
-            </div>
-          </article>
-          <article class="feature-card feature-card--img">
-            <img
-              src="pista3.webp"
-              alt="Pistas de pádel 2 a 9 en Ogíjares, Granada"
-              width="800"
-              height="800"
-              loading="lazy"
-              decoding="async"
-            />
-            <div class="feature-card-body">
-              <h3 data-i18n="pista3.titulo">Pistas 2 a 9</h3>
-              <p data-i18n="pista3.texto">
-                El resto de nuestras pistas, mantenidas a diario en perfecto
-                estado.
-              </p>
-            </div>
-          </article>
-          <article class="feature-card feature-card--img">
-            <img
-              src="bar.webp"
-              alt="Zona de bar y tapas en Geopadel Ogíjares"
-              width="800"
-              height="800"
-              loading="lazy"
-              decoding="async"
-            />
-            <div class="feature-card-body">
-              <h3 data-i18n="bar.titulo">Zona de Bar</h3>
-              <p data-i18n="bar.texto">
-                Tómate una cerveza con tu tapa mientras ves los mejores partidos
-                de pádel en la televisión o escuchas música.
-              </p>
-            </div>
-          </article>
-          <article class="feature-card feature-card--img">
-            <img
-              src="entreno.webp"
-              alt="Zona de calentamiento y entreno de pádel en Granada"
-              width="800"
-              height="800"
-              loading="lazy"
-              decoding="async"
-            />
-            <div class="feature-card-body">
-              <h3 data-i18n="entreno.titulo">Zona de Calentamiento</h3>
-              <p data-i18n="entreno.texto">
-                No entres en frío a la pista. Disponemos de zona de entreno para
-                que calientes antes de tu partido.
-              </p>
-            </div>
-          </article>
-          <article class="feature-card feature-card--img">
-            <img
-              src="palastest.webp"
-              alt="Prueba de palas de pádel en pista en Geopadel Granada"
-              width="800"
-              height="800"
-              loading="lazy"
-              decoding="async"
-            />
-            <div class="feature-card-body">
-              <h3 data-i18n="palas.titulo">Prueba de Palas</h3>
-              <p data-i18n="palas.texto">
-                ¿No sabes qué pala comprar? Ven al club y pruébala en tu propio
-                partido antes de decidirte.
-              </p>
-            </div>
-          </article>
-        </div>
       </section>
 
       <section class="section" id="faq">
@@ -861,6 +962,33 @@
         <i class="bi bi-telephone" aria-hidden="true"></i>
         <span data-i18n="contacto.llamar">Llamar al club</span>
         <strong>646 05 99 62</strong>
+      </a>
+    </div>
+
+    <div class="mobile-book-bar" id="mobileBookBar" aria-label="Acciones rápidas">
+      <a href="reservar" class="mbb-primary" id="mbbReservar">
+        <span data-i18n="nav.reservar">Reservar pista</span>
+        <i class="bi bi-arrow-right" aria-hidden="true"></i>
+      </a>
+      <a href="reservar?tab=mis" class="mbb-btn" aria-label="Mis reservas">
+        <i class="bi bi-calendar-check" aria-hidden="true"></i>
+        <span data-i18n="mob.mis">Mis</span>
+      </a>
+      <a
+        href="tel:+34646059962"
+        class="mbb-icon"
+        aria-label="Llamar al club"
+      >
+        <i class="bi bi-telephone" aria-hidden="true"></i>
+      </a>
+      <a
+        href="https://wa.me/34646059962?text=Hola%2C"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="mbb-icon mbb-wa"
+        aria-label="Hablar por WhatsApp"
+      >
+        <i class="bi bi-whatsapp" aria-hidden="true"></i>
       </a>
     </div>
   </body>
