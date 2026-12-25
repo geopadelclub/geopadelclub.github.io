@@ -857,9 +857,27 @@ window.addEventListener("DOMContentLoaded", () => {
   estadoRed();
   comprobarSesion();
 });
-if ("serviceWorker" in navigator)
+if ("serviceWorker" in navigator) {
+  const teniaSwPrevio = Boolean(navigator.serviceWorker.controller);
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!teniaSwPrevio) return;
+    try {
+      if (sessionStorage.getItem("gp_sw_reloaded") === "1") return;
+      sessionStorage.setItem("gp_sw_reloaded", "1");
+    } catch (e) {
+      return;
+    }
+    if (typeof toast === "function") {
+      toast(
+        "Nueva versión del panel disponible. Recarga cuando termines.",
+        "ok",
+        7000,
+      );
+    }
+  });
   window.addEventListener("load", () =>
     navigator.serviceWorker
       .register("sw.js", { updateViaCache: "none" })
       .catch(() => {}),
   );
+}

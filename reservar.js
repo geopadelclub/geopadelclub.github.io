@@ -2903,12 +2903,37 @@ document.getElementById("btnInstalar").addEventListener("click", async () => {
   mostrarInstalar(false);
 });
 if (esIOS && !yaInstalada()) mostrarInstalar(true);
-if ("serviceWorker" in navigator)
+if ("serviceWorker" in navigator) {
+  const teniaSwPrevio = Boolean(navigator.serviceWorker.controller);
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!teniaSwPrevio) return;
+    try {
+      if (sessionStorage.getItem("gp_sw_reloaded") === "1") return;
+      sessionStorage.setItem("gp_sw_reloaded", "1");
+    } catch (e) {
+      return;
+    }
+    const step2 = document.getElementById("cardStep2");
+    const enPaso2 = step2 && !step2.hidden;
+    const modalAbierto = Boolean(document.querySelector("dialog[open]"));
+    if (!enPaso2 && !modalAbierto) {
+      window.location.reload();
+    } else if (typeof toast === "function") {
+      toast(
+        _idioma === "en"
+          ? "New version available. Reload when you finish."
+          : "Nueva versión disponible. Recarga al terminar.",
+        "ok",
+        7000,
+      );
+    }
+  });
   window.addEventListener("load", () =>
     navigator.serviceWorker
       .register("sw.js", { updateViaCache: "none" })
       .catch(() => {}),
   );
+}
 
 window.addEventListener("DOMContentLoaded", async () => {
   iniciarTema();

@@ -1,5 +1,5 @@
 /* © Geopadel · Todos los derechos reservados. Queda prohibida la reproducción total o parcial sin autorización. */
-const VERSION = 'geopadel-fe17a34ee7';
+const VERSION = 'geopadel-9e7c195622';
 const BASE = [
   "./",
   "index.html",
@@ -95,6 +95,18 @@ async function detectarModo() {
   return "public";
 }
 
+const HASH_CACHE = "geopadel-hashed-v1";
+const HASH_CACHE_MAX = 120;
+
+async function podarHashCache(cache) {
+  try {
+    const keys = await cache.keys();
+    if (keys.length <= HASH_CACHE_MAX) return;
+    const borrar = keys.slice(0, keys.length - HASH_CACHE_MAX);
+    await Promise.all(borrar.map((k) => cache.delete(k)));
+  } catch (e) {}
+}
+
 self.addEventListener("install", (e) => {
   e.waitUntil(
     (async () => {
@@ -105,6 +117,7 @@ self.addEventListener("install", (e) => {
       await Promise.allSettled(
         lista.map((u) => cache.add(new Request(u, { cache: "reload" }))),
       );
+      await self.skipWaiting();
     })(),
   );
 });
@@ -114,8 +127,12 @@ self.addEventListener("activate", (e) => {
     (async () => {
       const claves = await caches.keys();
       await Promise.all(
-        claves.filter((k) => k !== VERSION).map((k) => caches.delete(k)),
+        claves
+          .filter((k) => k !== VERSION && k !== HASH_CACHE)
+          .map((k) => caches.delete(k)),
       );
+      const hashCache = await caches.open(HASH_CACHE);
+      await podarHashCache(hashCache);
       await self.clients.claim();
     })(),
   );
@@ -136,6 +153,7 @@ const ES_HTML = (req) =>
   req.mode === "navigate" || req.destination === "document";
 const ES_ESTATICO = (req) =>
   ["style", "script", "font", "image", "manifest"].includes(req.destination);
+const ES_CODIGO = (req) => ["style", "script"].includes(req.destination);
 
 const NO_CACHEAR = (url) =>
   url.hostname.endsWith(".supabase.co") ||
@@ -186,6 +204,53 @@ self.addEventListener("fetch", (e) => {
   }
 
   if (ES_ESTATICO(req)) {
+    // 1) Recursos versionados con ?v=<hash>: caché exacta (solo se descargan si cambia el hash)
+    if (url.searchParams.has("v")) {
+      e.respondWith(
+        (async () => {
+          const hashCache = await caches.open(HASH_CACHE);
+          const enCache = await hashCache.match(req);
+          if (enCache) return enCache;
+          try {
+            const resp = await fetch(req);
+            if (resp && (resp.ok || resp.type === "opaque")) {
+              hashCache.put(req, resp.clone());
+              e.waitUntil(podarHashCache(hashCache));
+            }
+            return resp;
+          } catch (err) {
+            const versionCache = await caches.open(VERSION);
+            const fallback = await versionCache.match(req, {
+              ignoreSearch: true,
+            });
+            return fallback || Response.error();
+          }
+        })(),
+      );
+      return;
+    }
+
+    // 2) CSS/JS sin ?v=: network-first para no servir nunca código antiguo si hay red
+    if (ES_CODIGO(req)) {
+      e.respondWith(
+        (async () => {
+          const cache = await caches.open(VERSION);
+          try {
+            const resp = await conTiempo(fetch(req), 3000);
+            if (resp && (resp.ok || resp.type === "opaque")) {
+              cache.put(req, resp.clone());
+            }
+            return resp;
+          } catch (err) {
+            const enCache = await cache.match(req, { ignoreSearch: true });
+            return enCache || Response.error();
+          }
+        })(),
+      );
+      return;
+    }
+
+    // 3) Imágenes, fuentes y manifest sin ?v=: stale-while-revalidate
     e.respondWith(
       (async () => {
         const cache = await caches.open(VERSION);
