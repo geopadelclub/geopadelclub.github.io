@@ -91,6 +91,18 @@ function _mostrarErrorTurnstile(texto) {
   }
 }
 
+let tsLoginInteractive = false,
+  tsLoginErrored = false;
+
+function _setTurnstileLoginHint(texto) {
+  const slot = $("cfLogin");
+  if (slot) slot.classList.toggle("is-interactive", !!texto);
+  const hint = $("cfLoginHint");
+  if (!hint) return;
+  hint.textContent = texto || "";
+  hint.hidden = !texto;
+}
+
 function iniciarTurnstileLogin() {
   if (!TURNSTILE_SITEKEY || tsLoginId !== null) return;
   const e = $("cfLogin");
@@ -98,20 +110,42 @@ function iniciarTurnstileLogin() {
   const t = () => {
     if (tsLoginId !== null || !window.turnstile) return;
     try {
+      tsLoginInteractive = false;
+      tsLoginErrored = false;
       tsLoginId = window.turnstile.render("#cfLogin", {
         sitekey: TURNSTILE_SITEKEY,
-        callback: (e) => {
-          tsLoginToken = e;
+        appearance: "interaction-only",
+        callback: (token) => {
+          tsLoginToken = token;
+          tsLoginInteractive = false;
+          tsLoginErrored = false;
+          _setTurnstileLoginHint("");
+        },
+        "before-interactive-callback": () => {
+          tsLoginInteractive = true;
+          _setTurnstileLoginHint(
+            "Completa la verificación rápida para continuar.",
+          );
+        },
+        "after-interactive-callback": () => {
+          tsLoginInteractive = false;
+          _setTurnstileLoginHint("");
         },
         "expired-callback": () => {
           tsLoginToken = "";
+          tsLoginInteractive = false;
+          _setTurnstileLoginHint("");
         },
         "error-callback": () => {
           tsLoginToken = "";
+          tsLoginInteractive = false;
+          tsLoginErrored = true;
+          _setTurnstileLoginHint("");
         },
       });
     } catch (err) {
       console.error("Error al renderizar Turnstile:", err);
+      tsLoginErrored = true;
       _mostrarErrorTurnstile(
         "No se pudo cargar la verificación anti-spam. Recarga la página o usa otro navegador.",
       );
@@ -127,6 +161,7 @@ function iniciarTurnstileLogin() {
   n.async = true;
   n.onload = t;
   n.onerror = () => {
+    tsLoginErrored = true;
     _mostrarErrorTurnstile(
       "No se pudo cargar la verificación anti-spam. Revisa tu conexión o prueba con otro navegador.",
     );
@@ -134,6 +169,7 @@ function iniciarTurnstileLogin() {
   document.head.appendChild(n);
   setTimeout(() => {
     if (tsLoginId === null && !window.turnstile) {
+      tsLoginErrored = true;
       _mostrarErrorTurnstile(
         "La verificación anti-spam está tardando demasiado. Recarga la página.",
       );
@@ -142,21 +178,53 @@ function iniciarTurnstileLogin() {
 }
 function reiniciarTurnstileLogin() {
   tsLoginToken = "";
+  tsLoginInteractive = false;
+  tsLoginErrored = false;
+  _setTurnstileLoginHint("");
   if (window.turnstile && tsLoginId !== null)
     try {
       window.turnstile.reset(tsLoginId);
     } catch (e) {}
 }
+function esperarTokenTurnstileLogin(timeoutMs = 15000) {
+  if (tsLoginToken) return Promise.resolve(tsLoginToken);
+  iniciarTurnstileLogin();
+  return new Promise((resolve) => {
+    let elapsed = 0;
+    const inicio = Date.now();
+    const iv = setInterval(() => {
+      if (tsLoginToken) {
+        clearInterval(iv);
+        resolve(tsLoginToken);
+        return;
+      }
+      if (tsLoginErrored) {
+        clearInterval(iv);
+        resolve("");
+        return;
+      }
+      if (!tsLoginInteractive) elapsed += 150;
+      if (elapsed > timeoutMs || Date.now() - inicio > 120000) {
+        clearInterval(iv);
+        resolve("");
+      }
+    }, 150);
+  });
+}
 async function cargarPerfil(e) {
-  if (!supabaseClient) return null;
+  if (!supabaseClient) return { perfil: null, error: new Error("Sin cliente") };
   const { data: t, error: n } = await supabaseClient
     .from("usuarios")
     .select("id,usuario,nombre,rol")
     .eq("auth_id", e.id)
     .eq("estado", "Activo")
     .maybeSingle();
-  if (n || !t) return null;
-  return { id: t.id, user: t.usuario, nombre: t.nombre, rol: t.rol };
+  if (n) return { perfil: null, error: n };
+  if (!t) return { perfil: null, error: null };
+  return {
+    perfil: { id: t.id, user: t.usuario, nombre: t.nombre, rol: t.rol },
+    error: null,
+  };
 }
 async function comprobarSesion() {
   const ov = document.getElementById("loadingOverlay");
@@ -193,7 +261,8 @@ async function comprobarSesion() {
       if (sesionCaducada()) {
         await supabaseClient.auth.signOut();
         try {
-          localStorage.removeItem(CLAVE_SESION_INI);
+          storage.removeItem(CLAVE_SESION_INI);
+          storage.removeItem(CLAVE_ULT_ACT);
         } catch (err) {}
         mostrarLogin();
         if (ov) {
@@ -204,10 +273,10 @@ async function comprobarSesion() {
         return;
       }
 
-      const n = await cargarPerfil(t.session.user);
+      const { perfil: n, error: errPerfil } = await cargarPerfil(t.session.user);
       if (n) {
         usuarioSesion = n;
-        marcarInicioSesion();
+        if (!storage.getItem(CLAVE_SESION_INI)) marcarInicioSesion();
 
         mostrarPanelAdmin()
           .catch((err) => {
@@ -222,7 +291,26 @@ async function comprobarSesion() {
           });
         return;
       }
+      if (errPerfil) {
+        console.error("Error de red cargando perfil:", errPerfil);
+        toast("Sin conexión al verificar la sesión. Recarga cuando vuelva internet.", "warn");
+        mostrarLogin();
+        if (ov) {
+          ov.style.opacity = "0";
+          setTimeout(() => ov.remove(), 200);
+        }
+        return;
+      }
       await supabaseClient.auth.signOut();
+      try {
+        storage.removeItem(CLAVE_SESION_INI);
+        storage.removeItem(CLAVE_ULT_ACT);
+      } catch (err) {}
+    } else {
+      try {
+        storage.removeItem(CLAVE_SESION_INI);
+        storage.removeItem(CLAVE_ULT_ACT);
+      } catch (err) {}
     }
   } catch (err) {
     console.error("Error al comprobar sesión:", err);
@@ -383,16 +471,23 @@ $("loginForm").addEventListener("submit", async function (e) {
     t.innerText = "Introduce usuario y contraseña";
     return;
   }
-  if (TURNSTILE_SITEKEY && !tsLoginToken) {
-    t.className = "msg-error";
-    t.innerText = "Completa la verificación anti-spam";
-    return;
-  }
   loginEnCurso = !0;
   n.disabled = !0;
   n.innerText = "Verificando...";
   t.className = "";
   t.innerText = "Conectando...";
+  if (TURNSTILE_SITEKEY && !tsLoginToken) {
+    await esperarTokenTurnstileLogin();
+    if (!tsLoginToken) {
+      t.className = "msg-error";
+      t.innerText = "No se pudo verificar el anti-spam. Inténtalo de nuevo.";
+      reiniciarTurnstileLogin();
+      loginEnCurso = !1;
+      n.disabled = !1;
+      n.innerText = "Entrar al Panel";
+      return;
+    }
+  }
   try {
     await inicializarSupabase();
   } catch (e) {
@@ -428,8 +523,11 @@ $("loginForm").addEventListener("submit", async function (e) {
           : "Credenciales incorrectas";
       } else throw a;
     } else {
-      const a = await cargarPerfil(e.user);
-      if (!a) {
+      const { perfil: a, error: errPerfil } = await cargarPerfil(e.user);
+      if (errPerfil) {
+        t.className = "msg-error";
+        t.innerText = "Error de conexión. Inténtalo de nuevo.";
+      } else if (!a) {
         await supabaseClient.auth.signOut();
         t.className = "msg-error";
         t.innerText =

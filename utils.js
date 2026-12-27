@@ -23,7 +23,17 @@ const storage = {
       return false;
     }
   },
+  getItem(key) {
+    return this.get(key);
+  },
+  setItem(key, value) {
+    this.set(key, value);
+  },
+  removeItem(key) {
+    this.remove(key);
+  },
 };
+window.storage = storage;
 window.$ = (e) => document.getElementById(e);
 const esc = (e) =>
     String(e ?? "").replace(

@@ -2764,8 +2764,23 @@ body {
 }
 
 .cf-login-slot {
+  margin: 0;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+}
+
+.cf-login-slot.is-interactive {
   margin: 8px 0 12px;
   min-height: 65px;
+}
+
+.cf-login-hint {
+  margin: 4px 0 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+  text-align: center;
 }
 
 .deuda-csv-btn {

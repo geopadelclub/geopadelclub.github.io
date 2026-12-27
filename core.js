@@ -1,7 +1,7 @@
 /* © Geopadel · Todos los derechos reservados. Queda prohibida la reproducción total o parcial sin autorización. */
 const DOMINIO_LOGIN = "@geopadel.app";
-const SESION_MAX_MS = 8 * 3600 * 1000;
-const INACTIVIDAD_MAX_MS = 8 * 3600 * 1000;
+const SESION_MAX_MS = 6 * 3600 * 1000;
+const INACTIVIDAD_MAX_MS = 6 * 3600 * 1000;
 const AVISO_SESION_MS = 2 * 60 * 1000;
 const CLAVE_ULT_ACT = "gp-ult-actividad";
 const CLAVE_SESION_INI = "gp-sesion-ini";
@@ -230,64 +230,25 @@ function sesionCaducada() {
   return msSesionRestante() <= 0;
 }
 function msSesionRestante() {
-  let ini = 0,
-    ult = 0;
+  let ini = 0;
   try {
     ini = parseInt(storage.getItem(CLAVE_SESION_INI), 10) || 0;
-    ult = parseInt(storage.getItem(CLAVE_ULT_ACT), 10) || ini;
   } catch (e) {}
-  const ahora = Date.now();
-  const restanteMax = ini ? ini + SESION_MAX_MS - ahora : Infinity;
-  const restanteInac = ult ? ult + INACTIVIDAD_MAX_MS - ahora : Infinity;
-  return Math.min(restanteMax, restanteInac);
+  if (!ini) return Infinity;
+  return ini + SESION_MAX_MS - Date.now();
 }
 let _intervaloVigilancia = null;
 let _avisoSesionActivo = false;
 function iniciarVigilanciaSesion() {
   if (_intervaloVigilancia) return;
-  _intervaloVigilancia = setInterval(async () => {
+  _intervaloVigilancia = setInterval(() => {
     if (!usuarioSesion) return;
-    let ini = 0,
-      ult = 0;
-    try {
-      ini = parseInt(storage.getItem(CLAVE_SESION_INI), 10) || 0;
-      ult = parseInt(storage.getItem(CLAVE_ULT_ACT), 10) || ini;
-    } catch (e) {}
-    const ahora = Date.now();
-    const restanteMax = ini ? ini + SESION_MAX_MS - ahora : Infinity;
-    const restanteInac = ult ? ult + INACTIVIDAD_MAX_MS - ahora : Infinity;
-    const restante = Math.min(restanteMax, restanteInac);
-
-    if (restante <= 0) {
-      const motivo =
-        restanteMax <= 0 ? "max" : restanteInac <= 0 ? "inac" : null;
+    if (msSesionRestante() <= 0) {
       cerrarSesion();
       toast(
-        motivo === "max"
-          ? "La sesión ha alcanzado el máximo de 8 h. Vuelve a entrar."
-          : "La sesión ha caducado por inactividad. Vuelve a entrar.",
+        "La sesión ha alcanzado el máximo de 6 h. Vuelve a entrar.",
         "warn",
       );
-      return;
-    }
-    if (
-      restanteInac <= AVISO_SESION_MS &&
-      restanteMax > AVISO_SESION_MS &&
-      !_avisoSesionActivo
-    ) {
-      _avisoSesionActivo = true;
-      const seg = Math.ceil(restanteInac / 1000);
-      const ok = await customConfirm(
-        `Tu sesión caducará en ${seg} segundos por inactividad. ¿Quieres seguir conectado?`,
-        "Sesión a punto de caducar",
-      );
-      _avisoSesionActivo = false;
-      if (ok) {
-        renovarInactividad();
-        toast("Sesión renovada", "ok");
-      } else {
-        cerrarSesion();
-      }
     }
   }, 15000);
 }
