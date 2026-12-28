@@ -1,5 +1,5 @@
 /* © Geopadel · Todos los derechos reservados. Queda prohibida la reproducción total o parcial sin autorización. */
-const VERSION = 'geopadel-e2e04333bf';
+const VERSION = 'geopadel-2fc465e692';
 const BASE = [
   "./",
   "index.html",
@@ -236,7 +236,7 @@ self.addEventListener("fetch", (e) => {
         (async () => {
           const cache = await caches.open(VERSION);
           try {
-            const resp = await conTiempo(fetch(req), 3000);
+            const resp = await conTiempo(fetch(req, { cache: "no-cache" }), 3000);
             if (resp && (resp.ok || resp.type === "opaque")) {
               cache.put(req, resp.clone());
             }

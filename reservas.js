@@ -3,6 +3,19 @@ let reqReservas = 0;
 let _pendingPagoUnico = null;
 let listaEsperaCache = [];
 let _guardandoReserva = false;
+let vistaReservasMovil =
+  (typeof storage !== "undefined" && storage.getItem
+    ? storage.getItem("gp-panel-vista-reservas")
+    : null) || "agenda";
+if (vistaReservasMovil !== "agenda" && vistaReservasMovil !== "cuadrante") {
+  vistaReservasMovil = "agenda";
+}
+let filtroAgendaMovil = "todas";
+let scrollAgendaAhoraPendiente = true;
+let mostrarAnterioresAgenda = false;
+const horasColapsadasAgenda = new Set();
+let _reservaSheetActual = null;
+let _cobroSheetEnCurso = false;
 
 function resetBtnGuardar() {
   const btn = $("btnGuardarReserva");
@@ -88,6 +101,9 @@ function inicializarFechaHoy() {
 let _timeoutReservas = null;
 function alCambiarFecha() {
   scrollAhoraPendiente = true;
+  scrollAgendaAhoraPendiente = true;
+  mostrarAnterioresAgenda = false;
+  horasColapsadasAgenda.clear();
   actualizarLabelFecha();
 
   clearTimeout(_timeoutReservas);
@@ -398,14 +414,21 @@ ${tieneNota && heightPx >= 150 ? `<div class="reserva-nota-txt">${esc(r.notas)}<
     wrapper.scrollTop = prevScrollTop;
     wrapper.scrollLeft = prevScrollLeft;
   }
+  aplicarVistaReservas();
+  renderizarAgendaMovil(reservas, isoGrid);
 }
 setInterval(() => {
   if (document.hidden || !usuarioSesion) return;
   if ($("fechaCuadrante").value !== fechaLocalISO()) return;
+  const ahora = new Date();
+  const ahoraTxt = $("agendaAhoraText");
+  if (ahoraTxt) {
+    ahoraTxt.textContent = `AHORA · ${minToTimeStr(ahora.getHours() * 60 + ahora.getMinutes())}`;
+  }
   const grid = $("playtomicGrid");
   if (!grid || !grid.querySelector(".court-line-now")) return;
   const ppm = pxPorMin();
-  const minAhora = new Date().getHours() * 60 + new Date().getMinutes();
+  const minAhora = ahora.getHours() * 60 + ahora.getMinutes();
   const top = (minAhora - horaInicioGrid * 60) * ppm;
   grid.style.setProperty("--now-top", `${top}px`);
 }, 60000);
@@ -2092,14 +2115,14 @@ async function confirmarGuardarReserva() {
   }
 }
 
-async function eliminarReservaRPC(alcance) {
-  const id = $("modalReservaId").value;
-  if (!id) return;
+async function eliminarReservaRPC(alcance, explicitId = null) {
+  const id = explicitId || $("modalReservaId").value;
+  if (!id) return false;
   const msg =
     alcance === "serie"
       ? "¿Eliminar esta reserva y todas las siguientes de la serie?"
       : "¿Eliminar esta reserva? Se devolverán los pagos registrados.";
-  if (!(await customConfirm(msg))) return;
+  if (!(await customConfirm(msg))) return false;
 
   const reserva = (datosLocales.reservas || []).find(
     (x) => String(x.id) === String(id),
@@ -2144,7 +2167,7 @@ async function eliminarReservaRPC(alcance) {
         : (data && data.message) || "No se pudo eliminar la reserva",
       "err",
     );
-  cerrarModal();
+  if (!explicitId) cerrarModal();
   toast(alcance === "serie" ? "Serie eliminada" : "Reserva eliminada");
   cargarReservasHoy();
   cargarCajaHoy();
@@ -2158,6 +2181,7 @@ async function eliminarReservaRPC(alcance) {
       pista: r.pista,
     });
   }
+  return true;
 }
 
 async function buscarEnListaEsperaCoincidencias(fecha, hora, duracion) {
@@ -3433,3 +3457,768 @@ if ($("btnRefrescarReservas")) {
   });
 }
 aplicarEnterGuardar("modalReserva", "#btnGuardarReserva");
+
+function esViewportMovilReservas() {
+  return window.matchMedia("(max-width: 900px)").matches;
+}
+
+function infoPagoReserva(r) {
+  const nJug = parseInt(r.numJugadores, 10) || 4;
+  const arrPagos = String(r.pagosJugadores || "").split(",");
+  while (arrPagos.length < nJug) arrPagos.push("0");
+  let pagados = 0;
+  for (let i = 0; i < nJug; i++) {
+    if (arrPagos[i] === "Efectivo" || arrPagos[i] === "Tarjeta") pagados++;
+  }
+  const totalPagado = pagados >= nJug;
+  const clase = totalPagado
+    ? "is-pagado"
+    : pagados > 0
+      ? "is-parcial"
+      : "is-pendiente";
+  const texto = totalPagado
+    ? "Pagado"
+    : pagados > 0
+      ? `Parcial ${pagados}/${nJug}`
+      : "Sin pagar";
+  const icono = totalPagado
+    ? '<i class="bi bi-check-lg" aria-hidden="true"></i>'
+    : pagados > 0
+      ? '<i class="bi bi-pie-chart" aria-hidden="true"></i>'
+      : '<i class="bi bi-clock" aria-hidden="true"></i>';
+  const badgeHtml = `<span class="agenda-badge ${clase}">${icono}${texto}</span>`;
+  return { nJug, pagados, totalPagado, clase, texto, badgeHtml };
+}
+
+function claseTipoAgenda(r, totalPagado) {
+  let tipoCls = "agenda-tipo-normal";
+  if (r.tipoReserva === "Pena") tipoCls = "agenda-tipo-pena";
+  if (r.tipoReserva === "Torneo") tipoCls = "agenda-tipo-torneo";
+  if (r.tipoReserva === "Entrenamiento") {
+    tipoCls =
+      esEntrenador() &&
+      String(r.empleado || "") === String(usuarioSesion.user || "")
+        ? "agenda-tipo-entreno-propio"
+        : "agenda-tipo-entreno";
+  }
+  return `${tipoCls}${totalPagado ? " is-pagada" : ""}`;
+}
+
+function etiquetaTipoReserva(r) {
+  if (r.tipoReserva === "Pena") return "Peña";
+  if (r.tipoReserva === "Torneo") return "Torneo";
+  if (r.tipoReserva === "Entrenamiento") return "Entreno";
+  return "Normal";
+}
+
+function pistasLibresEnFranja(min, reservas, bloqueos) {
+  const fin = min + 30;
+  return listaPistas.filter((pista) => {
+    const ocupadaReserva = reservas.some((r) => {
+      if (r.pista !== pista) return false;
+      const a = timeToMin(r.horaInicio);
+      const b = a + (parseInt(r.duracionMin, 10) || 90);
+      return a < fin && b > min;
+    });
+    if (ocupadaReserva) return false;
+    const ocupadaBloqueo = bloqueos.some((b) => {
+      if (b.pista !== pista) return false;
+      const a = timeToMin(b.hora_inicio);
+      const f = timeToMin(b.hora_fin);
+      return a < fin && f > min;
+    });
+    return !ocupadaBloqueo;
+  });
+}
+
+function aplicarVistaReservas() {
+  const tab = $("tab-reservas");
+  const gridWrap = $("gridWrapper");
+  const agendaWrap = $("agendaWrapper");
+  const filtros = $("agendaFiltros");
+  if (!tab || !gridWrap || !agendaWrap) return;
+
+  const esMovil = esViewportMovilReservas();
+  const mostrarAgenda = esMovil && vistaReservasMovil === "agenda";
+
+  tab.dataset.vista = mostrarAgenda ? "agenda" : "cuadrante";
+  gridWrap.hidden = mostrarAgenda;
+  agendaWrap.hidden = !mostrarAgenda;
+  if (filtros) filtros.hidden = !mostrarAgenda;
+
+  document.querySelectorAll("#vistaReservasToggle [data-vista]").forEach((btn) => {
+    const activo = btn.dataset.vista === vistaReservasMovil;
+    btn.classList.toggle("active", activo);
+    btn.setAttribute("aria-pressed", activo ? "true" : "false");
+  });
+  document.querySelectorAll("#agendaFiltros [data-filtro]").forEach((btn) => {
+    const activo = btn.dataset.filtro === filtroAgendaMovil;
+    btn.classList.toggle("active", activo);
+    btn.setAttribute("aria-pressed", activo ? "true" : "false");
+  });
+}
+
+function nombrePistaCorto(pista) {
+  const s = String(pista || "").trim();
+  const mMaster = s.match(/^(\d+)\s+PADEL\s+MASTER/i);
+  if (mMaster) return `P${mMaster[1]}·M`;
+  const mPista = s.match(/^Pista\s+(\d+)/i);
+  if (mPista) return `P${mPista[1]}`;
+  return s;
+}
+
+function pad2(n) {
+  return String(n).padStart(2, "0");
+}
+
+function htmlCardAgendaReserva(r) {
+  const iniMin = timeToMin(r.horaInicio);
+  const dur = parseInt(r.duracionMin, 10) || 90;
+  const finTxt = minToTimeStr(iniMin + dur);
+  const pago = infoPagoReserva(r);
+  const titulo = r.nombreEntidad ? r.nombreEntidad : r.cliente;
+  const tieneNota = !!String(r.notas || "").trim();
+  const deuda = tieneDeudaPendiente(r.telefono);
+  const iconoOrigen = r.esHappyHour
+    ? '<i class="bi bi-sun agenda-ico-hh" aria-hidden="true" title="Happy Hour"></i>'
+    : r.origen === "web"
+      ? '<i class="bi bi-globe2" aria-hidden="true" title="Reserva web"></i>'
+      : "";
+  const iconoSerie = r.serie
+    ? '<i class="bi bi-repeat" aria-hidden="true" title="Reserva repetida"></i>'
+    : "";
+  const deudaHtml = deuda
+    ? '<span class="agenda-badge is-deuda"><i class="bi bi-exclamation-circle" aria-hidden="true"></i>Deuda</span>'
+    : "";
+  const notaHtml = tieneNota
+    ? `<span class="agenda-nota-dot" title="${esc(r.notas)}"><i class="bi bi-sticky-fill" aria-hidden="true"></i></span>`
+    : "";
+  const tipoChip =
+    r.tipoReserva && r.tipoReserva !== "Normal"
+      ? `<span class="agenda-tipo-chip">${esc(etiquetaTipoReserva(r))}</span>`
+      : "";
+
+  return `<button type="button" class="agenda-card ${claseTipoAgenda(r, pago.totalPagado)}" data-id="${esc(r.id)}" aria-label="${esc(titulo)}, ${esc(r.pista)}, de ${esc(r.horaInicio)} a ${esc(finTxt)}, ${esc(pago.texto)}">
+    <div class="agenda-row-main">
+      <span class="agenda-card-pista" title="${esc(r.pista)}">${esc(nombrePistaCorto(r.pista))}</span>
+      <span class="agenda-card-title">${iconoOrigen}${iconoSerie}<span class="agenda-card-name">${esc(titulo || "Sin nombre")}</span></span>
+      <span class="agenda-card-precio">${esc(eur(r.precio))}</span>
+    </div>
+    <div class="agenda-row-sub">
+      <span class="agenda-card-time">${esc(r.horaInicio)}–${esc(finTxt)}</span>
+      <span class="agenda-sub-badges">${pago.badgeHtml}${tipoChip}${deudaHtml}${notaHtml}</span>
+    </div>
+  </button>`;
+}
+
+function htmlCardAgendaBloqueo(b) {
+  const ini = String(b.hora_inicio || "").slice(0, 5);
+  const fin = String(b.hora_fin || "").slice(0, 5);
+  return `<div class="agenda-card agenda-card-bloqueo" aria-label="Pista ${esc(b.pista)} bloqueada de ${esc(ini)} a ${esc(fin)}">
+    <div class="agenda-row-main">
+      <span class="agenda-card-pista" title="${esc(b.pista)}">${esc(nombrePistaCorto(b.pista))}</span>
+      <span class="agenda-card-title"><span class="agenda-card-name">${esc(b.motivo || "No disponible")}</span></span>
+      <span class="agenda-badge is-bloqueo"><i class="bi bi-lock" aria-hidden="true"></i>Bloq.</span>
+    </div>
+    <div class="agenda-row-sub">
+      <span class="agenda-card-time">${esc(ini)}–${esc(fin)}</span>
+    </div>
+  </div>`;
+}
+
+function renderizarBarraSaltoHoras(franjas, minAhora, esHoy) {
+  if (!franjas.length) return "";
+  const chips = franjas
+    .map((g) => {
+      const esAhora = esHoy && g.min <= minAhora && minAhora < g.minFin;
+      const cls = [
+        "agenda-jump-chip",
+        esAhora ? "is-now" : "",
+        g.pasada ? "is-past" : "",
+        g.pendientes > 0 ? "has-pendiente" : "",
+      ]
+        .filter(Boolean)
+        .join(" ");
+      const txt = minToTimeStr(g.min);
+      return `<button type="button" class="${cls}" data-jump-min="${g.min}" aria-label="Ir a las ${txt}${g.pendientes > 0 ? `, ${g.pendientes} sin pagar` : ""}">${txt}</button>`;
+    })
+    .join("");
+  return `<nav class="agenda-hour-jump" aria-label="Saltar a un tramo horario">${chips}</nav>`;
+}
+
+function construirGruposFranja(reservas, bloqueos, isoGrid, minAhora, esHoy) {
+  const iniMin = horaInicioGrid * 60;
+  const finMin = horaFinGrid * 60;
+  const grupos = [];
+
+  for (let min = iniMin; min <= finMin; min += 30) {
+    const minFin = min + 30;
+    const resSlot = reservas
+      .filter((r) => {
+        const rm = timeToMin(r.horaInicio);
+        return rm >= min && rm < minFin;
+      })
+      .sort(
+        (a, b) =>
+          timeToMin(a.horaInicio) - timeToMin(b.horaInicio) ||
+          String(a.pista).localeCompare(String(b.pista)),
+      );
+    const bloqSlot = bloqueos
+      .filter((b) => {
+        const bm = timeToMin(b.hora_inicio);
+        return bm >= min && bm < minFin;
+      })
+      .sort(
+        (a, b) =>
+          timeToMin(a.hora_inicio) - timeToMin(b.hora_inicio) ||
+          String(a.pista).localeCompare(String(b.pista)),
+      );
+
+    const cerrado = esCerrado(min, isoGrid);
+    const libres = cerrado ? [] : pistasLibresEnFranja(min, reservas, bloqueos);
+    const tieneContenido = resSlot.length > 0 || bloqSlot.length > 0;
+    if (cerrado && !tieneContenido) continue;
+
+    const pendientes = resSlot.filter((r) => !infoPagoReserva(r).totalPagado).length;
+
+    grupos.push({
+      min,
+      minFin,
+      resSlot,
+      bloqSlot,
+      libres,
+      pendientes,
+      tieneContenido,
+      cerrado,
+      pasada: esHoy && minFin <= minAhora,
+    });
+  }
+  return grupos;
+}
+
+function renderizarBloqueAgendaFranja(g, esHoy, minAhora) {
+  const esActual = esHoy && g.min <= minAhora && minAhora < g.minFin;
+  const plegada = horasColapsadasAgenda.has(g.min);
+  const totalOcup = g.resSlot.length + g.bloqSlot.length;
+  const metaParts = [];
+  if (g.resSlot.length > 0) {
+    metaParts.push(`${g.resSlot.length} res.`);
+  }
+  if (g.pendientes > 0) {
+    metaParts.push(`<b class="agenda-meta-pend">${g.pendientes} pend.</b>`);
+  }
+  if (g.bloqSlot.length > 0) {
+    metaParts.push(`${g.bloqSlot.length} bloq.`);
+  }
+  const btnAdd =
+    !g.cerrado && g.libres.length > 0
+      ? `<button type="button" class="agenda-free-btn is-pill" data-min="${g.min}" data-pista="${esc(g.libres[0])}" aria-label="Añadir reserva a las ${minToTimeStr(g.min)} (${g.libres.length} libres)">+${g.libres.length}</button>`
+      : "";
+
+  return `<section class="agenda-hour-group${esActual ? " is-now" : ""}${plegada ? " is-collapsed" : ""}" id="agenda-m-${g.min}">
+    <div class="agenda-hour-head">
+      <button type="button" class="agenda-hour-toggle" data-toggle-min="${g.min}" aria-expanded="${plegada ? "false" : "true"}">
+        <span class="agenda-slot-hora">${minToTimeStr(g.min)}</span>
+        ${esActual ? '<span class="agenda-now-pill">AHORA</span>' : ""}
+        <span class="agenda-hour-meta">${metaParts.join(" · ") || `${totalOcup}`}</span>
+        <i class="bi bi-chevron-${plegada ? "down" : "up"} agenda-hour-caret" aria-hidden="true"></i>
+      </button>
+      ${btnAdd}
+    </div>
+    <div class="agenda-slot-cards"${plegada ? " hidden" : ""}>
+      ${g.resSlot.map(htmlCardAgendaReserva).join("")}
+      ${g.bloqSlot.map(htmlCardAgendaBloqueo).join("")}
+    </div>
+  </section>`;
+}
+
+function renderizarAgendaMovil(reservas, isoGrid) {
+  const agenda = $("agendaWrapper");
+  if (!agenda) return;
+  if (!esViewportMovilReservas() || vistaReservasMovil !== "agenda") return;
+
+  const bloqueos = datosLocales.bloqueos || [];
+  const esHoy = isoGrid === fechaLocalISO();
+  const ahora = new Date();
+  const minAhora = ahora.getHours() * 60 + ahora.getMinutes();
+  const horaActual = ahora.getHours();
+  const ahoraLabel = `AHORA · ${minToTimeStr(minAhora)}`;
+  const marcadorAhoraHtml = `<div class="agenda-now" id="agendaNowMarker"><span class="agenda-now-dot" aria-hidden="true"></span><span id="agendaAhoraText">${esc(ahoraLabel)}</span><span class="agenda-now-line" aria-hidden="true"></span></div>`;
+
+  if (filtroAgendaMovil === "sin-pagar") {
+    const pendientes = reservas
+      .filter((r) => !infoPagoReserva(r).totalPagado)
+      .sort(
+        (a, b) =>
+          timeToMin(a.horaInicio) - timeToMin(b.horaInicio) ||
+          String(a.pista).localeCompare(String(b.pista)),
+      );
+    if (!pendientes.length) {
+      agenda.innerHTML = `<div class="agenda-empty"><i class="bi bi-check2-circle" aria-hidden="true"></i><p>No hay reservas sin pagar en este día.</p></div>`;
+      scrollAgendaAhoraPendiente = false;
+      return;
+    }
+    const grupos = new Map();
+    pendientes.forEach((r) => {
+      const m = Math.floor(timeToMin(r.horaInicio) / 30) * 30;
+      if (!grupos.has(m)) grupos.set(m, []);
+      grupos.get(m).push(r);
+    });
+    let html = "";
+    grupos.forEach((items, m) => {
+      html += `<section class="agenda-hour-group${esHoy && m <= minAhora && minAhora < m + 30 ? " is-now" : ""}" id="agenda-m-${m}">
+        <div class="agenda-hour-head">
+          <div class="agenda-hour-toggle is-static">
+            <span class="agenda-slot-hora">${minToTimeStr(m)}</span>
+            <span class="agenda-hour-meta"><b class="agenda-meta-pend">${items.length} ${items.length === 1 ? "pendiente" : "pendientes"}</b></span>
+          </div>
+        </div>
+        <div class="agenda-slot-cards">${items.map(htmlCardAgendaReserva).join("")}</div>
+      </section>`;
+    });
+    agenda.innerHTML = html;
+    scrollAgendaAhoraPendiente = false;
+    return;
+  }
+
+  if (filtroAgendaMovil === "libres") {
+    const iniGrid = horaInicioGrid * 60;
+    const finGrid = horaFinGrid * 60;
+    const slotsLibres = [];
+    for (let min = iniGrid; min <= finGrid; min += 30) {
+      if (esCerrado(min, isoGrid)) continue;
+      if (esHoy && !mostrarAnterioresAgenda && min + 30 <= minAhora) continue;
+      const libres = pistasLibresEnFranja(min, reservas, bloqueos);
+      if (libres.length > 0) {
+        slotsLibres.push({ min, libres });
+      }
+    }
+    let pastBtn = "";
+    if (esHoy) {
+      let ocultos = 0;
+      for (let min = iniGrid; min <= finGrid; min += 30) {
+        if (!esCerrado(min, isoGrid) && min + 30 <= minAhora) {
+          if (pistasLibresEnFranja(min, reservas, bloqueos).length > 0) ocultos++;
+        }
+      }
+      if (ocultos > 0) {
+        pastBtn = `<button type="button" class="agenda-past-toggle" data-toggle-anteriores="1">
+          <i class="bi bi-clock-history" aria-hidden="true"></i>
+          <span>${mostrarAnterioresAgenda ? "Ocultar horas pasadas" : `Ver horas pasadas (${ocultos} franjas)`}</span>
+          <i class="bi bi-chevron-${mostrarAnterioresAgenda ? "up" : "down"}" aria-hidden="true"></i>
+        </button>`;
+      }
+    }
+    if (!slotsLibres.length) {
+      agenda.innerHTML =
+        pastBtn +
+        `<div class="agenda-empty"><i class="bi bi-calendar-x" aria-hidden="true"></i><p>No quedan huecos libres por delante hoy.</p></div>`;
+      scrollAgendaAhoraPendiente = false;
+      return;
+    }
+    const gridHtml = slotsLibres
+      .map(
+        (s) =>
+          `<button type="button" class="agenda-free-chip agenda-free-btn" data-min="${s.min}" data-pista="${esc(s.libres[0])}" aria-label="Reservar a las ${minToTimeStr(s.min)}, ${s.libres.length} libres">
+            <span class="agenda-free-chip-time">${minToTimeStr(s.min)}</span>
+            <span class="agenda-free-chip-n">${s.libres.length} ${s.libres.length === 1 ? "libre" : "libres"}</span>
+          </button>`,
+      )
+      .join("");
+    agenda.innerHTML = `${pastBtn}<div class="agenda-free-grid">${gridHtml}</div>`;
+    scrollAgendaAhoraPendiente = false;
+    return;
+  }
+
+  // Vista "todas" compacta por tramos de 30 min
+  const gruposFranja = construirGruposFranja(reservas, bloqueos, isoGrid, minAhora, esHoy);
+  if (!gruposFranja.length) {
+    agenda.innerHTML = `<div class="agenda-empty"><i class="bi bi-calendar2" aria-hidden="true"></i><p>Sin reservas ni pistas disponibles este día.</p></div>`;
+    scrollAgendaAhoraPendiente = false;
+    return;
+  }
+
+  const pastGrupos = esHoy ? gruposFranja.filter((g) => g.pasada) : [];
+  const nextGrupos = esHoy ? gruposFranja.filter((g) => !g.pasada) : gruposFranja;
+  const pastResCount = pastGrupos.reduce((s, g) => s + g.resSlot.length, 0);
+  const pastPendCount = pastGrupos.reduce((s, g) => s + g.pendientes, 0);
+
+  let html = renderizarBarraSaltoHoras(gruposFranja, minAhora, esHoy);
+
+  if (pastGrupos.length > 0) {
+    const rango = `${minToTimeStr(pastGrupos[0].min)}–${minToTimeStr(pastGrupos[pastGrupos.length - 1].minFin)}`;
+    const pendTxt = pastPendCount > 0 ? ` · <b class="agenda-meta-pend">${pastPendCount} sin pagar</b>` : "";
+    html += `<button type="button" class="agenda-past-toggle" data-toggle-anteriores="1" aria-expanded="${mostrarAnterioresAgenda ? "true" : "false"}">
+      <i class="bi bi-clock-history" aria-hidden="true"></i>
+      <span>${mostrarAnterioresAgenda ? "Ocultar anteriores" : `Anteriores (${rango} · ${pastResCount} res.`}${mostrarAnterioresAgenda ? "" : `${pendTxt})` }</span>
+      <i class="bi bi-chevron-${mostrarAnterioresAgenda ? "up" : "down"}" aria-hidden="true"></i>
+    </button>`;
+  }
+
+  const listaVisible =
+    esHoy && !mostrarAnterioresAgenda ? nextGrupos : gruposFranja;
+
+  let nowInsertado = false;
+  let rangoVacio = null;
+  let prevMin = null;
+
+  const flushRangoVacio = () => {
+    if (!rangoVacio) return;
+    const iniTxt = minToTimeStr(rangoVacio.minIni);
+    const finTxt = minToTimeStr(rangoVacio.minFin + 30);
+    const labelRango =
+      rangoVacio.minIni === rangoVacio.minFin ? iniTxt : `${iniTxt}–${finTxt}`;
+    html += `<div class="agenda-free-range" id="agenda-m-${rangoVacio.minIni}" data-range-ini="${rangoVacio.minIni}" data-range-fin="${rangoVacio.minFin}">
+      <span class="agenda-slot-hora">${labelRango}</span>
+      <span class="agenda-free-inline">${rangoVacio.libres} libres</span>
+      <button type="button" class="agenda-free-btn is-compact" data-min="${rangoVacio.minIni}" data-pista="${esc(rangoVacio.pista)}" aria-label="Añadir reserva a las ${iniTxt}">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i>Añadir
+      </button>
+    </div>`;
+    rangoVacio = null;
+  };
+
+  listaVisible.forEach((g) => {
+    if (prevMin !== null && g.min - prevMin > 30) {
+      flushRangoVacio();
+      html += `<div class="agenda-break"><span>Turno de tarde</span></div>`;
+    }
+    if (esHoy && !nowInsertado && g.minFin > minAhora) {
+      flushRangoVacio();
+      html += marcadorAhoraHtml;
+      nowInsertado = true;
+    }
+
+    if (!g.tieneContenido) {
+      if (!g.libres.length) {
+        prevMin = g.min;
+        return;
+      }
+      if (rangoVacio && g.min === rangoVacio.minFin + 30) {
+        rangoVacio.minFin = g.min;
+        rangoVacio.libres = Math.min(rangoVacio.libres, g.libres.length);
+      } else {
+        flushRangoVacio();
+        rangoVacio = {
+          minIni: g.min,
+          minFin: g.min,
+          pista: g.libres[0],
+          libres: g.libres.length,
+        };
+      }
+    } else {
+      flushRangoVacio();
+      html += renderizarBloqueAgendaFranja(g, esHoy, minAhora);
+    }
+    prevMin = g.min;
+  });
+  flushRangoVacio();
+
+  if (esHoy && !nowInsertado && pastGrupos.length > 0 && nextGrupos.length === 0) {
+    html += marcadorAhoraHtml;
+    html += `<div class="agenda-empty is-slim"><i class="bi bi-moon-stars" aria-hidden="true"></i><p>No quedan más reservas hoy.</p></div>`;
+  }
+
+  agenda.innerHTML = html;
+
+  if (scrollAgendaAhoraPendiente) {
+    scrollAgendaAhoraPendiente = false;
+    if (esHoy) {
+      requestAnimationFrame(() => {
+        const chipNow = agenda.querySelector(".agenda-jump-chip.is-now");
+        if (chipNow && chipNow.scrollIntoView) {
+          chipNow.scrollIntoView({ inline: "center", block: "nearest", behavior: "auto" });
+        }
+      });
+    }
+  }
+}
+
+function cerrarReservaSheet() {
+  const sheet = $("reservaSheet");
+  if (sheet && sheet.open) sheet.close();
+  _reservaSheetActual = null;
+}
+
+function abrirReservaSheet(r) {
+  const sheet = $("reservaSheet");
+  if (!sheet || !r) return;
+  _reservaSheetActual = r;
+
+  const iniMin = timeToMin(r.horaInicio);
+  const dur = parseInt(r.duracionMin, 10) || 90;
+  const finTxt = minToTimeStr(iniMin + dur);
+  const pago = infoPagoReserva(r);
+  const titulo = r.nombreEntidad ? r.nombreEntidad : r.cliente || "Sin nombre";
+  const subCliente =
+    r.nombreEntidad && r.cliente ? ` · ${r.cliente}` : "";
+
+  $("sheetTitulo").textContent = titulo;
+  $("sheetMeta").textContent = `${r.pista} · ${fechaBonita(r.fecha)} · ${r.horaInicio}–${finTxt} (${dur} min) · ${eur(r.precio)}${subCliente}`;
+
+  const badges = [];
+  badges.push(pago.badgeHtml);
+  badges.push(`<span class="agenda-tipo-chip">${esc(etiquetaTipoReserva(r))}</span>`);
+  if (r.esHappyHour) {
+    badges.push('<span class="agenda-tipo-chip"><i class="bi bi-sun" aria-hidden="true"></i> Happy Hour</span>');
+  } else if (r.origen === "web") {
+    badges.push('<span class="agenda-tipo-chip"><i class="bi bi-globe2" aria-hidden="true"></i> Web</span>');
+  }
+  if (r.serie) {
+    badges.push('<span class="agenda-tipo-chip"><i class="bi bi-repeat" aria-hidden="true"></i> Serie</span>');
+  }
+  $("sheetBadges").innerHTML = badges.join("");
+
+  const deudaEl = $("sheetDeuda");
+  if (tieneDeudaPendiente(r.telefono)) {
+    deudaEl.hidden = false;
+    deudaEl.innerHTML =
+      '<i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> Atención: este cliente tiene deuda pendiente.';
+  } else {
+    deudaEl.hidden = true;
+    deudaEl.textContent = "";
+  }
+
+  const notaEl = $("sheetNota");
+  const notaTxt = String(r.notas || "").trim();
+  if (notaTxt) {
+    notaEl.hidden = false;
+    notaEl.innerHTML = `<i class="bi bi-sticky" aria-hidden="true"></i><span>${esc(notaTxt)}</span>`;
+  } else {
+    notaEl.hidden = true;
+    notaEl.textContent = "";
+  }
+
+  const acciones = [];
+  const puedeEditar = puedeEditarReserva(r);
+  if (puedeEditar && !pago.totalPagado) {
+    acciones.push(`<div class="sheet-cobro-row">
+      <button type="button" class="sheet-btn is-cobrar" data-sheet-action="cobrar-efectivo"><i class="bi bi-cash-coin" aria-hidden="true"></i>Cobrar efectivo</button>
+      <button type="button" class="sheet-btn is-cobrar-card" data-sheet-action="cobrar-tarjeta"><i class="bi bi-credit-card" aria-hidden="true"></i>Cobrar tarjeta</button>
+    </div>`);
+  }
+  if (puedeEditar) {
+    acciones.push(
+      `<button type="button" class="sheet-btn is-primary" data-sheet-action="editar"><i class="bi bi-pencil-square" aria-hidden="true"></i>Editar reserva</button>`,
+    );
+  }
+  if (r.telefono) {
+    const telRaw = String(r.telefono).replace(/[^\d+]/g, "");
+    const waNum = telWhatsApp(r.telefono);
+    const waHref = `https://wa.me/${waNum}?text=${encodeURIComponent(construirMensajeWhatsAppReserva(r))}`;
+    acciones.push(`<div class="sheet-contact-row">
+      <a class="sheet-btn is-neutral" href="tel:${esc(telRaw)}"><i class="bi bi-telephone" aria-hidden="true"></i>Llamar</a>
+      <a class="sheet-btn is-wa" href="${esc(waHref)}" target="_blank" rel="noopener noreferrer"><i class="bi bi-whatsapp" aria-hidden="true"></i>WhatsApp</a>
+    </div>`);
+  }
+  if (puedeEditar) {
+    acciones.push(
+      `<button type="button" class="sheet-btn is-danger" data-sheet-action="eliminar"><i class="bi bi-trash3" aria-hidden="true"></i>Eliminar reserva</button>`,
+    );
+  }
+  $("sheetAcciones").innerHTML = acciones.join("");
+
+  if (!sheet.open) sheet.showModal();
+}
+
+async function cobrarDesdeSheet(metodo) {
+  const r = _reservaSheetActual;
+  if (!r || _cobroSheetEnCurso) return;
+  if (!navigator.onLine) {
+    toast("Sin conexión a internet. No se puede cobrar ahora.", "warn");
+    return;
+  }
+  _cobroSheetEnCurso = true;
+  const btns = document.querySelectorAll("#sheetAcciones button");
+  btns.forEach((b) => (b.disabled = true));
+  try {
+    const { data, error } = await supabaseClient.rpc(
+      "cobrar_reserva_completa",
+      {
+        p_reserva_id: r.id,
+        p_metodo: metodo,
+        p_empleado: nombreUsuario(),
+      },
+    );
+    if (error) throw error;
+    if (data && data.success === false) {
+      throw new Error(data.message || "Error al cobrar");
+    }
+    toast(`Cobrado ${eur(r.precio)} (${metodo})`, "ok");
+    cerrarReservaSheet();
+    await cargarReservasHoy();
+    if (typeof cargarCajaHoy === "function") cargarCajaHoy();
+  } catch (err) {
+    toast("No se pudo cobrar: " + (err.message || err), "err");
+  } finally {
+    _cobroSheetEnCurso = false;
+    btns.forEach((b) => (b.disabled = false));
+  }
+}
+
+(function iniciarAgendaMovil() {
+  const headerBar = $("reservasHeaderBar");
+  const btnMas = $("btnMasReservas");
+  if (btnMas && headerBar) {
+    btnMas.addEventListener("click", () => {
+      const abierto = headerBar.classList.toggle("is-expanded");
+      btnMas.setAttribute("aria-expanded", abierto ? "true" : "false");
+    });
+  }
+
+  const toggle = $("vistaReservasToggle");
+  if (toggle) {
+    toggle.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-vista]");
+      if (!btn) return;
+      const nueva = btn.dataset.vista;
+      if (nueva !== "agenda" && nueva !== "cuadrante") return;
+      vistaReservasMovil = nueva;
+      if (typeof storage !== "undefined" && storage.setItem) {
+        storage.setItem("gp-panel-vista-reservas", nueva);
+      }
+      if (nueva === "agenda") scrollAgendaAhoraPendiente = true;
+      aplicarVistaReservas();
+      const iso = $("fechaCuadrante").value || fechaLocalISO();
+      const delDia = (datosLocales.reservas || []).filter((r) => r.fecha === iso);
+      if (nueva === "agenda") renderizarAgendaMovil(delDia, iso);
+    });
+  }
+
+  const filtros = $("agendaFiltros");
+  if (filtros) {
+    filtros.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-filtro]");
+      if (!btn) return;
+      filtroAgendaMovil = btn.dataset.filtro || "todas";
+      aplicarVistaReservas();
+      const iso = $("fechaCuadrante").value || fechaLocalISO();
+      const delDia = (datosLocales.reservas || []).filter((r) => r.fecha === iso);
+      renderizarAgendaMovil(delDia, iso);
+    });
+  }
+
+  const agenda = $("agendaWrapper");
+  if (agenda) {
+    agenda.addEventListener("click", (e) => {
+      const pastBtn = e.target.closest("[data-toggle-anteriores]");
+      if (pastBtn) {
+        mostrarAnterioresAgenda = !mostrarAnterioresAgenda;
+        const iso = $("fechaCuadrante").value || fechaLocalISO();
+        const delDia = (datosLocales.reservas || []).filter((r) => r.fecha === iso);
+        renderizarAgendaMovil(delDia, iso);
+        return;
+      }
+      const toggleMinBtn = e.target.closest("[data-toggle-min]");
+      if (toggleMinBtn) {
+        const m = parseInt(toggleMinBtn.dataset.toggleMin, 10);
+        if (!isNaN(m)) {
+          if (horasColapsadasAgenda.has(m)) horasColapsadasAgenda.delete(m);
+          else horasColapsadasAgenda.add(m);
+          const iso = $("fechaCuadrante").value || fechaLocalISO();
+          const delDia = (datosLocales.reservas || []).filter((r) => r.fecha === iso);
+          renderizarAgendaMovil(delDia, iso);
+        }
+        return;
+      }
+      const jumpBtn = e.target.closest("[data-jump-min]");
+      if (jumpBtn) {
+        const m = parseInt(jumpBtn.dataset.jumpMin, 10);
+        if (!isNaN(m)) {
+          const iso = $("fechaCuadrante").value || fechaLocalISO();
+          const esHoy = iso === fechaLocalISO();
+          const ahoraNow = new Date();
+          const minNow = ahoraNow.getHours() * 60 + ahoraNow.getMinutes();
+          let rerender = false;
+          if (esHoy && m + 30 <= minNow && !mostrarAnterioresAgenda) {
+            mostrarAnterioresAgenda = true;
+            rerender = true;
+          }
+          if (horasColapsadasAgenda.has(m)) {
+            horasColapsadasAgenda.delete(m);
+            rerender = true;
+          }
+          if (rerender) {
+            const delDia = (datosLocales.reservas || []).filter((r) => r.fecha === iso);
+            renderizarAgendaMovil(delDia, iso);
+          }
+          requestAnimationFrame(() => {
+            let target = $(`agenda-m-${m}`);
+            if (!target) {
+              target = Array.from(
+                agenda.querySelectorAll(".agenda-free-range[data-range-ini]"),
+              ).find((el) => {
+                const a = parseInt(el.dataset.rangeIni, 10);
+                const b = parseInt(el.dataset.rangeFin, 10);
+                return m >= a && m <= b;
+              });
+            }
+            if (target) {
+              target.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+          });
+        }
+        return;
+      }
+      const freeBtn = e.target.closest(".agenda-free-btn");
+      if (freeBtn) {
+        const min = parseInt(freeBtn.dataset.min, 10);
+        const pista = freeBtn.dataset.pista;
+        const iso = $("fechaCuadrante").value || fechaLocalISO();
+        if (!isNaN(min) && pista) {
+          abrirModalNuevaReserva(
+            [pista],
+            minToTimeStr(min),
+            esCerrado(min, iso) ? "Torneo" : "Normal",
+          );
+        }
+        return;
+      }
+      const card = e.target.closest(".agenda-card[data-id]");
+      if (!card) return;
+      const r = (datosLocales.reservas || []).find(
+        (x) => String(x.id) === String(card.dataset.id),
+      );
+      if (!r) return;
+      if (!puedeEditarReserva(r)) {
+        toast("Solo puedes gestionar tus propios entrenamientos", "warn");
+        return;
+      }
+      abrirReservaSheet(r);
+    });
+  }
+
+  const sheet = $("reservaSheet");
+  const btnCerrar = $("btnCerrarReservaSheet");
+  if (btnCerrar) btnCerrar.addEventListener("click", cerrarReservaSheet);
+  if (sheet) {
+    sheet.addEventListener("click", (e) => {
+      if (e.target === sheet) cerrarReservaSheet();
+    });
+    sheet.addEventListener("close", () => {
+      _reservaSheetActual = null;
+    });
+  }
+  const acciones = $("sheetAcciones");
+  if (acciones) {
+    acciones.addEventListener("click", async (e) => {
+      const btn = e.target.closest("[data-sheet-action]");
+      if (!btn || !_reservaSheetActual) return;
+      const act = btn.dataset.sheetAction;
+      const r = _reservaSheetActual;
+      if (act === "cobrar-efectivo") {
+        await cobrarDesdeSheet("Efectivo");
+      } else if (act === "cobrar-tarjeta") {
+        await cobrarDesdeSheet("Tarjeta");
+      } else if (act === "editar") {
+        cerrarReservaSheet();
+        abrirModalEditarReserva(r);
+      } else if (act === "eliminar") {
+        cerrarReservaSheet();
+        await eliminarReservaRPC("una", r.id);
+      }
+    });
+  }
+
+  aplicarVistaReservas();
+})();

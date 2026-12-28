@@ -303,11 +303,11 @@
           </div>
         </section>
         <section id="tab-reservas" class="tab-content">
-          <div class="playtomic-header-bar">
+          <div class="playtomic-header-bar" id="reservasHeaderBar">
             <button
               type="button"
               id="btnImprimir"
-              class="btn-imprimir"
+              class="btn-imprimir bar-extra-item"
               data-action="imprimir-dia"
               title="Imprimir las reservas del día (A4 horizontal)"
             >
@@ -317,14 +317,14 @@
             <div class="date-nav-group">
               <button
                 type="button"
-                class="btn-playtomic-nav"
+                class="btn-playtomic-nav bar-extra-item bar-nav-hoy"
                 data-action="ir-fecha-hoy"
               >
                 Hoy
               </button>
               <button
                 type="button"
-                class="btn-playtomic-nav"
+                class="btn-playtomic-nav bar-extra-item bar-nav-prev7"
                 data-action="cambiar-fecha"
                 data-offset="-7"
                 aria-label="Semana anterior"
@@ -334,7 +334,7 @@
               </button>
               <button
                 type="button"
-                class="btn-playtomic-nav"
+                class="btn-playtomic-nav bar-nav-prev1"
                 data-action="cambiar-fecha"
                 data-offset="-1"
                 aria-label="Día anterior"
@@ -358,7 +358,7 @@
               </span>
               <button
                 type="button"
-                class="btn-playtomic-nav"
+                class="btn-playtomic-nav bar-nav-next1"
                 data-action="cambiar-fecha"
                 data-offset="1"
                 aria-label="Día siguiente"
@@ -368,7 +368,7 @@
               </button>
               <button
                 type="button"
-                class="btn-playtomic-nav"
+                class="btn-playtomic-nav bar-extra-item bar-nav-next7"
                 data-action="cambiar-fecha"
                 data-offset="7"
                 aria-label="Semana siguiente"
@@ -378,15 +378,26 @@
               </button>
               <button
                 type="button"
-                class="btn-playtomic-nav"
+                class="btn-playtomic-nav bar-extra-item bar-nav-refresh"
                 id="btnRefrescarReservas"
                 aria-label="Recargar reservas"
                 title="Recargar reservas"
               >
                 <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
               </button>
+              <button
+                type="button"
+                class="btn-playtomic-nav btn-bar-mas"
+                id="btnMasReservas"
+                aria-expanded="false"
+                aria-controls="reservasHeaderBar"
+                aria-label="Más opciones de fecha e impresión"
+                title="Más opciones"
+              >
+                <i class="bi bi-three-dots" aria-hidden="true"></i>
+              </button>
             </div>
-            <div class="stats-chips">
+            <div class="stats-chips bar-extra-item">
               <span class="chip">Ocupación <b id="statOcupacion">0%</b></span>
               <span class="chip">Reservas <b id="statNumReservas">0</b></span>
             </div>
@@ -402,9 +413,66 @@
               <span class="txt">Crear Reserva</span>
             </button>
           </div>
+          <div id="reservasMobileBar" class="reservas-mobile-bar">
+            <div
+              id="vistaReservasToggle"
+              class="vista-reservas-toggle"
+              role="group"
+              aria-label="Cambiar vista de reservas"
+            >
+              <button
+                type="button"
+                class="vista-toggle-btn"
+                data-vista="agenda"
+                aria-pressed="true"
+              >
+                <i class="bi bi-list-ul" aria-hidden="true"></i>Agenda
+              </button>
+              <button
+                type="button"
+                class="vista-toggle-btn"
+                data-vista="cuadrante"
+                aria-pressed="false"
+              >
+                <i class="bi bi-grid-3x3-gap" aria-hidden="true"></i>Cuadrante
+              </button>
+            </div>
+            <div
+              id="agendaFiltros"
+              class="agenda-filtros"
+              role="group"
+              aria-label="Filtrar agenda"
+            >
+              <button
+                type="button"
+                class="agenda-filtro-btn active"
+                data-filtro="todas"
+                aria-pressed="true"
+              >
+                Todas
+              </button>
+              <button
+                type="button"
+                class="agenda-filtro-btn"
+                data-filtro="sin-pagar"
+                aria-pressed="false"
+              >
+                Sin pagar
+              </button>
+              <button
+                type="button"
+                class="agenda-filtro-btn"
+                data-filtro="libres"
+                aria-pressed="false"
+              >
+                Libres
+              </button>
+            </div>
+          </div>
           <div id="gridWrapper" class="grid-playtomic-wrapper">
             <div id="playtomicGrid" class="playtomic-grid"></div>
           </div>
+          <div id="agendaWrapper" class="agenda-wrapper" hidden></div>
           <div class="card mt-20" id="cardListaEspera">
             <div class="card-head">
               <h3>
@@ -2459,6 +2527,29 @@
           <button type="button" class="btn-add gray" data-close-dialog="modalPeticionTurno">Cancelar</button>
           <button type="button" id="btnEnviarPeticionTurno" class="btn-add blue">Enviar petición</button>
         </div>
+      </div>
+    </dialog>
+    <dialog id="reservaSheet" class="reserva-sheet" aria-labelledby="sheetTitulo">
+      <div class="reserva-sheet-panel">
+        <div class="reserva-sheet-grab" aria-hidden="true"></div>
+        <div class="reserva-sheet-head">
+          <div class="reserva-sheet-info">
+            <h4 id="sheetTitulo" class="reserva-sheet-title">Reserva</h4>
+            <p id="sheetMeta" class="reserva-sheet-meta"></p>
+            <div id="sheetBadges" class="reserva-sheet-badges"></div>
+          </div>
+          <button
+            type="button"
+            class="reserva-sheet-close"
+            id="btnCerrarReservaSheet"
+            aria-label="Cerrar"
+          >
+            <i class="bi bi-x-lg" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div id="sheetDeuda" class="reserva-sheet-deuda" hidden></div>
+        <div id="sheetNota" class="reserva-sheet-nota" hidden></div>
+        <div id="sheetAcciones" class="reserva-sheet-acciones"></div>
       </div>
     </dialog>
     <div id="printArea" aria-hidden="true"></div>
