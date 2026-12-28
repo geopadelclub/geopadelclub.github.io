@@ -115,6 +115,7 @@ async function dibujarClientesAjustes() {
         ? ""
         : ' disabled title="El cliente no tiene teléfono"';
       const soloJefa = esJefa();
+      const puedeResetear = esPersonal();
       const estadoBloq = estaBloqueado
         ? '<br><span style="color:var(--red);font-weight:800;font-size:11px"><i class="bi bi-slash-circle" aria-hidden="true"></i> BLOQUEADO</span>'
         : "";
@@ -123,7 +124,7 @@ async function dibujarClientesAjustes() {
           ? `<b style="color:${debeDemasiado ? "var(--red)" : "var(--orange-text)"};font-weight:800">${eur(deuda)}</b>${debeDemasiado ? '<br><small style="color:var(--red);font-weight:700;font-size:10px">NO PUEDE RESERVAR</small>' : ""}`
           : '<span style="color:var(--muted)">—</span>';
       return `<tr><td><b>${esc(c.nombre)}</b>${estadoBloq}</td><td>${tel}</td><td>${deudaHtml}</td><td class="esc-acciones">
-${soloJefa ? `<button type="button" class="btn-add gray" data-cli="reset" data-i="${i}"${sinTel}><i class="bi bi-key" aria-hidden="true"></i>Restablecer código</button>` : ""}
+${puedeResetear ? `<button type="button" class="btn-add gray" data-cli="reset" data-i="${i}"${sinTel}><i class="bi bi-key" aria-hidden="true"></i>Restablecer código</button>` : ""}
 <button type="button" class="btn-add blue" data-cli="habilitar" data-i="${i}"${sinTel}><i class="bi bi-globe2" aria-hidden="true"></i>Habilitar acceso web</button>
 ${
   estaBloqueado
@@ -181,7 +182,8 @@ async function crearClienteDesdeAjustes(tel) {
 }
 
 async function cliResetearCodigo(c, btn) {
-  if (!esJefa()) return toast("Solo la jefa puede restablecer códigos", "err");
+  if (!esPersonal())
+    return toast("No tienes permiso para restablecer códigos", "err");
   if (
     !(await customConfirm(
       `¿Restablecer el código web de «${c.nombre}» y habilitarle el acceso web?\n\nTendrá que crear uno nuevo en su próxima reserva. Hazlo solo si has comprobado que es él.`,
