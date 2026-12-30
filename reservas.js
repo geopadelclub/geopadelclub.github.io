@@ -3754,7 +3754,7 @@ function renderizarAgendaMovil(reservas, isoGrid) {
           String(a.pista).localeCompare(String(b.pista)),
       );
     if (!pendientes.length) {
-      agenda.innerHTML = `<div class="agenda-empty"><i class="bi bi-check2-circle" aria-hidden="true"></i><p>No hay reservas sin pagar en este día.</p></div>`;
+      agenda.innerHTML = `<div class="agenda-empty"><i class="bi bi-check-circle" aria-hidden="true"></i><p>No hay reservas sin pagar en este día.</p></div>`;
       scrollAgendaAhoraPendiente = false;
       return;
     }
@@ -3812,7 +3812,7 @@ function renderizarAgendaMovil(reservas, isoGrid) {
     if (!slotsLibres.length) {
       agenda.innerHTML =
         pastBtn +
-        `<div class="agenda-empty"><i class="bi bi-calendar-x" aria-hidden="true"></i><p>No quedan huecos libres por delante hoy.</p></div>`;
+        `<div class="agenda-empty"><i class="bi bi-calendar3" aria-hidden="true"></i><p>No quedan huecos libres por delante hoy.</p></div>`;
       scrollAgendaAhoraPendiente = false;
       return;
     }
@@ -3833,7 +3833,7 @@ function renderizarAgendaMovil(reservas, isoGrid) {
   // Vista "todas" compacta por tramos de 30 min
   const gruposFranja = construirGruposFranja(reservas, bloqueos, isoGrid, minAhora, esHoy);
   if (!gruposFranja.length) {
-    agenda.innerHTML = `<div class="agenda-empty"><i class="bi bi-calendar2" aria-hidden="true"></i><p>Sin reservas ni pistas disponibles este día.</p></div>`;
+    agenda.innerHTML = `<div class="agenda-empty"><i class="bi bi-calendar3" aria-hidden="true"></i><p>Sin reservas ni pistas disponibles este día.</p></div>`;
     scrollAgendaAhoraPendiente = false;
     return;
   }
@@ -3916,7 +3916,7 @@ function renderizarAgendaMovil(reservas, isoGrid) {
 
   if (esHoy && !nowInsertado && pastGrupos.length > 0 && nextGrupos.length === 0) {
     html += marcadorAhoraHtml;
-    html += `<div class="agenda-empty is-slim"><i class="bi bi-moon-stars" aria-hidden="true"></i><p>No quedan más reservas hoy.</p></div>`;
+    html += `<div class="agenda-empty is-slim"><i class="bi bi-moon" aria-hidden="true"></i><p>No quedan más reservas hoy.</p></div>`;
   }
 
   agenda.innerHTML = html;
@@ -3973,7 +3973,7 @@ function abrirReservaSheet(r) {
   if (tieneDeudaPendiente(r.telefono)) {
     deudaEl.hidden = false;
     deudaEl.innerHTML =
-      '<i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> Atención: este cliente tiene deuda pendiente.';
+      '<i class="bi bi-exclamation-triangle" aria-hidden="true"></i> Atención: este cliente tiene deuda pendiente.';
   } else {
     deudaEl.hidden = true;
     deudaEl.textContent = "";
@@ -3993,7 +3993,7 @@ function abrirReservaSheet(r) {
   const puedeEditar = puedeEditarReserva(r);
   if (puedeEditar && !pago.totalPagado) {
     acciones.push(`<div class="sheet-cobro-row">
-      <button type="button" class="sheet-btn is-cobrar" data-sheet-action="cobrar-efectivo"><i class="bi bi-cash-coin" aria-hidden="true"></i>Cobrar efectivo</button>
+      <button type="button" class="sheet-btn is-cobrar" data-sheet-action="cobrar-efectivo"><i class="bi bi-currency-euro" aria-hidden="true"></i>Cobrar efectivo</button>
       <button type="button" class="sheet-btn is-cobrar-card" data-sheet-action="cobrar-tarjeta"><i class="bi bi-credit-card" aria-hidden="true"></i>Cobrar tarjeta</button>
     </div>`);
   }

@@ -125,7 +125,6 @@ async function dibujarClientesAjustes() {
           : '<span style="color:var(--muted)">—</span>';
       return `<tr><td><b>${esc(c.nombre)}</b>${estadoBloq}</td><td>${tel}</td><td>${deudaHtml}</td><td class="esc-acciones">
 ${puedeResetear ? `<button type="button" class="btn-add gray" data-cli="reset" data-i="${i}"${sinTel}><i class="bi bi-key" aria-hidden="true"></i>Restablecer código</button>` : ""}
-<button type="button" class="btn-add blue" data-cli="habilitar" data-i="${i}"${sinTel}><i class="bi bi-globe2" aria-hidden="true"></i>Habilitar acceso web</button>
 ${
   estaBloqueado
     ? `<button type="button" class="btn-add gray" data-cli="desbloquear" data-i="${i}"${sinTel}><i class="bi bi-unlock" aria-hidden="true"></i>Desbloquear</button>`
@@ -186,7 +185,7 @@ async function cliResetearCodigo(c, btn) {
     return toast("No tienes permiso para restablecer códigos", "err");
   if (
     !(await customConfirm(
-      `¿Restablecer el código web de «${c.nombre}» y habilitarle el acceso web?\n\nTendrá que crear uno nuevo en su próxima reserva. Hazlo solo si has comprobado que es él.`,
+      `¿Restablecer el código de «${c.nombre}»?\n\nTendrá que crear uno nuevo en su próxima reserva. Hazlo solo si has comprobado que es él.`,
     ))
   )
     return;
@@ -199,43 +198,9 @@ async function cliResetearCodigo(c, btn) {
     if (error) throw error;
     if (!data || !data.ok)
       return toast("No tienes permiso para hacerlo", "err");
-    const h = await supabaseClient.rpc("gp_habilitar_acceso_web", {
-      p_telefono: c.telefono,
-    });
-    if (h.error || !h.data || !h.data.ok) {
-      console.warn("No se pudo habilitar el acceso web", h.error);
-      return toast(
-        "Código restablecido, pero no se pudo habilitar el acceso web",
-        "warn",
-      );
-    }
-    toast("Código web restablecido y acceso web habilitado");
+    toast("Código restablecido");
   } catch (err) {
     toast("No se pudo restablecer: " + (err.message || err), "err");
-  } finally {
-    setBusy(btn, false);
-  }
-}
-
-async function cliHabilitarAcceso(c, btn) {
-  if (
-    !(await customConfirm(
-      `¿Habilitar el acceso web de «${c.nombre}»?\n\nPodrá crear su código en su próxima reserva online. Hazlo solo si has comprobado que es él.`,
-    ))
-  )
-    return;
-  setBusy(btn, true, CLI_SPIN + "Habilitando...");
-  try {
-    const { data, error } = await supabaseClient.rpc(
-      "gp_habilitar_acceso_web",
-      { p_telefono: c.telefono },
-    );
-    if (error) throw error;
-    if (!data || !data.ok)
-      return toast("No tienes permiso para hacerlo", "err");
-    toast("Acceso web habilitado");
-  } catch (err) {
-    toast("No se pudo habilitar: " + (err.message || err), "err");
   } finally {
     setBusy(btn, false);
   }
@@ -360,7 +325,6 @@ $("cliBody").addEventListener("click", async (e) => {
   const c = cliFiltrados[parseInt(b.dataset.i, 10)];
   if (!c) return;
   if (b.dataset.cli === "reset") cliResetearCodigo(c, b);
-  else if (b.dataset.cli === "habilitar") cliHabilitarAcceso(c, b);
   else if (b.dataset.cli === "bloquear") cliBloquearCliente(c, b);
   else if (b.dataset.cli === "desbloquear") cliDesbloquearCliente(c, b);
   else if (b.dataset.cli === "borrar") cliBorrarDatos(c, b);
