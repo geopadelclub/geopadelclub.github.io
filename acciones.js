@@ -146,15 +146,6 @@
     "fichar-salida",
     (el) => typeof fichar === "function" && fichar("Salida", el),
   );
-  A("activar-notificaciones", async () => {
-    if (typeof pedirPermisoNotificaciones !== "function") return;
-    const ok = await pedirPermisoNotificaciones();
-    if (ok) {
-      toast("Notificaciones activadas", "ok");
-      const b = document.getElementById("btnNotif");
-      if (b) b.style.display = "none";
-    } else toast("No se pudieron activar las notificaciones", "warn");
-  });
   A(
     "emitir-justificante-tpv",
     () =>

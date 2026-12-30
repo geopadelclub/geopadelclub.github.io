@@ -368,13 +368,6 @@ async function mostrarPanelAdmin() {
   renderSelectorMesas();
   iniciarSuscripcionRealtime();
   iniciarVigilanciaSesion();
-  const bNotif = document.getElementById("btnNotif");
-  if (
-    bNotif &&
-    "Notification" in window &&
-    Notification.permission === "granted"
-  )
-    bNotif.style.display = "none";
   if (!esJefa()) cargarMisFichajes();
   if (typeof iniciarRecordatorioFichaje === "function")
     iniciarRecordatorioFichaje();
@@ -603,11 +596,7 @@ function avisarCancelacionWeb(e) {
     arr.forEach((x) => _cancelacionesAvisadas.add(x));
   }
   const msg = `Reserva web CANCELADA: ${nuevo.cliente || ""} · ${fechaBonita(nuevo.fecha)} ${String(nuevo.hora_inicio || "").slice(0, 5)}`;
-  const detalle = `${nuevo.pista || ""}${nuevo.precio ? " · " + eur(nuevo.precio) : ""}`;
-  let mostrada = false;
-  if (document.hidden && typeof mostrarNotificacion === "function")
-    mostrada = mostrarNotificacion(msg, { body: detalle });
-  if (!mostrada) toast(msg, "warn", 9e3);
+  toast(msg, "warn", 9e3);
   pitar();
   try {
     if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
@@ -715,7 +704,6 @@ function avisarNuevaReservaWeb(e) {
   if (!t || t.origen !== "web") return;
 
   let n = `Nueva reserva web: ${t.cliente || ""} · ${fechaBonita(t.fecha)} ${String(t.hora_inicio || "").slice(0, 5)}`;
-  const r = `${t.pista || ""}${t.precio ? " · " + eur(t.precio) : ""}`;
 
   if (
     typeof tieneDeudaPendiente === "function" &&
@@ -724,10 +712,7 @@ function avisarNuevaReservaWeb(e) {
     n += " · ⚠️ TIENE DEUDA";
   }
 
-  let i = !1;
-  if (document.hidden && typeof mostrarNotificacion === "function")
-    i = mostrarNotificacion(n, { body: r });
-  if (!i) toast(n, "warn", 9e3);
+  toast(n, "warn", 9e3);
   pitar();
   try {
     if (navigator.vibrate) navigator.vibrate([200, 100, 200]);

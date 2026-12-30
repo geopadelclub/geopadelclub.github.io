@@ -16,6 +16,14 @@
   flex-wrap: wrap;
 }
 
+.turnos-mes-nav .btn-playtomic-nav {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .turnos-mes-titulo {
   min-width: 165px;
   text-align: center;
@@ -391,5 +399,22 @@
   }
   .turnos-form-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 700px) {
+  .turnos-mes-nav {
+    width: 100%;
+    justify-content: center;
+  }
+  .turnos-mes-titulo {
+    order: -1;
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  .turnos-mes-nav .btn-playtomic-nav {
+    flex: 1 1 auto;
+    min-width: 44px;
+    padding: 9px 12px;
   }
 }

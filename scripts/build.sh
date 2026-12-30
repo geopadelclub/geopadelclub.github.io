@@ -37,7 +37,7 @@ git ls-files -z '*.css' \
 
 echo "→ Generando panel.bundle.js..."
 PANEL_SCRIPTS=(
-  notificaciones.js modales.js core.js auth.js busqueda-global.js
+  modales.js core.js auth.js busqueda-global.js
   datos.js reservas.js bar.js caja.js tarifas.js turnos.js
   gestion.js copia-zip.js copia.js fichajes.js contrato.js
   tienda.js facturas.js ajustes.js resumen.js
@@ -61,7 +61,7 @@ const fs = require("fs");
 const crypto = require("crypto");
 
 const panelOnly = new Set([
-  "notificaciones.js","modales.js","core.js","auth.js","busqueda-global.js",
+  "modales.js","core.js","auth.js","busqueda-global.js",
   "datos.js","reservas.js","bar.js","caja.js","tarifas.js","turnos.js",
   "gestion.js","copia-zip.js","copia.js","fichajes.js","contrato.js",
   "tienda.js","facturas.js","ajustes.js","resumen.js"

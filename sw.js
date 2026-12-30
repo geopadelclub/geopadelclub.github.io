@@ -1,5 +1,5 @@
 /* © Geopadel · Todos los derechos reservados. Queda prohibida la reproducción total o parcial sin autorización. */
-const VERSION = 'geopadel-28e7d55478';
+const VERSION = 'geopadel-8995a068b7';
 const BASE = [
   "./",
   "index.html",
@@ -50,7 +50,6 @@ const PANEL = [
   "ajustes.js",
   "resumen.js",
   "acciones.js",
-  "notificaciones.js",
   "facturas.js",
   "modales.js",
   "styles.css",
