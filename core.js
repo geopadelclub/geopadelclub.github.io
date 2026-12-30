@@ -342,3 +342,47 @@ document.querySelectorAll("dialog.modal-overlay").forEach((dlg) => {
     }
   });
 });
+
+function filasEsqueleto(cols, filas = 4) {
+  const nCols = Math.max(1, Number(cols) || 1);
+  const nFilas = Math.max(1, Number(filas) || 1);
+  let html = "";
+  for (let i = 0; i < nFilas; i++) {
+    html += '<tr class="skel-row" aria-hidden="true">';
+    for (let c = 0; c < nCols; c++) {
+      const ancho =
+        c === 0 ? "is-lg" : c === nCols - 1 ? "is-sm" : i % 2 ? "is-md" : "is-lg";
+      html += `<td><span class="gp-skel ${ancho}"></span></td>`;
+    }
+    html += "</tr>";
+  }
+  return html;
+}
+
+function esqueletoBloque(lineas = 3) {
+  const n = Math.max(1, Number(lineas) || 1);
+  let html = '<div class="gp-skel-stack" aria-hidden="true">';
+  for (let i = 0; i < n; i++) {
+    const cls = i === n - 1 ? "is-md" : "is-full";
+    html += `<span class="gp-skel ${cls}"></span>`;
+  }
+  return html + "</div>";
+}
+
+function cerrarDialogAnimado(dlg) {
+  if (!dlg || !dlg.open) return;
+  const reduce =
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduce) {
+    dlg.close();
+    return;
+  }
+  if (dlg.classList.contains("is-closing")) return;
+  dlg.classList.add("is-closing");
+  window.setTimeout(() => {
+    dlg.classList.remove("is-closing");
+    if (dlg.open) dlg.close();
+  }, 150);
+}
+

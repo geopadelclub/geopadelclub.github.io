@@ -28,6 +28,9 @@ enlazarBuscadorCliente($("deudaNombre"), $("deudaTelefono"));
 async function cargarDeudas() {
   const tb = $("deudasBody");
   if (!tb || !supabaseClient) return;
+  if (typeof filasEsqueleto === "function") {
+    tb.innerHTML = filasEsqueleto(6, 4);
+  }
   const { data, error } = await conReintento(() =>
     leerTodo(() =>
       supabaseClient
@@ -42,14 +45,13 @@ async function cargarDeudas() {
   );
   if (error) {
     console.error(error);
-    tb.innerHTML = `<tr><td colspan="6" class="tabla-empty" style="color:var(--red)">${esc(esErrorTabla(error) ? MSG_FALTA_TABLA("deudas") : "Error al cargar deudas: " + error.message)}</td></tr>`;
+    tb.innerHTML = `<tr><td colspan="6" class="tabla-empty tabla-err">${esc(esErrorTabla(error) ? MSG_FALTA_TABLA("deudas") : "Error al cargar deudas: " + error.message)}</td></tr>`;
     return;
   }
   deudas = data || [];
+  const pendientes = deudas.filter((d) => d.estado === "Pendiente");
   const total = redondear2(
-    deudas
-      .filter((d) => d.estado === "Pendiente")
-      .reduce((s, d) => s + (Number(d.importe) || 0), 0),
+    pendientes.reduce((s, d) => s + (Number(d.importe) || 0), 0),
   );
   $("deudaTotal").innerText = eur(total);
   dibujarDeudas();
@@ -102,12 +104,12 @@ function dibujarDeudas() {
           `<button type="button" class="btn-add danger" data-act="eliminar" data-id="${esc(d.id)}"><i class="bi bi-x-lg" aria-hidden="true"></i>Anular</button>`;
       }
       return `<tr class="${res ? "deuda-resuelta" : ""}${anu ? " deuda-anulada" : ""}">
-<td><b>${esc(d.nombre)}</b></td>
-<td>${tel}</td>
-<td>${esc(fechaCorta(d.fecha))}${hora ? " · " + esc(hora) : ""}</td>
-<td><b>${eur(d.importe)}</b></td>
-<td>${estado}</td>
-<td>${acciones}</td>
+<td data-label="Nombre"><b>${esc(d.nombre)}</b></td>
+<td data-label="Teléfono">${tel}</td>
+<td data-label="Día y hora">${esc(fechaCorta(d.fecha))}${hora ? " · " + esc(hora) : ""}</td>
+<td data-label="Debe"><b>${eur(d.importe)}</b></td>
+<td data-label="Estado">${estado}</td>
+<td data-label="Acciones" class="esc-acciones">${acciones}</td>
 </tr>`;
     })
     .join("");
@@ -298,6 +300,10 @@ async function cargarLimpiezas(mostrarAviso) {
   const tbE = $("limpEstadoBody"),
     tbH = $("limpHistBody");
   if (!tbE || !supabaseClient) return false;
+  if (typeof filasEsqueleto === "function") {
+    tbE.innerHTML = filasEsqueleto(4, 3);
+    if (tbH) tbH.innerHTML = filasEsqueleto(5, 3);
+  }
   const { data, error } = await supabaseClient
     .from("limpiezas")
     .select("id, pista, tarea, empleado, fecha_hora")
@@ -308,7 +314,7 @@ async function cargarLimpiezas(mostrarAviso) {
     const m = esErrorTabla(error)
       ? MSG_FALTA_TABLA("limpiezas")
       : "Error al cargar limpiezas: " + error.message;
-    tbE.innerHTML = `<tr><td colspan="4" class="tabla-empty" style="color:var(--red)">${esc(m)}</td></tr>`;
+    tbE.innerHTML = `<tr><td colspan="4" class="tabla-empty tabla-err">${esc(m)}</td></tr>`;
     tbH.innerHTML = '<tr><td colspan="5" class="tabla-empty">—</td></tr>';
     return false;
   }
@@ -349,16 +355,16 @@ function dibujarLimpieza() {
     ? hist
         .map(
           (l) => `<tr>
-<td>${esc(fmtFechaHora(l.fecha_hora))}</td><td><b>${esc(l.pista)}</b></td><td>${esc(l.tarea)}</td><td>${esc(l.empleado)}</td>
-<td><button type="button" class="btn-del-prod" data-id="${esc(l.id)}" aria-label="Eliminar registro"><i class="bi bi-trash3" aria-hidden="true"></i></button></td></tr>`,
+<td data-label="Cuándo">${esc(fmtFechaHora(l.fecha_hora))}</td><td data-label="Pista"><b>${esc(l.pista)}</b></td><td data-label="Qué">${esc(l.tarea)}</td><td data-label="Trabajador">${esc(l.empleado)}</td>
+<td data-label="Acciones"><button type="button" class="btn-del-prod" data-id="${esc(l.id)}" aria-label="Eliminar registro"><i class="bi bi-trash3" aria-hidden="true"></i></button></td></tr>`,
         )
         .join("")
     : '<tr><td colspan="5" class="tabla-empty">Aún no hay limpiezas registradas</td></tr>';
   const venc = limpiezasVencidas(),
     banner = $("avisoLimpiezaBanner");
+  const nVenc = venc.reduce((s, v) => s + v.items.length, 0);
   if (venc.length) {
-    const n = venc.reduce((s, v) => s + v.items.length, 0);
-    banner.innerHTML = `<i class="bi bi-exclamation-circle" aria-hidden="true"></i>${n} ${n === 1 ? "limpieza pendiente" : "limpiezas pendientes"} en ${venc.length} ${venc.length === 1 ? "pista" : "pistas"} (más de 2 semanas o sin registro). Revisa la tabla en rojo.`;
+    banner.innerHTML = `<i class="bi bi-exclamation-circle" aria-hidden="true"></i>${nVenc} ${nVenc === 1 ? "limpieza pendiente" : "limpiezas pendientes"} en ${venc.length} ${venc.length === 1 ? "pista" : "pistas"} (más de 2 semanas o sin registro). Revisa la tabla en rojo.`;
     banner.hidden = false;
   } else banner.hidden = true;
 }

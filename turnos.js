@@ -131,8 +131,8 @@
     const esJefa = Boolean(state.yo && state.yo.es_jefa);
     const btnGen = $("btnGenerarTurnosMes");
     const btnNuevo = $("btnNuevoTurno");
-    if (btnGen) btnGen.style.display = esJefa ? "" : "none";
-    if (btnNuevo) btnNuevo.style.display = hayPerfil ? "" : "none";
+    if (btnGen) btnGen.hidden = !esJefa;
+    if (btnNuevo) btnNuevo.hidden = !hayPerfil;
   }
 
   function limpiarEstadoSinPermiso() {
@@ -141,11 +141,6 @@
     state.peticiones = [];
     state.equipo = [];
     state.festivos = new Map();
-    const badge = $("badgeTurnosPeticiones");
-    if (badge) {
-      badge.textContent = "0";
-      badge.hidden = true;
-    }
     const cardPet = $("cardTurnosPeticiones");
     if (cardPet) cardPet.hidden = true;
     actualizarVisibilidadAdmin();
@@ -267,19 +262,7 @@
     renderCalendario();
   }
 
-  function renderBadgePeticiones() {
-    const badge = $("badgeTurnosPeticiones");
-    if (!badge || !state.yo) return;
-    const accionables = state.peticiones.filter((p) => {
-      if (p.estado !== "pendiente") return false;
-      if (mismoUsuario(p.destinatario, state.yo.usuario)) return true;
-      if (p.destinatario === null && !mismoUsuario(p.solicitante, state.yo.usuario))
-        return true;
-      return false;
-    }).length;
-    badge.textContent = String(accionables);
-    badge.hidden = accionables === 0;
-  }
+  function renderBadgePeticiones() {}
 
   function renderFiltros() {
     const wrap = $("turnosFiltros");
@@ -609,9 +592,7 @@
     $("turnoHoraFin").value = turno ? hhmm(turno.hora_fin) : "14:00";
     $("turnoTipo").value = turno ? turno.tipo : "extra";
     $("turnoNotas").value = turno && turno.notas ? turno.notas : "";
-    $("btnBorrarTurnoModal").style.display = puedeBorrarTurno(turno)
-      ? ""
-      : "none";
+    $("btnBorrarTurnoModal").hidden = !puedeBorrarTurno(turno);
     mostrarMsg("msgModalTurno", "");
     dlg.showModal();
   }
@@ -813,8 +794,8 @@
 
   function actualizarModoPeticion() {
     const tipo = $("petTipo").value;
-    $("petBoxCambio").style.display = tipo === "cambio" ? "" : "none";
-    $("petBoxCesion").style.display = tipo === "cesion" ? "" : "none";
+    $("petBoxCambio").hidden = tipo !== "cambio";
+    $("petBoxCesion").hidden = tipo !== "cesion";
   }
 
   function pintarOpcionesTurnoDestino(lista, mensajeVacio) {

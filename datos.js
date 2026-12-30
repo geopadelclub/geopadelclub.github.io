@@ -66,10 +66,11 @@ async function cargarDatosGlobales() {
 
   if (typeof dibujarDeudas === "function") {
     deudas = data.deudas || [];
+    const pendientes = deudas.filter(
+      (d) => d.estado !== "Resuelta" && d.estado !== "Anulada",
+    );
     const total = redondear2(
-      deudas
-        .filter((d) => d.estado !== "Resuelta" && d.estado !== "Anulada")
-        .reduce((s, d) => s + (Number(d.importe) || 0), 0),
+      pendientes.reduce((s, d) => s + (Number(d.importe) || 0), 0),
     );
     $("deudaTotal").innerText = eur(total);
     dibujarDeudas();

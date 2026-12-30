@@ -1789,6 +1789,31 @@ html[data-sesion="1"] #cardPuntosSkeleton:not([data-ready="1"]) {
   );
 }
 
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .gp-skel::after {
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 255, 255, 0.08),
+      transparent
+    );
+  }
+}
+
+.cl-slot-skel {
+  display: block;
+  min-height: 62px;
+  width: 100%;
+  border-radius: var(--radius-sm, 10px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gp-skel::after {
+    animation: none;
+    display: none;
+  }
+}
+
 @keyframes gp-shimmer {
   100% {
     transform: translateX(100%);

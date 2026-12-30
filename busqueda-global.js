@@ -190,7 +190,7 @@
         cli.value = q;
         cli.dispatchEvent(new Event("input", { bubbles: true }));
       }
-      cambiarPestana("ajustes");
+      cambiarPestana("ajustes-clientes");
     } else if (tipo === "reserva") {
       cambiarPestana("reservas");
       const fc = document.getElementById("fechaCuadrante");

@@ -34,9 +34,13 @@ function fxRango(e) {
 }
 function aplicarPermisosFichajes() {
   const e = typeof esJefa === "function" && esJefa();
-  ["fxEmpleadoBox", "fxSubsanar", "fxContratoEmp"].forEach((id) => {
+  ["fxEmpleadoBox"].forEach((id) => {
     const el = $(id);
     if (el) el.style.display = e ? "" : "none";
+  });
+  ["fxSubsanar", "fxContratoEmp"].forEach((id) => {
+    const el = $(id);
+    if (el) el.hidden = !e;
   });
   [
     ["cardFichar", e],

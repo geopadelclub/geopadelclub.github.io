@@ -665,14 +665,20 @@ async function cargarHuecos() {
   const fecha = sel.fecha;
   const req = ++reqHuecos;
   if (cacheHuecos.fecha === fecha && Date.now() - cacheHuecos.t < TTL_HUECOS) {
+    cont.removeAttribute("aria-busy");
     slotsDia = cacheHuecos.data;
     renderHuecos();
     return slotsDia;
   }
-  cont.innerHTML = `<p class="cl-empty">${t("reservar.searching")}</p>`;
+  cont.setAttribute("aria-busy", "true");
+  cont.innerHTML = Array.from(
+    { length: 8 },
+    () => '<span class="gp-skel cl-slot-skel" aria-hidden="true"></span>',
+  ).join("");
   try {
     const data = await rpc("web_disponibilidad", { p_fecha: fecha });
     if (req !== reqHuecos) return slotsDia;
+    cont.removeAttribute("aria-busy");
     if (!data || !data.ok) {
       slotsDia = [];
       cont.innerHTML = `<p class="cl-empty">${t("reservar.error")} <button type="button" class="cl-link" data-reintentar>${t("reservar.reintentar")}</button></p>`;
@@ -684,6 +690,7 @@ async function cargarHuecos() {
     return slotsDia;
   } catch (e) {
     if (req !== reqHuecos) return slotsDia;
+    cont.removeAttribute("aria-busy");
     console.error(e);
     cont.innerHTML = `<p class="cl-empty">${t("reservar.error")} <button type="button" class="cl-link" data-reintentar>${t("reservar.reintentar")}</button></p>`;
     return slotsDia;

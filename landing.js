@@ -222,13 +222,17 @@ function renderSlotsRapidos(slots, error = false) {
   const row = document.getElementById("qbSlotsRow");
   if (!wrap || !row) return;
   if (error) {
+    wrap.removeAttribute("aria-busy");
     wrap.innerHTML = `<span class="qb-slots-empty">${esc(t("huecos.error"))}</span>`;
     return;
   }
   if (!slots) {
-    wrap.innerHTML = `<span class="qb-slots-loading">${esc(t("qb.cargando"))}</span>`;
+    wrap.setAttribute("aria-busy", "true");
+    wrap.innerHTML =
+      '<span class="qb-slot-skel" aria-hidden="true"></span><span class="qb-slot-skel" aria-hidden="true"></span><span class="qb-slot-skel" aria-hidden="true"></span>';
     return;
   }
+  wrap.removeAttribute("aria-busy");
   let vis = slotsVisibles(slots, _qb.fecha, _qb.dur);
   if (!vis.length) {
     wrap.innerHTML = `<span class="qb-slots-empty">${esc(t("qb.sinHuecos"))}</span>`;
@@ -238,8 +242,8 @@ function renderSlotsRapidos(slots, error = false) {
     .slice(0, 4)
     .map((s) => {
       const op = opcionMasBarata(s.opciones);
-      const url = `reservar?fecha=${_qb.fecha}&hora=${s.hora}&dur=${op.dur}`;
-      return `<a class="qb-slot" href="${url}"><b>${esc(s.hora)}</b><span>${esc(eur(op.precio, true))}</span></a>`;
+      const url = `reservar?fecha=${encodeURIComponent(_qb.fecha || "")}&hora=${encodeURIComponent(s.hora || "")}&dur=${encodeURIComponent(String(op.dur))}`;
+      return `<a class="qb-slot" href="${esc(url)}"><b>${esc(s.hora)}</b><span>${esc(eur(op.precio, true))}</span></a>`;
     })
     .join("");
 }
@@ -263,13 +267,19 @@ function renderHuecos() {
   }
   if (!cont) return;
   if (_huecos.error) {
+    cont.removeAttribute("aria-busy");
     cont.innerHTML = `<p class="huecos-vacio">${t("huecos.error")} <a href="reservar">${t("huecos.ver")}</a></p>`;
     return;
   }
   if (!_huecos.data) {
-    cont.innerHTML = `<p class="huecos-cargando">${t("huecos.cargando")}</p>`;
+    cont.setAttribute("aria-busy", "true");
+    cont.innerHTML = Array.from(
+      { length: 6 },
+      () => '<span class="hueco-chip-skel" aria-hidden="true"></span>',
+    ).join("");
     return;
   }
+  cont.removeAttribute("aria-busy");
   const vis = slotsVisibles(_huecos.data, _huecos.fecha);
   if (!vis.length) {
     cont.innerHTML = `<p class="huecos-vacio">${
@@ -290,10 +300,11 @@ function renderHuecos() {
           ? t("reservar.numPistas.disponible")
           : t("reservar.numPistas.disponibles")
       }`;
-      return `<a class="hueco-chip" href="reservar?fecha=${_huecos.fecha}&hora=${s.hora}&dur=${op.dur}" aria-label="${s.hora} ${durTxt}">
-        <b>${s.hora}</b>
-        <span class="hueco-chip-precio">${eur(op.precio, true)}</span>
-        <small>${durTxt}${libresTxt}</small>
+      const url = `reservar?fecha=${encodeURIComponent(_huecos.fecha || "")}&hora=${encodeURIComponent(s.hora || "")}&dur=${encodeURIComponent(String(op.dur))}`;
+      return `<a class="hueco-chip" href="${esc(url)}" aria-label="${esc(s.hora)} ${esc(durTxt)}">
+        <b>${esc(s.hora)}</b>
+        <span class="hueco-chip-precio">${esc(eur(op.precio, true))}</span>
+        <small>${esc(durTxt)}${esc(libresTxt)}</small>
       </a>`;
     })
     .join("");
@@ -561,7 +572,8 @@ async function cargarResenasLanding() {
     if (!r.ok) throw new Error("HTTP " + r.status);
     const resenas = await r.json();
     if (!resenas || !resenas.length) {
-      document.getElementById("resenas").hidden = true;
+      const sec = document.getElementById("resenas");
+      if (sec) sec.hidden = true;
       return;
     }
     grid.innerHTML = resenas
@@ -582,6 +594,7 @@ async function cargarResenasLanding() {
       .join("");
   } catch (e) {
     console.error("Error cargando reseñas:", e);
-    document.getElementById("resenas").hidden = true;
+    const sec = document.getElementById("resenas");
+    if (sec) sec.hidden = true;
   }
 }

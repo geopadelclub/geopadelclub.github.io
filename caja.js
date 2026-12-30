@@ -190,10 +190,15 @@ async function cargarHistorialCaja() {
     return;
   }
 
-  tb.innerHTML = '<tr><td colspan="8" class="tabla-empty">Cargando…</td></tr>';
+  tb.innerHTML =
+    typeof filasEsqueleto === "function"
+      ? filasEsqueleto(8, 3)
+      : '<tr><td colspan="8" class="tabla-empty">Cargando…</td></tr>';
   if (tiposBody)
     tiposBody.innerHTML =
-      '<tr><td colspan="4" class="tabla-empty">Cargando…</td></tr>';
+      typeof filasEsqueleto === "function"
+        ? filasEsqueleto(4, 3)
+        : '<tr><td colspan="4" class="tabla-empty">Cargando…</td></tr>';
 
   try {
     const { data, error } = await supabaseClient.rpc("informe_caja", {
@@ -227,14 +232,14 @@ function dibujarCierresRango(cierres) {
     (cierres || [])
       .map(
         (d) => `<tr>
-<td><b>${esc(d.fecha)}</b></td>
-<td>${eur(d.efectivo_sistema)}</td>
-<td>${eur(d.tarjeta)}</td>
-<td><b>${eur(d.total)}</b></td>
-<td>${dif(d.dif_efectivo)}</td>
-<td>${dif(d.dif_datafono)}</td>
-<td><i class="bi bi-lock" aria-hidden="true"></i>${esc(d.cerrado_por)}</td>
-<td>${adm ? `<button type="button" class="btn-add gray" data-reabrir="${esc(d.fecha)}"><i class="bi bi-unlock" aria-hidden="true"></i>Reabrir</button>` : ""}</td>
+<td data-label="Fecha"><b>${esc(d.fecha)}</b></td>
+<td data-label="Efectivo sis.">${eur(d.efectivo_sistema)}</td>
+<td data-label="Datáfono sis.">${eur(d.tarjeta)}</td>
+<td data-label="Total"><b>${eur(d.total)}</b></td>
+<td data-label="Dif. efectivo">${dif(d.dif_efectivo)}</td>
+<td data-label="Dif. datáfono">${dif(d.dif_datafono)}</td>
+<td data-label="Cerrado por"><i class="bi bi-lock" aria-hidden="true"></i>${esc(d.cerrado_por)}</td>
+<td data-label="Acciones">${adm ? `<button type="button" class="btn-add gray" data-reabrir="${esc(d.fecha)}"><i class="bi bi-unlock" aria-hidden="true"></i>Reabrir</button>` : ""}</td>
 </tr>`,
       )
       .join("") ||

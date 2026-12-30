@@ -16,6 +16,111 @@ let mostrarAnterioresAgenda = false;
 const horasColapsadasAgenda = new Set();
 let _reservaSheetActual = null;
 let _cobroSheetEnCurso = false;
+let _ultimaFechaCargada = null;
+let _reservasCargandoSkeleton = false;
+
+function htmlEsqueletoAgendaReservas() {
+  const pill = '<span class="gp-skel agenda-skel-pill"></span>';
+  const card = () => `<div class="agenda-skel-card">
+    <div class="agenda-skel-row">
+      <span class="gp-skel agenda-skel-badge"></span>
+      <span class="gp-skel is-md"></span>
+      <span class="gp-skel agenda-skel-price"></span>
+    </div>
+    <div class="agenda-skel-row">
+      <span class="gp-skel is-sm"></span>
+      <span class="gp-skel agenda-skel-pill-sm"></span>
+    </div>
+  </div>`;
+  const grupo = (nCards) => `<div class="agenda-skel-group">
+    <div class="agenda-skel-head">
+      <span class="gp-skel agenda-skel-hora"></span>
+      <span class="gp-skel is-sm"></span>
+    </div>
+    ${Array.from({ length: nCards }, card).join("")}
+  </div>`;
+  return `<div class="agenda-skel-wrap" aria-hidden="true">
+    <div class="agenda-skel-jump">${pill}${pill}${pill}${pill}</div>
+    ${grupo(2)}${grupo(2)}${grupo(1)}
+  </div>`;
+}
+
+function htmlEsqueletoGridReservas() {
+  const cols = listaPistas.length || 9;
+  const heads = listaPistas.length
+    ? listaPistas.map((p) => `<div class="grid-skel-th">${esc(p)}</div>`).join("")
+    : Array.from({ length: cols }, () => '<div class="grid-skel-th"><span class="gp-skel is-md"></span></div>').join("");
+  const filas = [
+    ["10:00", [0, 3, 6]],
+    ["11:30", [1, 2, 5, 8]],
+    ["17:00", [0, 2, 4, 7]],
+    ["18:30", [1, 3, 5, 6]],
+    ["20:00", [0, 4, 8]],
+  ];
+  const body = filas
+    .map(
+      ([hora, activos]) => `<div class="grid-skel-row">
+        <div class="grid-skel-time">${hora}</div>
+        ${Array.from({ length: cols }, (_, i) =>
+          activos.includes(i)
+            ? '<div class="grid-skel-cell"><span class="gp-skel grid-skel-card"></span></div>'
+            : '<div class="grid-skel-cell"></div>',
+        ).join("")}
+      </div>`,
+    )
+    .join("");
+  return `<div class="grid-skel-wrap" aria-hidden="true">
+    <div class="grid-skel-head">
+      <div class="grid-skel-th">Hora</div>${heads}
+    </div>
+    ${body}
+  </div>`;
+}
+
+function mostrarEsqueletoReservas() {
+  const grid = $("playtomicGrid");
+  const agenda = $("agendaWrapper");
+  const gridWrap = $("gridWrapper");
+  const occ = $("statOcupacion");
+  const num = $("statNumReservas");
+  _reservasCargandoSkeleton = true;
+  if (occ) occ.textContent = "—";
+  if (num) num.textContent = "—";
+  if (gridWrap) gridWrap.setAttribute("aria-busy", "true");
+  if (agenda) {
+    agenda.setAttribute("aria-busy", "true");
+    if (esViewportMovilReservas() && vistaReservasMovil === "agenda") {
+      agenda.innerHTML = htmlEsqueletoAgendaReservas();
+    }
+  }
+  if (grid && (!esViewportMovilReservas() || vistaReservasMovil !== "agenda")) {
+    grid.classList.remove("gp-reservas-reveal");
+    grid.innerHTML = htmlEsqueletoGridReservas();
+  }
+  aplicarVistaReservas();
+}
+
+function limpiarEstadoCargaReservas() {
+  const gridWrap = $("gridWrapper");
+  const agenda = $("agendaWrapper");
+  if (gridWrap) gridWrap.removeAttribute("aria-busy");
+  if (agenda) agenda.removeAttribute("aria-busy");
+  _reservasCargandoSkeleton = false;
+}
+
+function mostrarErrorReservas(mensaje) {
+  limpiarEstadoCargaReservas();
+  const txt = esc(mensaje || "No se pudieron cargar las reservas.");
+  const htmlErr = `<div class="agenda-empty reservas-error-state" role="alert">
+    <i class="bi bi-wifi-off" aria-hidden="true"></i>
+    <p>${txt}</p>
+    <button type="button" class="btn-add blue" data-reintentar-reservas="1"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i>Reintentar</button>
+  </div>`;
+  const grid = $("playtomicGrid");
+  const agenda = $("agendaWrapper");
+  if (grid) grid.innerHTML = htmlErr;
+  if (agenda) agenda.innerHTML = htmlErr;
+}
 
 function resetBtnGuardar() {
   const btn = $("btnGuardarReserva");
@@ -35,8 +140,13 @@ function tieneDeudaPendiente(telefono) {
       d.estado === "Pendiente" && normalizarTelefono(d.telefono) === telNorm,
   );
 }
-async function cargarReservasHoy() {
+async function cargarReservasHoy(opts = {}) {
   const iso = $("fechaCuadrante").value || fechaLocalISO();
+  const mostrarSkel =
+    opts.skeleton === true ||
+    (opts.skeleton !== false &&
+      (_ultimaFechaCargada !== iso || !datosLocales.reservas));
+  if (mostrarSkel) mostrarEsqueletoReservas();
   const miReq = ++reqReservas;
   const [resR, resB] = await Promise.all([
     conReintento(() =>
@@ -60,13 +170,30 @@ async function cargarReservasHoy() {
   if (resR.error) {
     console.error(resR.error);
     toast("No se pudieron cargar las reservas", "err");
+    if (_reservasCargandoSkeleton) {
+      mostrarErrorReservas("No se pudieron cargar las reservas de este día.");
+    }
     return;
   }
   if (resB.error) console.error(resB.error);
+  const veniaDeSkeleton = _reservasCargandoSkeleton;
+  _ultimaFechaCargada = iso;
   datosLocales.bloqueos = resB.data || [];
   datosLocales.reservas = (resR.data || []).map(mapearReserva);
+  limpiarEstadoCargaReservas();
   renderizarCuadrantePlaytomic(datosLocales.reservas);
   dibujarBloqueos();
+  if (veniaDeSkeleton) {
+    const target =
+      esViewportMovilReservas() && vistaReservasMovil === "agenda"
+        ? $("agendaWrapper")
+        : $("playtomicGrid");
+    if (target) {
+      target.classList.remove("gp-reservas-reveal");
+      void target.offsetWidth;
+      target.classList.add("gp-reservas-reveal");
+    }
+  }
 }
 
 function actualizarLabelFecha() {
@@ -105,11 +232,12 @@ function alCambiarFecha() {
   mostrarAnterioresAgenda = false;
   horasColapsadasAgenda.clear();
   actualizarLabelFecha();
+  mostrarEsqueletoReservas();
 
   clearTimeout(_timeoutReservas);
   _timeoutReservas = setTimeout(() => {
-    cargarReservasHoy();
-  }, 250);
+    cargarReservasHoy({ skeleton: true });
+  }, 120);
 }
 function irAFechaHoy() {
   inicializarFechaHoy();
@@ -337,7 +465,7 @@ function renderizarCuadrantePlaytomic(reservas) {
         dots += "</div>";
 
         const iconoOrigen = r.esHappyHour
-          ? '<i class="bi bi-sun" aria-hidden="true" style="color:#eab308;" title="Reserva con Happy Hour"></i>'
+          ? '<i class="bi bi-sun icono-hh" aria-hidden="true" title="Reserva con Happy Hour"></i>'
           : r.origen === "web"
             ? '<i class="bi bi-globe2" aria-hidden="true" title="Reserva hecha desde la web"></i>'
             : "";
@@ -2624,6 +2752,9 @@ function hayPistaLibre(disponibilidad, fecha, hora, duracion) {
 async function cargarListaEspera() {
   const tb = $("listaEsperaBody");
   if (!tb) return;
+  if (typeof filasEsqueleto === "function") {
+    tb.innerHTML = filasEsqueleto(5, 3);
+  }
 
   try {
     await supabaseClient.rpc("gp_lista_espera_caducar");
@@ -2685,11 +2816,11 @@ async function cargarListaEspera() {
         : `<button type="button" class="btn-add gray btn-sin-hueco" aria-disabled="true" title="No hay pista libre en ese día, hora y duración"><i class="bi bi-whatsapp" aria-hidden="true"></i>Sin hueco</button>`;
       return `
         <tr>
-            <td><b>${esc(fmtF(x.fecha))}</b></td>
-            <td>${x.hora ? esc(String(x.hora).slice(0, 5)) : '<span style="color:var(--muted)">—</span>'}</td>
-            <td>${x.duracion} min</td>
-            <td><a href="tel:${esc(x.telefono)}" style="color:var(--blue);font-weight:700">${esc(x.telefono)}</a>${botonCopiarTel(x.telefono)}</td>
-            <td>
+            <td data-label="Fecha"><b>${esc(fmtF(x.fecha))}</b></td>
+            <td data-label="Hora">${x.hora ? esc(String(x.hora).slice(0, 5)) : '<span class="cli-muted">—</span>'}</td>
+            <td data-label="Duración">${x.duracion} min</td>
+            <td data-label="Teléfono"><a href="tel:${esc(x.telefono)}" class="cli-tel-link">${esc(x.telefono)}</a>${botonCopiarTel(x.telefono)}</td>
+            <td data-label="Acciones" class="esc-acciones">
                 ${botonAvisar}
                 <button type="button" class="btn-add danger" data-espera-borrar="${esc(x.id)}"><i class="bi bi-trash3" aria-hidden="true"></i>Quitar</button>
             </td>
@@ -2921,10 +3052,10 @@ function dibujarBloqueos() {
   tb.innerHTML = lista
     .map(
       (b) => `<tr>
-<td><b>${esc(b.pista)}</b></td>
-<td>${esc(String(b.hora_inicio).slice(0, 5))} – ${esc(String(b.hora_fin).slice(0, 5))}</td>
-<td>${esc(b.motivo || "—")}</td>
-<td><button type="button" class="btn-del-prod" data-bloqueo-del="${esc(b.id)}" aria-label="Desbloquear"><i class="bi bi-unlock" aria-hidden="true"></i></button></td>
+<td data-label="Pista"><b>${esc(b.pista)}</b></td>
+<td data-label="Horario">${esc(String(b.hora_inicio).slice(0, 5))} – ${esc(String(b.hora_fin).slice(0, 5))}</td>
+<td data-label="Motivo">${esc(b.motivo || "—")}</td>
+<td data-label="Acciones"><button type="button" class="btn-del-prod" data-bloqueo-del="${esc(b.id)}" aria-label="Desbloquear"><i class="bi bi-unlock" aria-hidden="true"></i></button></td>
 </tr>`,
     )
     .join("");
@@ -4098,9 +4229,23 @@ async function cobrarDesdeSheet(metodo) {
     });
   }
 
+  const gridWrapEl = $("gridWrapper");
+  if (gridWrapEl) {
+    gridWrapEl.addEventListener("click", (e) => {
+      if (e.target.closest("[data-reintentar-reservas]")) {
+        cargarReservasHoy({ skeleton: true });
+      }
+    });
+  }
+
   const agenda = $("agendaWrapper");
   if (agenda) {
     agenda.addEventListener("click", (e) => {
+      if (e.target.closest("[data-reintentar-reservas]")) {
+        cargarReservasHoy({ skeleton: true });
+        return;
+      }
+      if (agenda.getAttribute("aria-busy") === "true") return;
       const pastBtn = e.target.closest("[data-toggle-anteriores]");
       if (pastBtn) {
         mostrarAnterioresAgenda = !mostrarAnterioresAgenda;

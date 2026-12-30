@@ -1,22 +1,4 @@
 /* © Geopadel · Turnos del equipo */
-.turnos-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 5px;
-  margin-left: 6px;
-  border-radius: var(--radius-full);
-  background: var(--red);
-  color: #fff;
-  font-size: 11px;
-  font-weight: 800;
-  line-height: 1;
-}
-.turnos-badge[hidden] {
-  display: none;
-}
 
 .turnos-header-bar {
   display: flex;

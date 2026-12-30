@@ -343,7 +343,7 @@ async function cerrarSesion() {
 }
 function mostrarLogin() {
   $("loginView").style.display = "flex";
-  $("adminView").style.display = "none";
+  $("adminView").hidden = true;
   iniciarTurnstileLogin();
   reiniciarTurnstileLogin();
 }
@@ -356,7 +356,7 @@ async function mostrarPanelAdmin() {
     return;
   }
   $("loginView").style.display = "none";
-  $("adminView").style.display = "block";
+  $("adminView").hidden = false;
   $("nombreEmpleado").innerText = usuarioSesion.nombre;
   $("rolEmpleado").innerText = usuarioSesion.rol || "Trabajador";
   inicializarFechaHoy();
@@ -389,6 +389,7 @@ function aplicarPermisosRol() {
   const cardBloqueos = $("cardBloqueos");
   const btnImprimir = $("btnImprimir");
   const subnavCaja = $("subnav-caja");
+  const subnavFiscal = $("subnav-ajustes-fiscal");
   const cardCatalogo = $("cardCatalogo");
   const btnTar = $("btnGuardarTarifas");
   const tarifaIds = [
@@ -412,6 +413,7 @@ function aplicarPermisosRol() {
     if (cardBloqueos) cardBloqueos.style.display = "none";
     if (btnImprimir) btnImprimir.style.display = "none";
     if (subnavCaja) subnavCaja.style.display = "";
+    if (subnavFiscal) subnavFiscal.hidden = true;
     if (cardCatalogo) cardCatalogo.style.display = "";
     if (btnTar) btnTar.style.display = "";
     tarifaIds.forEach((id) => {
@@ -428,6 +430,7 @@ function aplicarPermisosRol() {
     if (cardBloqueos) cardBloqueos.style.display = "";
     if (btnImprimir) btnImprimir.style.display = "";
     if (subnavCaja) subnavCaja.style.display = "none";
+    if (subnavFiscal) subnavFiscal.hidden = true;
     if (cardCatalogo) cardCatalogo.style.display = "none";
     if (btnTar) btnTar.style.display = "none";
     tarifaIds.forEach((id) => {
@@ -444,6 +447,7 @@ function aplicarPermisosRol() {
   if (cardBloqueos) cardBloqueos.style.display = "";
   if (btnImprimir) btnImprimir.style.display = "";
   if (subnavCaja) subnavCaja.style.display = "";
+  if (subnavFiscal) subnavFiscal.hidden = false;
   if (cardCatalogo) cardCatalogo.style.display = "";
   if (btnTar) btnTar.style.display = "";
   tarifaIds.forEach((id) => {
@@ -754,7 +758,11 @@ document.addEventListener("visibilitychange", () => {
     refrescar.turnos();
   }
 });
-const SUB_DEFAULT = { ventas: "tienda", equipo: "fichajes" },
+const SUB_DEFAULT = {
+    ventas: "tienda",
+    equipo: "fichajes",
+    ajustes: "ajustes-clientes",
+  },
   SUB_TABS = {
     tienda: "ventas",
     caja: "ventas",
@@ -763,6 +771,10 @@ const SUB_DEFAULT = { ventas: "tienda", equipo: "fichajes" },
     fichajes: "equipo",
     limpieza: "equipo",
     turnos: "equipo",
+    "ajustes-clientes": "ajustes",
+    "ajustes-tarifas": "ajustes",
+    "ajustes-fidelizacion": "ajustes",
+    "ajustes-fiscal": "ajustes",
   };
 function cambiarPestana(tabName) {
   if (SUB_DEFAULT[tabName]) tabName = SUB_DEFAULT[tabName];
@@ -809,6 +821,10 @@ function cambiarPestana(tabName) {
     limpieza: "Limpieza",
     turnos: "Turnos",
     ajustes: "Ajustes",
+    "ajustes-clientes": "Clientes",
+    "ajustes-tarifas": "Tarifas y catálogo",
+    "ajustes-fidelizacion": "Fidelización",
+    "ajustes-fiscal": "Datos fiscales",
   };
   document.title = "Geopadel · " + (titulos[tabName] || "Panel");
   if (usuarioSesion) {
@@ -827,8 +843,25 @@ function cambiarPestana(tabName) {
       cargarMesasBar();
       if (typeof entrarEscaparate === "function") entrarEscaparate();
     }
-    if (tabName === "ajustes") {
-      if (typeof entrarAjustes === "function") entrarAjustes();
+    if (tabName === "ajustes-clientes") {
+      if (typeof entrarAjustesClientes === "function") entrarAjustesClientes();
+      else if (typeof entrarAjustes === "function") entrarAjustes();
+    }
+    if (tabName === "ajustes-tarifas") {
+      if (typeof filtrarGestionCatalogo === "function")
+        filtrarGestionCatalogo();
+    }
+    if (tabName === "ajustes-fidelizacion") {
+      if (typeof aplicarPermisosFidelizacion === "function")
+        aplicarPermisosFidelizacion();
+      if (typeof cargarPremiosFidAjustes === "function")
+        cargarPremiosFidAjustes();
+    }
+    if (tabName === "ajustes-fiscal") {
+      if (!esJefa()) {
+        cambiarPestana("ajustes-clientes");
+        return;
+      }
       if (typeof entrarFacturasConfig === "function") entrarFacturasConfig();
     }
     if (tabName === "limpieza") entrarPestanaLimpieza();
@@ -913,6 +946,9 @@ async function fichar(e, t) {
 async function cargarMisFichajes() {
   const tb = $("tablaFichajesBody");
   if (!tb || !usuarioSesion || !supabaseClient) return;
+  if (typeof filasEsqueleto === "function") {
+    tb.innerHTML = filasEsqueleto(3, 4);
+  }
   const { data: filas, error: errLeer } = await supabaseClient
     .from("fichajes")
     .select("*")
@@ -920,7 +956,7 @@ async function cargarMisFichajes() {
     .order("created_at", { ascending: !1 })
     .limit(10);
   if (errLeer) {
-    tb.innerHTML = `<tr><td colspan="3" class="tabla-empty" style="color:var(--red)">Error al cargar fichajes: ${esc(errLeer.message)}</td></tr>`;
+    tb.innerHTML = `<tr><td colspan="3" class="tabla-empty tabla-err">Error al cargar fichajes: ${esc(errLeer.message)}</td></tr>`;
     return;
   }
   if (!filas || !filas.length) {
@@ -942,9 +978,9 @@ async function cargarMisFichajes() {
     .map((f) => {
       const esEntrada = f.tipo === "Entrada";
       return `<tr>
-<td><b>${esc(fmt(f.created_at))}</b></td>
-<td><span class="badge-fichaje ${esEntrada ? "in" : "out"}">${esEntrada ? '<i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>Entrada' : '<i class="bi bi-box-arrow-right" aria-hidden="true"></i>Salida'}</span></td>
-<td><b>${esc(f.empleado)}</b></td>
+<td data-label="Fecha y hora"><b>${esc(fmt(f.created_at))}</b></td>
+<td data-label="Tipo"><span class="badge-fichaje ${esEntrada ? "in" : "out"}">${esEntrada ? '<i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>Entrada' : '<i class="bi bi-box-arrow-right" aria-hidden="true"></i>Salida'}</span></td>
+<td data-label="Empleado"><b>${esc(f.empleado)}</b></td>
 </tr>`;
     })
     .join("");

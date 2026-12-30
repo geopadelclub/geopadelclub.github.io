@@ -17,6 +17,9 @@ const MSG_FALTA_TIENDA =
 async function cargarArticulos() {
   const tb = $("escaparateBody");
   if (!tb || !supabaseClient) return;
+  if (typeof filasEsqueleto === "function") {
+    tb.innerHTML = filasEsqueleto(5, 3);
+  }
   const { data, error } = await supabaseClient
     .from("tienda_articulos")
     .select("id, titulo, descripcion, precio, foto_path, visible, orden")
@@ -24,7 +27,7 @@ async function cargarArticulos() {
     .order("created_at", { ascending: true });
   if (error) {
     console.error(error);
-    tb.innerHTML = `<tr><td colspan="5" class="tabla-empty" style="color:var(--red)">${esc(esErrorTabla(error) ? MSG_FALTA_TIENDA : "Error al cargar el escaparate: " + error.message)}</td></tr>`;
+    tb.innerHTML = `<tr><td colspan="5" class="tabla-empty tabla-err">${esc(esErrorTabla(error) ? MSG_FALTA_TIENDA : "Error al cargar el escaparate: " + error.message)}</td></tr>`;
     return;
   }
   articulos = data || [];
@@ -53,11 +56,11 @@ function dibujarArticulos() {
         ? `<small class="esc-desc">${esc(a.descripcion)}</small>`
         : "";
       return `<tr class="${a.visible ? "" : "deuda-resuelta"}">
-<td>${foto}</td>
-<td><b>${esc(a.titulo)}</b>${desc}</td>
-<td><b>${eur(a.precio)}</b></td>
-<td>${estado}</td>
-<td class="esc-acciones">
+<td data-label="Foto">${foto}</td>
+<td data-label="Artículo"><b>${esc(a.titulo)}</b>${desc}</td>
+<td data-label="Precio"><b>${eur(a.precio)}</b></td>
+<td data-label="Estado">${estado}</td>
+<td data-label="Acciones" class="esc-acciones">
 <button type="button" class="btn-add gray" data-esc="subir" data-id="${esc(a.id)}" aria-label="Subir posición" ${i === 0 ? "disabled" : ""}><i class="bi bi-arrow-up" aria-hidden="true"></i></button>
 <button type="button" class="btn-add gray" data-esc="bajar" data-id="${esc(a.id)}" aria-label="Bajar posición" ${i === articulos.length - 1 ? "disabled" : ""}><i class="bi bi-arrow-down" aria-hidden="true"></i></button>
 <button type="button" class="btn-add blue" data-esc="editar" data-id="${esc(a.id)}"><i class="bi bi-pencil-square" aria-hidden="true"></i>Editar</button>

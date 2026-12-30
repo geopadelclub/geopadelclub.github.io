@@ -379,7 +379,7 @@ function customConfirm(e, t = "Confirmación") {
     r.returnValue = "";
     $("confirmDialogTitle").innerText = t;
     $("confirmDialogMessage").innerText = e;
-    $("confirmDialogInputBox").style.display = "none";
+    $("confirmDialogInputBox").hidden = true;
     const i = $("confirmDialogOk"),
       a = $("confirmDialogCancel"),
       o = () => {
@@ -407,7 +407,7 @@ function customPrompt(e, t = "", n = "Entrada requerida") {
     i.returnValue = "";
     $("confirmDialogTitle").innerText = n;
     $("confirmDialogMessage").innerText = e;
-    $("confirmDialogInputBox").style.display = "block";
+    $("confirmDialogInputBox").hidden = false;
     const a = $("confirmDialogInput");
     a.value = t;
     const o = $("confirmDialogOk"),

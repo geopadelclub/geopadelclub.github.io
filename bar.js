@@ -284,10 +284,11 @@ function filtrarGestionCatalogo() {
     .map(
       (p) => `
 <tr>
-<td><b>${esc(p.nombre)}</b></td>
-<td><b>${eur(p.precio)}</b></td>
-<td>${esc(p.categoria)}</td>
-<td><span style="color:${p.estado === "Activo" ? "var(--green)" : "var(--orange-text)"};font-weight:800">${p.estado === "Activo" ? '<i class="bi bi-check-circle" aria-hidden="true"></i>Activo' : '<i class="bi bi-pause-circle" aria-hidden="true"></i>Inactivo'}</span></td><td>
+<td data-label="Nombre"><b>${esc(p.nombre)}</b></td>
+<td data-label="Precio"><b>${eur(p.precio)}</b></td>
+<td data-label="Categoría">${esc(p.categoria)}</td>
+<td data-label="Estado"><span class="${p.estado === "Activo" ? "prod-estado-ok" : "prod-estado-off"}">${p.estado === "Activo" ? '<i class="bi bi-check-circle" aria-hidden="true"></i>Activo' : '<i class="bi bi-pause-circle" aria-hidden="true"></i>Inactivo'}</span></td>
+<td data-label="Acciones" class="esc-acciones">
 <button type="button" class="btn-edit-prod" data-act="edit" data-id="${esc(p.id)}"><i class="bi bi-pencil-square" aria-hidden="true"></i>Editar</button>
 <button type="button" class="btn-del-prod" data-act="del" data-id="${esc(p.id)}"><i class="bi bi-trash3" aria-hidden="true"></i>Eliminar</button>
 </td>

@@ -36,8 +36,11 @@ function facConfigIds() {
   ];
 }
 function aplicarPermisosFacConfig() {
+  const esBoss = typeof esJefa === "function" && esJefa();
   const card = $("cardFacConfig");
-  if (card) card.hidden = !(typeof esJefa === "function" && esJefa());
+  if (card) card.hidden = !esBoss;
+  const tab = $("subnav-ajustes-fiscal");
+  if (tab) tab.hidden = !esBoss;
 }
 function facAplicarPermisosConfig() {
   const esBoss = typeof esJefa === "function" && esJefa();
@@ -210,7 +213,7 @@ function limpiarFormFactura() {
 function facActualizarModoRectificativa() {
   const e = $("facBoxRectificativa");
   if (!e) return;
-  e.style.display = facRectificando ? "" : "none";
+  e.hidden = !facRectificando;
 }
 function prepararRectificativa(e) {
   const t = facLista.find((t) => String(t.id) === String(e));
@@ -353,6 +356,10 @@ async function emitirDocumentoFactura() {
 async function cargarFacturas() {
   if (!supabaseClient || facCargando) return;
   facCargando = !0;
+  const tbSkel = $("facBody");
+  if (tbSkel && typeof filasEsqueleto === "function") {
+    tbSkel.innerHTML = filasEsqueleto(8, 4);
+  }
   try {
     const filtroTipo = $("facFiltroTipo") ? $("facFiltroTipo").value : "Todos";
     const limite = filtroTipo === "Todos" ? 15 : 10;
@@ -426,7 +433,7 @@ function dibujarFacturas() {
           e.estado === "Anulada"
             ? `Anulada${e.anulada_por ? ` por ${esc(e.anulada_por)}` : ""}${e.motivo_anulacion ? `<small class="esc-desc">${esc(e.motivo_anulacion)}</small>` : ""}`
             : esc(e.estado);
-      return `<tr><td><b>${esc(e.numero)}</b>${s}</td><td>${esc(fechaCorta(e.fecha))}</td><td>${esc(facTipoTxt(e.tipo))}</td><td>${i}</td><td>${esc(e.metodo_pago || "—")}</td><td><b>${eur(e.total)}</b></td><td><span class="fac-estado ${e.estado === "Anulada" ? "no" : "ok"}">${estadoTxt}</span></td><td><div class="fac-acciones"><button type="button" class="btn-add blue" data-fac="webusb" data-id="${esc(e.id)}">80 mm (USB)</button>${a}${o}${anul}</div></td></tr>`;
+      return `<tr><td data-label="Nº"><b>${esc(e.numero)}</b>${s}</td><td data-label="Fecha">${esc(fechaCorta(e.fecha))}</td><td data-label="Tipo">${esc(facTipoTxt(e.tipo))}</td><td data-label="Cliente / Empleado">${i}</td><td data-label="Pago">${esc(e.metodo_pago || "—")}</td><td data-label="Total"><b>${eur(e.total)}</b></td><td data-label="Estado"><span class="fac-estado ${e.estado === "Anulada" ? "no" : "ok"}">${estadoTxt}</span></td><td data-label="Acciones"><div class="fac-acciones"><button type="button" class="btn-add blue" data-fac="webusb" data-id="${esc(e.id)}">80 mm (USB)</button>${a}${o}${anul}</div></td></tr>`;
     })
     .join("");
 }

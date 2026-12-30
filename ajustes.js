@@ -66,6 +66,11 @@ async function dibujarClientesAjustes() {
     return;
   }
 
+  tb.innerHTML =
+    typeof filasEsqueleto === "function"
+      ? filasEsqueleto(4, 3)
+      : '<tr><td colspan="4" class="tabla-empty">Buscando clientes…</td></tr>';
+
   await cargarBloqueadosClientes();
 
   const { data, error } = await supabaseClient.rpc("gp_buscar_clientes", {
@@ -74,7 +79,7 @@ async function dibujarClientesAjustes() {
   });
 
   if (error) {
-    tb.innerHTML = `<tr><td colspan="4" class="tabla-empty" style="color:var(--red)">Error al buscar: ${esc(error.message)}</td></tr>`;
+    tb.innerHTML = `<tr><td colspan="4" class="tabla-empty tabla-err">Error al buscar: ${esc(error.message)}</td></tr>`;
     return;
   }
 
@@ -92,7 +97,7 @@ async function dibujarClientesAjustes() {
       No hay clientes con ese nombre o teléfono.
       ${
         puedeCrear
-          ? `<br><button type="button" class="btn-add blue" id="btnCrearCliente" data-tel="${esc(telDigits)}" style="margin-top:12px"><i class="bi bi-person-plus" aria-hidden="true"></i>Crear cliente con teléfono ${esc(telDigits)}</button>`
+          ? `<br><button type="button" class="btn-add blue cli-crear-btn" id="btnCrearCliente" data-tel="${esc(telDigits)}"><i class="bi bi-person-plus" aria-hidden="true"></i>Crear cliente con teléfono ${esc(telDigits)}</button>`
           : ""
       }
     </td></tr>`;
@@ -109,21 +114,26 @@ async function dibujarClientesAjustes() {
       const deudaMax = 20;
       const debeDemasiado = deuda > deudaMax;
       const tel = c.telefono
-        ? `<a href="tel:${esc(c.telefono)}" style="color:var(--blue);font-weight:700">${esc(c.telefono)}</a>${botonCopiarTel(c.telefono)}`
-        : '<span style="color:var(--muted)">Sin teléfono</span>';
+        ? `<a href="tel:${esc(c.telefono)}" class="cli-tel-link">${esc(c.telefono)}</a>${botonCopiarTel(c.telefono)}`
+        : '<span class="cli-muted">Sin teléfono</span>';
       const sinTel = c.telefono
         ? ""
         : ' disabled title="El cliente no tiene teléfono"';
       const soloJefa = esJefa();
       const puedeResetear = esPersonal();
       const estadoBloq = estaBloqueado
-        ? '<br><span style="color:var(--red);font-weight:800;font-size:11px"><i class="bi bi-slash-circle" aria-hidden="true"></i> BLOQUEADO</span>'
+        ? '<br><span class="cli-bloq-tag"><i class="bi bi-slash-circle" aria-hidden="true"></i> BLOQUEADO</span>'
         : "";
       const deudaHtml =
         deuda > 0
-          ? `<b style="color:${debeDemasiado ? "var(--red)" : "var(--orange-text)"};font-weight:800">${eur(deuda)}</b>${debeDemasiado ? '<br><small style="color:var(--red);font-weight:700;font-size:10px">NO PUEDE RESERVAR</small>' : ""}`
-          : '<span style="color:var(--muted)">—</span>';
-      return `<tr><td><b>${esc(c.nombre)}</b>${estadoBloq}</td><td>${tel}</td><td>${deudaHtml}</td><td class="esc-acciones">
+          ? `<b class="${debeDemasiado ? "cli-deuda-alta" : "cli-deuda-media"}">${eur(deuda)}</b>${debeDemasiado ? '<br><small class="cli-deuda-nota">NO PUEDE RESERVAR</small>' : ""}`
+          : '<span class="cli-muted">—</span>';
+      return `<tr>
+<td data-label="Nombre"><button type="button" class="cli-nombre-btn" data-cli="ficha" data-i="${i}">${esc(c.nombre)}</button>${estadoBloq}</td>
+<td data-label="Teléfono">${tel}</td>
+<td data-label="Deuda">${deudaHtml}</td>
+<td data-label="Acciones" class="esc-acciones">
+<button type="button" class="btn-add blue" data-cli="ficha" data-i="${i}"><i class="bi bi-person" aria-hidden="true"></i>Ficha</button>
 ${puedeResetear ? `<button type="button" class="btn-add gray" data-cli="reset" data-i="${i}"${sinTel}><i class="bi bi-key" aria-hidden="true"></i>Restablecer código</button>` : ""}
 ${
   estaBloqueado
@@ -136,11 +146,15 @@ ${soloJefa ? `<button type="button" class="btn-add danger" data-cli="borrar" dat
     .join("");
 }
 
-async function entrarAjustes() {
-  aplicarPermisosFidelizacion();
+async function entrarAjustesClientes() {
   await dibujarClientesAjustes();
   if (typeof cargarBloqueosPersistentes === "function")
     await cargarBloqueosPersistentes();
+}
+
+async function entrarAjustes() {
+  aplicarPermisosFidelizacion();
+  await entrarAjustesClientes();
   if (typeof cargarPremiosFidAjustes === "function")
     await cargarPremiosFidAjustes();
 }
@@ -324,7 +338,8 @@ $("cliBody").addEventListener("click", async (e) => {
   if (!b || b.disabled) return;
   const c = cliFiltrados[parseInt(b.dataset.i, 10)];
   if (!c) return;
-  if (b.dataset.cli === "reset") cliResetearCodigo(c, b);
+  if (b.dataset.cli === "ficha") abrirFichaCliente(c);
+  else if (b.dataset.cli === "reset") cliResetearCodigo(c, b);
   else if (b.dataset.cli === "bloquear") cliBloquearCliente(c, b);
   else if (b.dataset.cli === "desbloquear") cliDesbloquearCliente(c, b);
   else if (b.dataset.cli === "borrar") cliBorrarDatos(c, b);
@@ -333,19 +348,22 @@ async function cargarBloqueosPersistentes() {
   const tb = $("bloqueosPersistBody");
   if (!tb) return;
   tb.innerHTML =
-    '<tr><td colspan="6" class="tabla-empty">Cargando bloqueos…</td></tr>';
+    typeof filasEsqueleto === "function"
+      ? filasEsqueleto(6, 3)
+      : '<tr><td colspan="6" class="tabla-empty">Cargando bloqueos…</td></tr>';
   try {
     const { data, error } = await supabaseClient.rpc("gp_listar_bloqueos");
     if (error) throw error;
     if (!data || !data.ok) {
       tb.innerHTML =
-        '<tr><td colspan="6" class="tabla-empty" style="color:var(--red)">No tienes permiso para ver los bloqueos</td></tr>';
+        '<tr><td colspan="6" class="tabla-empty tabla-err">No tienes permiso para ver los bloqueos</td></tr>';
       return;
     }
-    dibujarBloqueosPersistentes(data.bloqueos || []);
+    const lista = data.bloqueos || [];
+    dibujarBloqueosPersistentes(lista);
   } catch (err) {
     console.error(err);
-    tb.innerHTML = `<tr><td colspan="6" class="tabla-empty" style="color:var(--red)">Error al cargar: ${esc(err.message || err)}</td></tr>`;
+    tb.innerHTML = `<tr><td colspan="6" class="tabla-empty tabla-err">Error al cargar: ${esc(err.message || err)}</td></tr>`;
   }
 }
 
@@ -359,29 +377,21 @@ function dibujarBloqueosPersistentes(lista) {
     return;
   }
 
-  const fmtFecha = (v) => {
-    if (!v) return "—";
-    const d = new Date(v);
-    return isNaN(d.getTime())
-      ? "—"
-      : d.toLocaleString("es-ES", { dateStyle: "short", timeStyle: "short" });
-  };
-
   tb.innerHTML = lista
     .map((b) => {
       const sinFicha = !b.tiene_ficha;
       const fichaTxt = sinFicha
-        ? '<br><span style="color:var(--orange-text);font-weight:800;font-size:10px"><i class="bi bi-person-x" aria-hidden="true"></i> SIN FICHA (RGPD)</span>'
+        ? '<br><span class="bloq-sin-ficha"><i class="bi bi-person-x" aria-hidden="true"></i> SIN FICHA (RGPD)</span>'
         : b.cliente_nombre
-          ? `<br><small style="color:var(--muted);font-weight:600">${esc(b.cliente_nombre)}</small>`
+          ? `<br><small class="bloq-nombre">${esc(b.cliente_nombre)}</small>`
           : "";
       return `<tr>
-<td><b>${esc(b.telefono_norm)}</b>${botonCopiarTel(b.telefono_norm)}${fichaTxt}</td>
-<td>${esc(b.motivo || "—")}</td>
-<td>${esc(b.bloqueado_por || "—")}</td>
-<td>${esc(fechaCorta(b.bloqueado_at))}</td>
-<td>${esc(fechaCorta(b.expira_at))}</td>
-<td><button type="button" class="btn-add gray" data-bloqueo-tel="${esc(b.telefono_norm)}"><i class="bi bi-unlock" aria-hidden="true"></i>Desbloquear</button></td>
+<td data-label="Teléfono"><b>${esc(b.telefono_norm)}</b>${botonCopiarTel(b.telefono_norm)}${fichaTxt}</td>
+<td data-label="Motivo">${esc(b.motivo || "—")}</td>
+<td data-label="Bloqueado por">${esc(b.bloqueado_por || "—")}</td>
+<td data-label="Fecha">${esc(fechaCorta(b.bloqueado_at))}</td>
+<td data-label="Caduca">${esc(fechaCorta(b.expira_at))}</td>
+<td data-label="Acciones"><button type="button" class="btn-add gray" data-bloqueo-tel="${esc(b.telefono_norm)}"><i class="bi bi-unlock" aria-hidden="true"></i>Desbloquear</button></td>
 </tr>`;
     })
     .join("");
@@ -639,17 +649,21 @@ async function cargarPremiosFidAjustes() {
     msg.innerText = "";
     msg.className = "msg-inline";
   }
+  tbody.innerHTML =
+    typeof filasEsqueleto === "function"
+      ? filasEsqueleto(7, 4)
+      : '<tr><td colspan="7" class="tabla-empty">Cargando premios...</td></tr>';
   try {
     const { data, error } = await supabaseClient.rpc("gp_fid_listar_premios");
     if (error) throw error;
     if (!data || !data.ok) {
-      tbody.innerHTML = `<tr><td colspan="7" class="tabla-empty" style="color:var(--red)">${esc(fidTextoErrorPanel(data))}</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="7" class="tabla-empty tabla-err">${esc(fidTextoErrorPanel(data))}</td></tr>`;
       return;
     }
     fidPremiosCache = Array.isArray(data.premios) ? data.premios : [];
     renderPremiosFidAjustes();
   } catch (e) {
-    tbody.innerHTML = `<tr><td colspan="7" class="tabla-empty" style="color:var(--red)">Error al cargar premios: ${esc(e.message || e)}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="7" class="tabla-empty tabla-err">Error al cargar premios: ${esc(e.message || e)}</td></tr>`;
   }
 }
 
@@ -686,7 +700,7 @@ function renderPremiosFidAjustes() {
           ${
             esRebote
               ? `<input type="number" class="fid-p-rebote" value="${esc(p.valor_rebote || 30)}" min="0" max="100" step="1" inputmode="numeric"${dis} aria-label="Puntos de rebote" />`
-              : '<span style="color:var(--muted)">—</span>'
+              : '<span class="cli-muted">—</span>'
           }
         </td>
         <td><input type="date" class="fid-p-fini" value="${esc(p.fecha_inicio || "")}"${dis} aria-label="Fecha inicio de ${esc(p.nombre)}" /></td>
@@ -817,4 +831,292 @@ async function guardarPremiosFidAjustes() {
     tbody.addEventListener("change", actualizarSumaProbFid);
   }
 })();
+
+// ==================== FICHA RÁPIDA DE CLIENTE ====================
+let _cliSheetActual = null;
+let _cliSheetReq = 0;
+
+function cerrarFichaCliente() {
+  const dlg = $("clienteSheet");
+  if (!dlg) return;
+  if (typeof cerrarDialogAnimado === "function") cerrarDialogAnimado(dlg);
+  else if (dlg.open) dlg.close();
+}
+
+function _telNormalizado9(tel) {
+  const d = String(tel || "").replace(/\D/g, "");
+  return d.length >= 9 ? d.slice(-9) : d;
+}
+
+function _telWaCliente(tel) {
+  const d = String(tel || "").replace(/\D/g, "");
+  if (d.startsWith("34") && d.length === 11) return d;
+  if (d.length === 9) return "34" + d;
+  return d;
+}
+
+async function abrirFichaCliente(c) {
+  const dlg = $("clienteSheet");
+  if (!dlg || !c) return;
+  _cliSheetActual = c;
+  const miReq = ++_cliSheetReq;
+
+  const titulo = $("cliSheetTitulo");
+  const meta = $("cliSheetMeta");
+  const estadoBox = $("cliSheetEstado");
+  const body = $("cliSheetBody");
+  const acc = $("cliSheetAcciones");
+
+  const telDigits = String(c.telefono || "").replace(/\D/g, "");
+  const tel9 = _telNormalizado9(c.telefono);
+  const estaBloqLocal = telDigits && cliBloqueados.has(telDigits);
+
+  if (titulo) titulo.textContent = c.nombre || "Cliente";
+  if (meta) {
+    meta.innerHTML = c.telefono
+      ? `<a href="tel:${esc(c.telefono)}" class="cli-tel-link">${esc(c.telefono)}</a>${botonCopiarTel(c.telefono)}`
+      : '<span class="cli-muted">Sin teléfono registrado</span>';
+  }
+  if (estadoBox) {
+    estadoBox.innerHTML = estaBloqLocal
+      ? '<span class="cli-bloq-tag"><i class="bi bi-slash-circle" aria-hidden="true"></i> Bloqueado</span>'
+      : "";
+  }
+  if (body) {
+    body.innerHTML =
+      typeof esqueletoBloque === "function"
+        ? esqueletoBloque(4)
+        : '<p class="limp-leyenda">Cargando ficha…</p>';
+  }
+
+  const pintarAcciones = (bloqueado) => {
+    if (!acc) return;
+    const soloJefa = esJefa();
+    const puedeReset = esPersonal();
+    const sinTel = !c.telefono;
+    const btns = [];
+    if (c.telefono) {
+      btns.push(
+        `<a class="sheet-btn" href="tel:${esc(c.telefono)}"><i class="bi bi-telephone" aria-hidden="true"></i>Llamar</a>`,
+      );
+      const wa = _telWaCliente(c.telefono);
+      if (wa.length >= 9) {
+        btns.push(
+          `<a class="sheet-btn is-wa" href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener noreferrer"><i class="bi bi-whatsapp" aria-hidden="true"></i>WhatsApp</a>`,
+        );
+      }
+    }
+    if (puedeReset) {
+      btns.push(
+        `<button type="button" class="sheet-btn" data-cli-sheet="reset"${sinTel ? " disabled" : ""}><i class="bi bi-key" aria-hidden="true"></i>Restablecer código</button>`,
+      );
+    }
+    if (bloqueado) {
+      btns.push(
+        `<button type="button" class="sheet-btn" data-cli-sheet="desbloquear"${sinTel ? " disabled" : ""}><i class="bi bi-unlock" aria-hidden="true"></i>Desbloquear</button>`,
+      );
+    } else {
+      btns.push(
+        `<button type="button" class="sheet-btn is-danger" data-cli-sheet="bloquear"${sinTel ? " disabled" : ""}><i class="bi bi-slash-circle" aria-hidden="true"></i>Bloquear</button>`,
+      );
+    }
+    if (soloJefa) {
+      btns.push(
+        `<button type="button" class="sheet-btn is-danger" data-cli-sheet="borrar"><i class="bi bi-person-x" aria-hidden="true"></i>Borrar (RGPD)</button>`,
+      );
+    }
+    acc.innerHTML = btns.join("");
+  };
+
+  pintarAcciones(Boolean(estaBloqLocal));
+  if (!dlg.open) dlg.showModal();
+
+  if (!tel9) {
+    if (body) {
+      body.innerHTML =
+        '<div class="cli-sheet-section"><p class="limp-leyenda">Este cliente no tiene teléfono guardado, por lo que no se pueden consultar reservas, deudas ni bloqueos asociados.</p></div>';
+    }
+    return;
+  }
+
+  try {
+    const hoy = fechaLocalISO();
+    const [resR, resD, resB] = await Promise.all([
+      supabaseClient
+        .from("reservas")
+        .select("id, fecha, hora_inicio, duracion_min, pista, pago_estado, precio")
+        .ilike("telefono", `%${tel9}`)
+        .gte("fecha", hoy)
+        .or(FILTRO_NO_CANCELADA)
+        .order("fecha", { ascending: true })
+        .order("hora_inicio", { ascending: true })
+        .limit(6),
+      supabaseClient
+        .from("deudas")
+        .select("id, fecha, hora, importe, estado")
+        .ilike("telefono", `%${tel9}`)
+        .order("fecha", { ascending: false }),
+      supabaseClient
+        .from("clientes_bloqueados")
+        .select("motivo, expira_at")
+        .ilike("telefono_norm", `%${tel9}`)
+        .limit(1),
+    ]);
+
+    if (miReq !== _cliSheetReq) return;
+
+    const reservasProx = resR.data || [];
+    const deudasPend = (resD.data || []).filter(
+      (d) => !d.estado || d.estado === "Pendiente",
+    );
+    const totalDeuda = redondear2(
+      deudasPend.reduce((s, d) => s + (Number(d.importe) || 0), 0),
+    );
+    const bloqueoRow = resB.data && resB.data[0] ? resB.data[0] : null;
+    const bloqActivo = Boolean(estaBloqLocal || bloqueoRow);
+
+    if (estadoBox) {
+      const partes = [];
+      if (bloqActivo) {
+        partes.push(
+          '<span class="cli-bloq-tag"><i class="bi bi-slash-circle" aria-hidden="true"></i> Bloqueado</span>',
+        );
+      }
+      if (totalDeuda > 0) {
+        partes.push(
+          `<span class="cli-sheet-meta-txt ${totalDeuda > 20 ? "cli-deuda-alta" : "cli-deuda-media"}">Deuda pendiente: ${eur(totalDeuda)}</span>`,
+        );
+      }
+      estadoBox.innerHTML = partes.join(" · ");
+    }
+
+    pintarAcciones(bloqActivo);
+
+    const htmlBloq = bloqActivo
+      ? `<div class="cli-sheet-alert">
+          <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+          <div>
+            <b>Teléfono bloqueado</b>
+            ${bloqueoRow && bloqueoRow.motivo ? `<p>${esc(bloqueoRow.motivo)}</p>` : ""}
+            ${bloqueoRow && bloqueoRow.expira_at ? `<small>Caduca: ${esc(fechaCorta(bloqueoRow.expira_at))}</small>` : "<small>Sin fecha de caducidad</small>"}
+          </div>
+        </div>`
+      : "";
+
+    const htmlDeuda = deudasPend.length
+      ? `<div class="cli-sheet-section">
+          <div class="cli-sheet-sec-head">
+            <h5>Deudas pendientes</h5>
+            <button type="button" class="cli-sheet-link" data-cli-ir="deudas">Ver todas <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+          </div>
+          <ul class="cli-sheet-list">
+            ${deudasPend
+              .slice(0, 4)
+              .map(
+                (d) => `<li>
+                  <span>${esc(fechaCorta(d.fecha))}${d.hora ? " · " + esc(String(d.hora).slice(0, 5)) : ""}</span>
+                  <b class="${totalDeuda > 20 ? "cli-deuda-alta" : "cli-deuda-media"}">${eur(d.importe)}</b>
+                </li>`,
+              )
+              .join("")}
+          </ul>
+          ${deudasPend.length > 4 ? `<small class="cli-muted">Y ${deudasPend.length - 4} más en la sección Deudas.</small>` : ""}
+        </div>`
+      : `<div class="cli-sheet-section">
+          <h5>Deudas pendientes</h5>
+          <p class="cli-sheet-empty">Sin deudas pendientes.</p>
+        </div>`;
+
+    const htmlRes = reservasProx.length
+      ? `<div class="cli-sheet-section">
+          <h5>Próximas reservas</h5>
+          <ul class="cli-sheet-list">
+            ${reservasProx
+              .map((r) => {
+                const pagoTxt =
+                  r.pago_estado === "Pagado"
+                    ? "Pagada"
+                    : r.pago_estado === "Parcial"
+                      ? "Parcial"
+                      : "Sin pagar";
+                return `<li>
+                  <button type="button" class="cli-sheet-res-btn" data-cli-res-fecha="${esc(r.fecha)}">
+                    <span><b>${esc(fechaCorta(r.fecha))}</b> · ${esc(String(r.hora_inicio || "").slice(0, 5))} · ${esc(r.pista || "Pista")}</span>
+                    <small>${esc(pagoTxt)} · ${eur(r.precio || 0)}</small>
+                  </button>
+                </li>`;
+              })
+              .join("")}
+          </ul>
+        </div>`
+      : `<div class="cli-sheet-section">
+          <h5>Próximas reservas</h5>
+          <p class="cli-sheet-empty">No tiene reservas futuras registradas.</p>
+        </div>`;
+
+    if (body) body.innerHTML = htmlBloq + htmlDeuda + htmlRes;
+  } catch (err) {
+    if (miReq !== _cliSheetReq) return;
+    if (body) {
+      body.innerHTML = `<div class="cli-sheet-section"><p class="tabla-err">No se pudo cargar la ficha: ${esc(err.message || err)}</p></div>`;
+    }
+  }
+}
+
+(function initClienteSheet() {
+  const dlg = $("clienteSheet");
+  if (!dlg) return;
+  const btnCerrar = $("btnCerrarClienteSheet");
+  if (btnCerrar) btnCerrar.addEventListener("click", cerrarFichaCliente);
+  dlg.addEventListener("click", (e) => {
+    if (e.target === dlg) {
+      cerrarFichaCliente();
+      return;
+    }
+    const irDeudas = e.target.closest("[data-cli-ir='deudas']");
+    if (irDeudas) {
+      cerrarFichaCliente();
+      const tel = _cliSheetActual && _cliSheetActual.telefono;
+      cambiarPestana("deudas");
+      const db = $("deudaBuscar");
+      if (db && tel) {
+        db.value = tel;
+        db.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+      return;
+    }
+    const resBtn = e.target.closest("button[data-cli-res-fecha]");
+    if (resBtn) {
+      const f = resBtn.dataset.cliResFecha;
+      cerrarFichaCliente();
+      cambiarPestana("reservas");
+      const fc = $("fechaCuadrante");
+      if (fc && f) {
+        fc.value = f;
+        if (typeof alCambiarFecha === "function") alCambiarFecha();
+      }
+      return;
+    }
+    const act = e.target.closest("button[data-cli-sheet]");
+    if (!act || act.disabled || !_cliSheetActual) return;
+    const c = _cliSheetActual;
+    const modo = act.dataset.cliSheet;
+    (async () => {
+      if (modo === "reset") await cliResetearCodigo(c, act);
+      else if (modo === "bloquear") {
+        await cliBloquearCliente(c, act);
+        cerrarFichaCliente();
+        await cargarBloqueosPersistentes();
+      } else if (modo === "desbloquear") {
+        await cliDesbloquearCliente(c, act);
+        cerrarFichaCliente();
+        await cargarBloqueosPersistentes();
+      } else if (modo === "borrar") {
+        await cliBorrarDatos(c, act);
+        cerrarFichaCliente();
+      }
+    })();
+  });
+})();
+
 

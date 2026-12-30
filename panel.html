@@ -1,6 +1,6 @@
 <!-- © Geopadel · Todos los derechos reservados. Queda prohibida la reproducción total o parcial sin autorización. -->
 <!doctype html>
-<html lang="es" data-theme="light">
+<html lang="es">
   <head>
     <meta charset="UTF-8" />
     <meta
@@ -42,7 +42,7 @@
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="panel.css" />
     <link rel="stylesheet" href="facturas.css" />
-    <link rel="stylesheet" href="print.css" />
+    <link rel="stylesheet" href="print.css" media="print" />
     <link rel="stylesheet" href="turnos.css" />
     <script defer src="config.js"></script>
     <script defer src="utils.js"></script>
@@ -75,31 +75,15 @@
       cambios no se guardarán hasta que vuelva internet
     </div>
     <div id="toasts" role="status" aria-live="polite"></div>
-    <div
-      id="loadingOverlay"
-      style="
-        position: fixed;
-        inset: 0;
-        background: var(--bg);
-        z-index: 9999;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 16px;
-        transition: opacity 0.2s;
-      "
-    >
+    <div id="loadingOverlay" class="loading-overlay">
       <img
         src="./geopadel.webp"
         alt="Geopadel"
         width="120"
         height="120"
-        style="opacity: 0.6"
+        class="loading-overlay-logo"
       />
-      <div style="color: var(--muted); font-weight: 700; font-size: 14px">
-        Cargando panel...
-      </div>
+      <div class="loading-overlay-text">Cargando panel...</div>
     </div>
     <main id="loginView" class="login-container" aria-label="Iniciar sesión">
       <div class="login-card">
@@ -147,7 +131,7 @@
         <div id="msgLogin" aria-live="polite"></div>
       </div>
     </main>
-    <div id="adminView" style="display: none">
+    <div id="adminView" hidden>
       <h1 class="sr-only">Panel de gestión de Geopadel</h1>
       <header class="app-header">
         <a
@@ -277,8 +261,8 @@
                 <i class="bi bi-fire" aria-hidden="true"></i>Mapa de Calor de
                 Ocupación
               </h3>
-              <div style="display: flex; gap: 8px; align-items: center">
-                <select id="hmRango" class="toolbar-select" style="width: auto">
+              <div class="hm-controls">
+                <select id="hmRango" class="toolbar-select hm-select">
                   <option value="30">Últimos 30 días</option>
                   <option value="90" selected>Últimos 3 meses</option>
                   <option value="180">Últimos 6 meses</option>
@@ -296,10 +280,7 @@
               Las celdas más oscuras indican menos ocupación. Ideal para lanzar
               promociones.
             </p>
-            <div
-              id="heatmapContenido"
-              style="overflow-x: auto; padding-bottom: 10px"
-            ></div>
+            <div id="heatmapContenido" class="hm-scroll"></div>
           </div>
         </section>
         <section id="tab-reservas" class="tab-content">
@@ -523,7 +504,7 @@
               <div id="msgEsp" class="msg-inline" aria-live="polite"></div>
             </form>
             <div class="table-wrap">
-              <table class="tabla-productos" style="min-width: 500px">
+              <table class="tabla-productos tabla-min-500 tabla-movil-cards">
                 <thead>
                   <tr>
                     <th>Fecha</th>
@@ -579,7 +560,7 @@
               día
             </button>
             <div class="table-wrap mt-14">
-              <table class="tabla-productos" style="min-width: 560px">
+              <table class="tabla-productos tabla-min-560 tabla-movil-cards">
                 <thead>
                   <tr>
                     <th>Pista</th>
@@ -830,7 +811,7 @@
               </p>
               <p id="escaparateResumen" class="limp-leyenda text-bold"></p>
               <div class="table-wrap">
-                <table class="tabla-productos" style="min-width: 720px">
+                <table class="tabla-productos tabla-min-720 tabla-movil-cards">
                   <thead>
                     <tr>
                       <th>Foto</th>
@@ -971,7 +952,7 @@
                 </div>
               </div>
               <div class="table-wrap">
-                <table class="tabla-productos" style="min-width: 680px">
+                <table class="tabla-productos tabla-min-680 tabla-movil-cards">
                   <thead>
                     <tr>
                       <th>Fecha</th>
@@ -1026,7 +1007,7 @@
                 </div>
               </div>
               <div class="table-wrap mt-14">
-                <table class="tabla-productos" style="min-width: 480px">
+                <table class="tabla-productos tabla-min-480">
                   <thead>
                     <tr>
                       <th>Tipo</th>
@@ -1062,9 +1043,8 @@
                   type="text"
                   id="prodVentaInput"
                   list="dlProductosVenta"
-                  class="toolbar-input"
+                  class="toolbar-input prod-venta-input"
                   placeholder="Escribe o selecciona un artículo..."
-                  style="flex: 1; max-width: 400px"
                 />
                 <datalist id="dlProductosVenta"></datalist>
                 <button
@@ -1232,7 +1212,7 @@
                 />
               </div>
               <div class="table-wrap">
-                <table class="tabla-productos" style="min-width: 700px">
+                <table class="tabla-productos tabla-min-700 tabla-movil-cards">
                   <thead>
                     <tr>
                       <th>Nombre</th>
@@ -1345,11 +1325,7 @@
                     class="fac-readonly"
                 /></label>
               </div>
-              <div
-                id="facBoxRectificativa"
-                class="fac-grid"
-                style="display: none"
-              >
+              <div id="facBoxRectificativa" class="fac-grid" hidden>
                 <label
                   >Factura original<input
                     id="facFacturaOriginal"
@@ -1452,7 +1428,7 @@
                 </select>
               </div>
               <div class="table-wrap">
-                <table class="tabla-productos" style="min-width: 900px">
+                <table class="tabla-productos tabla-min-900 tabla-movil-cards">
                   <thead>
                     <tr>
                       <th>Nº</th>
@@ -1499,11 +1475,7 @@
               aria-controls="sub-turnos"
               tabindex="-1"
             >
-              <i class="bi bi-calendar-event" aria-hidden="true"></i>Turnos<span
-                id="badgeTurnosPeticiones"
-                class="turnos-badge"
-                hidden
-              >0</span>
+              <i class="bi bi-calendar-event" aria-hidden="true"></i>Turnos
             </button>
             <button
               type="button"
@@ -1561,7 +1533,7 @@
                 últimos 10 fichajes
               </h3>
               <div class="table-wrap">
-                <table class="tabla-productos" style="min-width: 420px">
+                <table class="tabla-productos tabla-min-420 tabla-movil-cards">
                   <thead>
                     <tr>
                       <th>Fecha y hora</th>
@@ -1639,7 +1611,7 @@
                   type="button"
                   class="btn-add gray"
                   id="fxSubsanar"
-                  style="display: none"
+                  hidden
                 >
                   <i class="bi bi-clock-history" aria-hidden="true"></i>Subsanar
                   incidencia
@@ -1648,7 +1620,7 @@
                   type="button"
                   class="btn-add gray"
                   id="fxContratoEmp"
-                  style="display: none"
+                  hidden
                 >
                   <i class="bi bi-person-vcard" aria-hidden="true"></i>Contrato
                   empleado
@@ -1731,7 +1703,7 @@
                 En rojo: más de 2 semanas sin limpiar o sin registro.
               </p>
               <div class="table-wrap">
-                <table class="tabla-productos" style="min-width: 560px">
+                <table class="tabla-productos tabla-min-560">
                   <thead>
                     <tr>
                       <th>Pista</th>
@@ -1754,7 +1726,7 @@
                 de limpiezas
               </h3>
               <div class="table-wrap">
-                <table class="tabla-productos" style="min-width: 560px">
+                <table class="tabla-productos tabla-min-560 tabla-movil-cards">
                   <thead>
                     <tr>
                       <th>Cuándo</th>
@@ -1847,7 +1819,7 @@
                     type="button"
                     class="btn-add blue"
                     id="btnGenerarTurnosMes"
-                    style="display: none"
+                    hidden
                   >
                     <i class="bi bi-calendar-check" aria-hidden="true"></i>Generar plantilla del mes
                   </button>
@@ -1855,7 +1827,7 @@
                     type="button"
                     class="btn-add"
                     id="btnNuevoTurno"
-                    style="display: none"
+                    hidden
                   >
                     <i class="bi bi-plus-lg" aria-hidden="true"></i>Nuevo turno
                   </button>
@@ -1871,481 +1843,570 @@
           </div>
         </section>
         <section id="tab-ajustes" class="tab-content">
-          <div class="card">
-            <h3>
-              <i class="bi bi-person-gear" aria-hidden="true"></i>Clientes y
-              código web
-            </h3>
-            <p class="limp-leyenda">
-              Busca un cliente por nombre o teléfono. Restablece el código solo
-              si has comprobado que es él.
-            </p>
-            <div class="toolbar">
-              <input
-                type="search"
-                id="cliBuscar"
-                class="toolbar-input"
-                placeholder="Buscar por nombre o teléfono..."
-                autocomplete="off"
-                aria-label="Buscar cliente"
-              />
-            </div>
-            <p
-              id="cliContador"
-              class="limp-leyenda text-bold"
-              aria-live="polite"
-            ></p>
-            <div class="table-wrap">
-              <table class="tabla-productos" style="min-width: 780px">
-                <thead>
-                  <tr>
-                    <th>Nombre</th>
-                    <th>Teléfono</th>
-                    <th>Deuda</th>
-                    <th>Acciones</th>
-                  </tr>
-                </thead>
-                <tbody id="cliBody">
-                  <tr>
-                    <td colspan="4" class="tabla-empty">
-                      Cargando clientes...
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-          <div class="card">
-            <div class="card-head">
-              <h3>
-                <i class="bi bi-slash-circle" aria-hidden="true"></i>Teléfonos
-                bloqueados
-              </h3>
-              <button
-                type="button"
-                class="btn-add gray"
-                id="btnRefrescarBloqueos"
-              >
-                <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>Refrescar
-              </button>
-            </div>
-            <p class="limp-leyenda">
-              Aquí aparecen todos los teléfonos bloqueados que no pueden
-              reservar. Los que no tienen ficha (marcados como
-              <b>SIN FICHA</b>) son clientes que borraron sus datos por RGPD
-              pero cuyo bloqueo se mantiene por seguridad. Puedes desbloquear a
-              cualquiera desde aquí.
-            </p>
-            <div class="table-wrap">
-              <table class="tabla-productos" style="min-width: 720px">
-                <thead>
-                  <tr>
-                    <th>Teléfono</th>
-                    <th>Motivo</th>
-                    <th>Bloqueado por</th>
-                    <th>Fecha</th>
-                    <th>Caduca</th>
-                    <th></th>
-                  </tr>
-                </thead>
-                <tbody id="bloqueosPersistBody">
-                  <tr>
-                    <td colspan="6" class="tabla-empty">Cargando bloqueos…</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-          <div class="card">
-            <h3>
-              <i class="bi bi-tag" aria-hidden="true"></i>Tarifas de
-              pista por duración
-            </h3>
-            <div class="table-wrap">
-              <table class="tabla-productos tabla-tarifas">
-                <thead>
-                  <tr>
-                    <th>Franja</th>
-                    <th>60 min</th>
-                    <th>90 min</th>
-                    <th>120 min</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td><b>Entre semana mañana</b></td>
-                    <td>
-                      <input
-                        type="number"
-                        inputmode="decimal"
-                        id="tarSemMan60"
-                        step="0.5"
-                        min="0"
-                        placeholder="auto"
-                        aria-label="Entre semana mañana 60 minutos"
-                      />
-                    </td>
-                    <td>
-                      <input
-                        type="number"
-                        inputmode="decimal"
-                        id="tarSemMan"
-                        step="0.5"
-                        min="0"
-                        aria-label="Entre semana mañana 90 minutos"
-                      />
-                    </td>
-                    <td>
-                      <input
-                        type="number"
-                        inputmode="decimal"
-                        id="tarSemMan120"
-                        step="0.5"
-                        min="0"
-                        placeholder="auto"
-                        aria-label="Entre semana mañana 120 minutos"
-                      />
-                    </td>
-                  </tr>
-                  <tr>
-                    <td><b>Entre semana tarde</b></td>
-                    <td>
-                      <input
-                        type="number"
-                        inputmode="decimal"
-                        id="tarSemTar60"
-                        step="0.5"
-                        min="0"
-                        placeholder="auto"
-                        aria-label="Entre semana tarde 60 minutos"
-                      />
-                    </td>
-                    <td>
-                      <input
-                        type="number"
-                        inputmode="decimal"
-                        id="tarSemTar"
-                        step="0.5"
-                        min="0"
-                        aria-label="Entre semana tarde 90 minutos"
-                      />
-                    </td>
-                    <td>
-                      <input
-                        type="number"
-                        inputmode="decimal"
-                        id="tarSemTar120"
-                        step="0.5"
-                        min="0"
-                        placeholder="auto"
-                        aria-label="Entre semana tarde 120 minutos"
-                      />
-                    </td>
-                  </tr>
-                  <tr>
-                    <td><b>Fin de semana</b></td>
-                    <td>
-                      <input
-                        type="number"
-                        inputmode="decimal"
-                        id="tarFinde60"
-                        step="0.5"
-                        min="0"
-                        placeholder="auto"
-                        aria-label="Fin de semana 60 minutos"
-                      />
-                    </td>
-                    <td>
-                      <input
-                        type="number"
-                        inputmode="decimal"
-                        id="tarFinde"
-                        step="0.5"
-                        min="0"
-                        aria-label="Fin de semana 90 minutos"
-                      />
-                    </td>
-                    <td>
-                      <input
-                        type="number"
-                        inputmode="decimal"
-                        id="tarFinde120"
-                        step="0.5"
-                        min="0"
-                        placeholder="auto"
-                        aria-label="Fin de semana 120 minutos"
-                      />
-                    </td>
-                  </tr>
-                  <tr>
-                    <td>
-                      <b>Entrenamiento</b><br /><small class="tarifas-nota"
-                        >€/hora · siempre 10 € por hora, cualquier día</small
-                      >
-                    </td>
-                    <td>
-                      <input
-                        type="number"
-                        inputmode="decimal"
-                        id="tarEntreno60"
-                        step="0.5"
-                        min="0"
-                        placeholder="10"
-                        aria-label="Entrenamiento por hora"
-                      />
-                    </td>
-                    <td>
-                      <input
-                        type="text"
-                        id="tarEntreno"
-                        readonly
-                        placeholder="auto"
-                        aria-label="Entrenamiento 90 minutos (auto)"
-                        class="fac-readonly"
-                      />
-                    </td>
-                    <td>
-                      <input
-                        type="text"
-                        id="tarEntreno120"
-                        readonly
-                        placeholder="auto"
-                        aria-label="Entrenamiento 120 minutos (auto)"
-                        class="fac-readonly"
-                      />
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+          <div
+            class="subnav subnav-ajustes"
+            role="tablist"
+            aria-label="Secciones de ajustes"
+          >
             <button
               type="button"
-              id="btnGuardarTarifas"
-              class="btn-add mt-14"
-              data-action="guardar-tarifas"
+              id="subnav-ajustes-clientes"
+              class="subnav-btn active"
+              data-tab="ajustes-clientes"
+              role="tab"
+              aria-selected="true"
+              aria-controls="sub-ajustes-clientes"
+              tabindex="0"
             >
-              Guardar tarifas
+              <i class="bi bi-person-gear" aria-hidden="true"></i>Clientes
             </button>
-            <div id="msgTarifas" class="msg-inline"></div>
-          </div>
-          <div class="card" id="cardCatalogo">
-            <div class="card-head">
-              <h3>
-                <i class="bi bi-shop" aria-hidden="true"></i>Catálogo
-              </h3>
-              <button
-                type="button"
-                class="btn-add blue"
-                data-action="abrir-nuevo-producto"
-              >
-                + Nuevo producto
-              </button>
-            </div>
-            <div class="toolbar">
-              <input
-                type="search"
-                id="buscarProdGestion"
-                class="toolbar-input"
-                placeholder="Buscar producto por nombre..."
-                data-oninput="filtrar-gestion"
-              />
-              <select
-                id="catFilterGestion"
-                class="toolbar-select"
-                data-onchange="filtrar-gestion"
-                aria-label="Filtrar por categoría"
-              >
-                <option value="Todos">Todas las categorías</option>
-                <option value="Bebidas">Bebidas</option>
-                <option value="Comida">Comida</option>
-                <option value="Tienda">Tienda / Material</option>
-                <option value="Pista">Pista</option>
-              </select>
-            </div>
-            <div class="table-wrap">
-              <table class="tabla-productos">
-                <thead>
-                  <tr>
-                    <th>Nombre</th>
-                    <th>Precio</th>
-                    <th>Categoría</th>
-                    <th>Estado</th>
-                    <th>Acciones</th>
-                  </tr>
-                </thead>
-                <tbody id="tablaProductosBody">
-                  <tr>
-                    <td colspan="5" class="tabla-empty">
-                      Cargando catálogo...
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-          <div class="card" id="cardFidCanje">
-            <h3>
-              <i class="bi bi-ticket-perforated" aria-hidden="true"></i>Canjear cupón
-              de fidelización
-            </h3>
-            <p class="limp-leyenda">
-              Busca el código del cliente (ej. GP-ABCD-1234), comprueba el
-              premio y su caducidad, y márcalo como canjeado. En la promoción
-              3x2, comprueba manualmente el cumplimiento antes de canjear.
-            </p>
-            <div class="fid-canje-bar">
-              <input
-                type="search"
-                id="fidCodigoBuscar"
-                class="toolbar-input"
-                placeholder="GP-XXXX-XXXX"
-                maxlength="20"
-                autocomplete="off"
-                aria-label="Código de cupón de fidelización"
-              />
-              <button type="button" class="btn-add blue" id="btnFidBuscar">
-                <i class="bi bi-search" aria-hidden="true"></i>Buscar cupón
-              </button>
-            </div>
-            <div id="fidCupResult" class="mt-10" aria-live="polite"></div>
-          </div>
-
-          <div class="card" id="cardFidPremios">
-            <div class="card-head">
-              <h3>
-                <i class="bi bi-gift" aria-hidden="true"></i>Configuración
-                de premios (Sobres)
-              </h3>
-              <span id="fidProbSuma" class="fid-sum-badge">—</span>
-            </div>
-            <p class="limp-leyenda" id="fidPremiosLeyenda">
-              Las probabilidades de los premios activos deben sumar exactamente
-              100%. Solo la jefa puede editar y guardar cambios.
-            </p>
-            <div class="table-wrap">
-              <table class="tabla-productos tabla-premios">
-                <thead>
-                  <tr>
-                    <th>Activo</th>
-                    <th>Premio (ES / EN)</th>
-                    <th>Tipo</th>
-                    <th>Prob. (%)</th>
-                    <th>Rebote (pts)</th>
-                    <th>Desde</th>
-                    <th>Hasta</th>
-                  </tr>
-                </thead>
-                <tbody id="fidPremiosBody">
-                  <tr>
-                    <td colspan="7" class="tabla-empty">
-                      Cargando premios...
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <div class="fid-premios-actions">
-              <button
-                type="button"
-                class="btn-add blue"
-                id="btnFidGuardarPremios"
-              >
-                <i class="bi bi-save" aria-hidden="true"></i>Guardar premios
-              </button>
-              <button
-                type="button"
-                class="btn-add gray"
-                id="btnFidRecargarPremios"
-              >
-                <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>Recargar
-              </button>
-            </div>
-            <div id="msgFidPremios" class="msg-inline" aria-live="polite"></div>
-          </div>
-
-          <div class="card" id="cardFacConfig">
-            <h3>
-              <i class="bi bi-building" aria-hidden="true"></i>Datos
-              fiscales
-            </h3>
-            <p class="limp-leyenda">
-              Aparecen en las facturas y justificantes. Solo la jefa puede
-              modificarlos.
-            </p>
-            <div class="fac-grid">
-              <label
-                >Nombre del club<input
-                  id="facCfgNombreClub"
-                  type="text"
-                  maxlength="120"
-                  placeholder="Ej. Geopadel"
-              /></label>
-              <label
-                >Razón social (para facturas)<input
-                  id="facCfgNombre"
-                  type="text"
-                  maxlength="120"
-              /></label>
-              <label
-                >NIF/CIF<input id="facCfgNif" type="text" maxlength="20"
-              /></label>
-              <label
-                >Dirección<input
-                  id="facCfgDireccion"
-                  type="text"
-                  maxlength="160"
-              /></label>
-              <label
-                >CP<input id="facCfgCp" type="text" maxlength="10"
-              /></label>
-              <label
-                >Ciudad<input id="facCfgCiudad" type="text" maxlength="80"
-              /></label>
-              <label
-                >Provincia<input
-                  id="facCfgProvincia"
-                  type="text"
-                  maxlength="80"
-              /></label>
-              <label
-                >Email<input id="facCfgEmail" type="email" maxlength="120"
-              /></label>
-              <label
-                >Teléfono<input id="facCfgTelefono" type="tel" maxlength="30"
-              /></label>
-              <label
-                >Web<input id="facCfgWeb" type="text" maxlength="120"
-              /></label>
-              <label
-                >IVA por defecto (%)<input
-                  id="facCfgIva"
-                  type="number"
-                  inputmode="decimal"
-                  min="0"
-                  max="100"
-                  step="0.01"
-                  value="21"
-              /></label>
-              <label class="fac-span2"
-                >Texto legal<textarea
-                  id="facCfgTextoLegal"
-                  rows="3"
-                  maxlength="500"
-                ></textarea>
-              </label>
-              <label class="fac-span2"
-                >Pie de documento<textarea
-                  id="facCfgPie"
-                  rows="2"
-                  maxlength="300"
-                ></textarea>
-              </label>
-            </div>
-            <button type="button" id="facCfgGuardar" class="btn-add blue">
-              <i class="bi bi-save" aria-hidden="true"></i>Guardar datos
-              fiscales
+            <button
+              type="button"
+              id="subnav-ajustes-tarifas"
+              class="subnav-btn"
+              data-tab="ajustes-tarifas"
+              role="tab"
+              aria-selected="false"
+              aria-controls="sub-ajustes-tarifas"
+              tabindex="-1"
+            >
+              <i class="bi bi-tag" aria-hidden="true"></i>Tarifas y catálogo
             </button>
-            <div id="msgFacCfg" class="msg-inline"></div>
+            <button
+              type="button"
+              id="subnav-ajustes-fidelizacion"
+              class="subnav-btn"
+              data-tab="ajustes-fidelizacion"
+              role="tab"
+              aria-selected="false"
+              aria-controls="sub-ajustes-fidelizacion"
+              tabindex="-1"
+            >
+              <i class="bi bi-gift" aria-hidden="true"></i>Fidelización
+            </button>
+            <button
+              type="button"
+              id="subnav-ajustes-fiscal"
+              class="subnav-btn"
+              data-tab="ajustes-fiscal"
+              role="tab"
+              aria-selected="false"
+              aria-controls="sub-ajustes-fiscal"
+              tabindex="-1"
+            >
+              <i class="bi bi-building" aria-hidden="true"></i>Datos fiscales
+            </button>
+          </div>
+          <div
+            id="sub-ajustes-clientes"
+            class="subtab-content active"
+            role="tabpanel"
+            aria-labelledby="subnav-ajustes-clientes"
+            tabindex="0"
+          >
+            <div class="card">
+              <h3>
+                <i class="bi bi-person-gear" aria-hidden="true"></i>Clientes y
+                código web
+              </h3>
+              <p class="limp-leyenda">
+                Busca un cliente por nombre o teléfono. Pulsa en su nombre o en
+                «Ficha» para ver sus próximas reservas, deuda y bloqueo.
+                Restablece el código solo si has comprobado que es él.
+              </p>
+              <div class="toolbar">
+                <input
+                  type="search"
+                  id="cliBuscar"
+                  class="toolbar-input"
+                  placeholder="Buscar por nombre o teléfono..."
+                  autocomplete="off"
+                  aria-label="Buscar cliente"
+                />
+              </div>
+              <p
+                id="cliContador"
+                class="limp-leyenda text-bold"
+                aria-live="polite"
+              ></p>
+              <div class="table-wrap">
+                <table class="tabla-productos tabla-min-780 tabla-movil-cards">
+                  <thead>
+                    <tr>
+                      <th>Nombre</th>
+                      <th>Teléfono</th>
+                      <th>Deuda</th>
+                      <th>Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody id="cliBody">
+                    <tr>
+                      <td colspan="4" class="tabla-empty">
+                        Escribe al menos 2 letras o 3 cifras para buscar.
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <h3>
+                  <i class="bi bi-slash-circle" aria-hidden="true"></i>Teléfonos
+                  bloqueados
+                </h3>
+                <button
+                  type="button"
+                  class="btn-add gray"
+                  id="btnRefrescarBloqueos"
+                >
+                  <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>Refrescar
+                </button>
+              </div>
+              <p class="limp-leyenda">
+                Aquí aparecen todos los teléfonos bloqueados que no pueden
+                reservar. Los que no tienen ficha (marcados como
+                <b>SIN FICHA</b>) son clientes que borraron sus datos por RGPD
+                pero cuyo bloqueo se mantiene por seguridad. Puedes desbloquear a
+                cualquiera desde aquí.
+              </p>
+              <div class="table-wrap">
+                <table class="tabla-productos tabla-min-720 tabla-movil-cards">
+                  <thead>
+                    <tr>
+                      <th>Teléfono</th>
+                      <th>Motivo</th>
+                      <th>Bloqueado por</th>
+                      <th>Fecha</th>
+                      <th>Caduca</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody id="bloqueosPersistBody">
+                    <tr>
+                      <td colspan="6" class="tabla-empty">Cargando bloqueos…</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div
+            id="sub-ajustes-tarifas"
+            class="subtab-content"
+            role="tabpanel"
+            aria-labelledby="subnav-ajustes-tarifas"
+            tabindex="0"
+            hidden
+          >
+            <div class="card">
+              <h3>
+                <i class="bi bi-tag" aria-hidden="true"></i>Tarifas de
+                pista por duración
+              </h3>
+              <div class="table-wrap">
+                <table class="tabla-productos tabla-tarifas">
+                  <thead>
+                    <tr>
+                      <th>Franja</th>
+                      <th>60 min</th>
+                      <th>90 min</th>
+                      <th>120 min</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><b>Entre semana mañana</b></td>
+                      <td>
+                        <input
+                          type="number"
+                          inputmode="decimal"
+                          id="tarSemMan60"
+                          step="0.5"
+                          min="0"
+                          placeholder="auto"
+                          aria-label="Entre semana mañana 60 minutos"
+                        />
+                      </td>
+                      <td>
+                        <input
+                          type="number"
+                          inputmode="decimal"
+                          id="tarSemMan"
+                          step="0.5"
+                          min="0"
+                          aria-label="Entre semana mañana 90 minutos"
+                        />
+                      </td>
+                      <td>
+                        <input
+                          type="number"
+                          inputmode="decimal"
+                          id="tarSemMan120"
+                          step="0.5"
+                          min="0"
+                          placeholder="auto"
+                          aria-label="Entre semana mañana 120 minutos"
+                        />
+                      </td>
+                    </tr>
+                    <tr>
+                      <td><b>Entre semana tarde</b></td>
+                      <td>
+                        <input
+                          type="number"
+                          inputmode="decimal"
+                          id="tarSemTar60"
+                          step="0.5"
+                          min="0"
+                          placeholder="auto"
+                          aria-label="Entre semana tarde 60 minutos"
+                        />
+                      </td>
+                      <td>
+                        <input
+                          type="number"
+                          inputmode="decimal"
+                          id="tarSemTar"
+                          step="0.5"
+                          min="0"
+                          aria-label="Entre semana tarde 90 minutos"
+                        />
+                      </td>
+                      <td>
+                        <input
+                          type="number"
+                          inputmode="decimal"
+                          id="tarSemTar120"
+                          step="0.5"
+                          min="0"
+                          placeholder="auto"
+                          aria-label="Entre semana tarde 120 minutos"
+                        />
+                      </td>
+                    </tr>
+                    <tr>
+                      <td><b>Fin de semana</b></td>
+                      <td>
+                        <input
+                          type="number"
+                          inputmode="decimal"
+                          id="tarFinde60"
+                          step="0.5"
+                          min="0"
+                          placeholder="auto"
+                          aria-label="Fin de semana 60 minutos"
+                        />
+                      </td>
+                      <td>
+                        <input
+                          type="number"
+                          inputmode="decimal"
+                          id="tarFinde"
+                          step="0.5"
+                          min="0"
+                          aria-label="Fin de semana 90 minutos"
+                        />
+                      </td>
+                      <td>
+                        <input
+                          type="number"
+                          inputmode="decimal"
+                          id="tarFinde120"
+                          step="0.5"
+                          min="0"
+                          placeholder="auto"
+                          aria-label="Fin de semana 120 minutos"
+                        />
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <b>Entrenamiento</b><br /><small class="tarifas-nota"
+                          >€/hora · siempre 10 € por hora, cualquier día</small
+                        >
+                      </td>
+                      <td>
+                        <input
+                          type="number"
+                          inputmode="decimal"
+                          id="tarEntreno60"
+                          step="0.5"
+                          min="0"
+                          placeholder="10"
+                          aria-label="Entrenamiento por hora"
+                        />
+                      </td>
+                      <td>
+                        <input
+                          type="text"
+                          id="tarEntreno"
+                          readonly
+                          placeholder="auto"
+                          aria-label="Entrenamiento 90 minutos (auto)"
+                          class="fac-readonly"
+                        />
+                      </td>
+                      <td>
+                        <input
+                          type="text"
+                          id="tarEntreno120"
+                          readonly
+                          placeholder="auto"
+                          aria-label="Entrenamiento 120 minutos (auto)"
+                          class="fac-readonly"
+                        />
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <button
+                type="button"
+                id="btnGuardarTarifas"
+                class="btn-add mt-14"
+                data-action="guardar-tarifas"
+              >
+                Guardar tarifas
+              </button>
+              <div id="msgTarifas" class="msg-inline"></div>
+            </div>
+            <div class="card" id="cardCatalogo">
+              <div class="card-head">
+                <h3>
+                  <i class="bi bi-shop" aria-hidden="true"></i>Catálogo
+                </h3>
+                <button
+                  type="button"
+                  class="btn-add blue"
+                  data-action="abrir-nuevo-producto"
+                >
+                  + Nuevo producto
+                </button>
+              </div>
+              <div class="toolbar">
+                <input
+                  type="search"
+                  id="buscarProdGestion"
+                  class="toolbar-input"
+                  placeholder="Buscar producto por nombre..."
+                  data-oninput="filtrar-gestion"
+                />
+                <select
+                  id="catFilterGestion"
+                  class="toolbar-select"
+                  data-onchange="filtrar-gestion"
+                  aria-label="Filtrar por categoría"
+                >
+                  <option value="Todos">Todas las categorías</option>
+                  <option value="Bebidas">Bebidas</option>
+                  <option value="Comida">Comida</option>
+                  <option value="Tienda">Tienda / Material</option>
+                  <option value="Pista">Pista</option>
+                </select>
+              </div>
+              <div class="table-wrap">
+                <table class="tabla-productos tabla-movil-cards">
+                  <thead>
+                    <tr>
+                      <th>Nombre</th>
+                      <th>Precio</th>
+                      <th>Categoría</th>
+                      <th>Estado</th>
+                      <th>Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tablaProductosBody">
+                    <tr>
+                      <td colspan="5" class="tabla-empty">
+                        Cargando catálogo...
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div
+            id="sub-ajustes-fidelizacion"
+            class="subtab-content"
+            role="tabpanel"
+            aria-labelledby="subnav-ajustes-fidelizacion"
+            tabindex="0"
+            hidden
+          >
+            <div class="card" id="cardFidCanje">
+              <h3>
+                <i class="bi bi-ticket-perforated" aria-hidden="true"></i>Canjear cupón
+                de fidelización
+              </h3>
+              <p class="limp-leyenda">
+                Busca el código del cliente (ej. GP-ABCD-1234), comprueba el
+                premio y su caducidad, y márcalo como canjeado. En la promoción
+                3x2, comprueba manualmente el cumplimiento antes de canjear.
+              </p>
+              <div class="fid-canje-bar">
+                <input
+                  type="search"
+                  id="fidCodigoBuscar"
+                  class="toolbar-input"
+                  placeholder="GP-XXXX-XXXX"
+                  maxlength="20"
+                  autocomplete="off"
+                  aria-label="Código de cupón de fidelización"
+                />
+                <button type="button" class="btn-add blue" id="btnFidBuscar">
+                  <i class="bi bi-search" aria-hidden="true"></i>Buscar cupón
+                </button>
+              </div>
+              <div id="fidCupResult" class="mt-10" aria-live="polite"></div>
+            </div>
+
+            <div class="card" id="cardFidPremios">
+              <div class="card-head">
+                <h3>
+                  <i class="bi bi-gift" aria-hidden="true"></i>Configuración
+                  de premios (Sobres)
+                </h3>
+                <span id="fidProbSuma" class="fid-sum-badge">—</span>
+              </div>
+              <p class="limp-leyenda" id="fidPremiosLeyenda">
+                Las probabilidades de los premios activos deben sumar exactamente
+                100%. Solo la jefa puede editar y guardar cambios.
+              </p>
+              <div class="table-wrap">
+                <table class="tabla-productos tabla-premios">
+                  <thead>
+                    <tr>
+                      <th>Activo</th>
+                      <th>Premio (ES / EN)</th>
+                      <th>Tipo</th>
+                      <th>Prob. (%)</th>
+                      <th>Rebote (pts)</th>
+                      <th>Desde</th>
+                      <th>Hasta</th>
+                    </tr>
+                  </thead>
+                  <tbody id="fidPremiosBody">
+                    <tr>
+                      <td colspan="7" class="tabla-empty">
+                        Cargando premios...
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="fid-premios-actions">
+                <button
+                  type="button"
+                  class="btn-add blue"
+                  id="btnFidGuardarPremios"
+                >
+                  <i class="bi bi-save" aria-hidden="true"></i>Guardar premios
+                </button>
+                <button
+                  type="button"
+                  class="btn-add gray"
+                  id="btnFidRecargarPremios"
+                >
+                  <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>Recargar
+                </button>
+              </div>
+              <div id="msgFidPremios" class="msg-inline" aria-live="polite"></div>
+            </div>
+          </div>
+          <div
+            id="sub-ajustes-fiscal"
+            class="subtab-content"
+            role="tabpanel"
+            aria-labelledby="subnav-ajustes-fiscal"
+            tabindex="0"
+            hidden
+          >
+            <div class="card" id="cardFacConfig">
+              <h3>
+                <i class="bi bi-building" aria-hidden="true"></i>Datos
+                fiscales
+              </h3>
+              <p class="limp-leyenda">
+                Aparecen en las facturas y justificantes. Solo la jefa puede
+                modificarlos.
+              </p>
+              <div class="fac-grid">
+                <label
+                  >Nombre del club<input
+                    id="facCfgNombreClub"
+                    type="text"
+                    maxlength="120"
+                    placeholder="Ej. Geopadel"
+                /></label>
+                <label
+                  >Razón social (para facturas)<input
+                    id="facCfgNombre"
+                    type="text"
+                    maxlength="120"
+                /></label>
+                <label
+                  >NIF/CIF<input id="facCfgNif" type="text" maxlength="20"
+                /></label>
+                <label
+                  >Dirección<input
+                    id="facCfgDireccion"
+                    type="text"
+                    maxlength="160"
+                /></label>
+                <label
+                  >CP<input id="facCfgCp" type="text" maxlength="10"
+                /></label>
+                <label
+                  >Ciudad<input id="facCfgCiudad" type="text" maxlength="80"
+                /></label>
+                <label
+                  >Provincia<input
+                    id="facCfgProvincia"
+                    type="text"
+                    maxlength="80"
+                /></label>
+                <label
+                  >Email<input id="facCfgEmail" type="email" maxlength="120"
+                /></label>
+                <label
+                  >Teléfono<input id="facCfgTelefono" type="tel" maxlength="30"
+                /></label>
+                <label
+                  >Web<input id="facCfgWeb" type="text" maxlength="120"
+                /></label>
+                <label
+                  >IVA por defecto (%)<input
+                    id="facCfgIva"
+                    type="number"
+                    inputmode="decimal"
+                    min="0"
+                    max="100"
+                    step="0.01"
+                    value="21"
+                /></label>
+                <label class="fac-span2"
+                  >Texto legal<textarea
+                    id="facCfgTextoLegal"
+                    rows="3"
+                    maxlength="500"
+                  ></textarea>
+                </label>
+                <label class="fac-span2"
+                  >Pie de documento<textarea
+                    id="facCfgPie"
+                    rows="2"
+                    maxlength="300"
+                  ></textarea>
+                </label>
+              </div>
+              <button type="button" id="facCfgGuardar" class="btn-add blue">
+                <i class="bi bi-save" aria-hidden="true"></i>Guardar datos
+                fiscales
+              </button>
+              <div id="msgFacCfg" class="msg-inline"></div>
+            </div>
           </div>
         </section>
       </main>
@@ -2382,10 +2443,7 @@
         </div>
         <div class="modal-single-body">
           <p id="confirmDialogMessage" class="confirm-dialog-msg"></p>
-          <div
-            id="confirmDialogInputBox"
-            style="display: none; margin-top: 12px"
-          >
+          <div id="confirmDialogInputBox" class="confirm-input-box" hidden>
             <input
               type="text"
               id="confirmDialogInput"
@@ -2447,7 +2505,7 @@
           </div>
         </div>
         <div class="modal-footer-bar">
-          <button type="button" id="btnBorrarTurnoModal" class="btn-add danger" style="margin-right:auto;display:none">Borrar</button>
+          <button type="button" id="btnBorrarTurnoModal" class="btn-add danger mr-auto" hidden>Borrar</button>
           <button type="button" class="btn-add gray" data-close-dialog="modalTurno">Cancelar</button>
           <button type="button" id="btnGuardarTurno" class="btn-add blue">Guardar</button>
         </div>
@@ -2477,7 +2535,7 @@
               <label>Refuerzo L–J desde<input type="time" id="genRefIni" step="1800" /></label>
               <label>Refuerzo L–J hasta<input type="time" id="genRefFin" step="1800" /></label>
             </div>
-            <p id="genSugerenciaTxt" class="limp-leyenda" style="margin-top:8px"></p>
+            <p id="genSugerenciaTxt" class="limp-leyenda mt-8"></p>
             <label class="turnos-check">
               <input type="checkbox" id="genIncluirRefuerzos" checked />
               Incluir refuerzos L–M (Omar) y X–J (Javi)
@@ -2516,7 +2574,7 @@
             <div id="petBoxCambio">
               <label>Turno del compañero<select id="petTurnoDestino"></select></label>
             </div>
-            <div id="petBoxCesion" style="display:none">
+            <div id="petBoxCesion" hidden>
               <label>Destinatario<select id="petCesionDestino"></select></label>
             </div>
             <label>Nota (opcional)<input type="text" id="petMotivo" maxlength="300" /></label>
@@ -2550,6 +2608,28 @@
         <div id="sheetDeuda" class="reserva-sheet-deuda" hidden></div>
         <div id="sheetNota" class="reserva-sheet-nota" hidden></div>
         <div id="sheetAcciones" class="reserva-sheet-acciones"></div>
+      </div>
+    </dialog>
+    <dialog id="clienteSheet" class="reserva-sheet cliente-sheet" aria-labelledby="cliSheetTitulo">
+      <div class="reserva-sheet-panel cliente-sheet-panel">
+        <div class="reserva-sheet-grab" aria-hidden="true"></div>
+        <div class="reserva-sheet-head">
+          <div class="reserva-sheet-info">
+            <h4 id="cliSheetTitulo" class="reserva-sheet-title">Cliente</h4>
+            <p id="cliSheetMeta" class="reserva-sheet-meta"></p>
+            <div id="cliSheetEstado" class="cli-sheet-estado"></div>
+          </div>
+          <button
+            type="button"
+            class="reserva-sheet-close"
+            id="btnCerrarClienteSheet"
+            aria-label="Cerrar"
+          >
+            <i class="bi bi-x-lg" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div id="cliSheetBody" class="cli-sheet-body"></div>
+        <div id="cliSheetAcciones" class="reserva-sheet-acciones"></div>
       </div>
     </dialog>
     <div id="printArea" aria-hidden="true"></div>
