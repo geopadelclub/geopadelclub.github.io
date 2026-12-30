@@ -7,11 +7,49 @@
     manana: "Mañana",
     tarde: "Tarde",
     refuerzo: "Refuerzo",
-    viernes_tarde: "Vie. tarde",
-    finde: "Finde",
+    manana_extra: "Mañana extra",
+    tarde_extra: "Tarde extra",
+    viernes_tarde: "Tarde",
+    finde: "Turno",
     festivo: "Festivo",
     extra: "Extra",
   };
+
+  function esHoraManana(horaIni) {
+    const h = parseInt(String(horaIni || "").slice(0, 2), 10);
+    return Number.isFinite(h) && h < 15;
+  }
+
+  function tipoUITurno(t) {
+    if (!t) return "manana";
+    if (t.tipo === "manana" || t.tipo === "tarde" || t.tipo === "refuerzo") {
+      return t.tipo;
+    }
+    if (t.tipo === "manana_extra" || t.tipo === "tarde_extra") {
+      return t.tipo;
+    }
+    if (t.tipo === "extra") {
+      return esHoraManana(t.hora_inicio) ? "manana_extra" : "tarde_extra";
+    }
+    if (t.tipo === "viernes_tarde") return "tarde";
+    if (t.tipo === "finde" || t.tipo === "festivo") {
+      return esHoraManana(t.hora_inicio) ? "manana" : "tarde";
+    }
+    return "manana";
+  }
+
+  function etiquetaTurno(t) {
+    return ETIQ_TIPO[tipoUITurno(t)] || ETIQ_TIPO[t.tipo] || t.tipo;
+  }
+
+  function claseTipoChip(t) {
+    return `tipo-${tipoUITurno(t)}`;
+  }
+
+  function tipoDBDesdeUI(tipoUI) {
+    if (tipoUI === "manana_extra" || tipoUI === "tarde_extra") return "extra";
+    return tipoUI;
+  }
 
   const state = {
     iniciado: false,
@@ -433,7 +471,10 @@
     const offsetInicio = diaSemanaLun0(inicio);
 
     const porFecha = new Map();
+    const todasPorFecha = new Map();
     for (const t of state.turnos) {
+      if (!todasPorFecha.has(t.fecha)) todasPorFecha.set(t.fecha, []);
+      todasPorFecha.get(t.fecha).push(t);
       if (!pasaFiltro(t)) continue;
       if (!porFecha.has(t.fecha)) porFecha.set(t.fecha, []);
       porFecha.get(t.fecha).push(t);
@@ -451,11 +492,28 @@
       const dow = (offsetInicio + dia - 1) % 7;
       const festNombre = state.festivos.get(iso);
       const esPasado = iso < hoyISO;
+      const todosDelDia = todasPorFecha.get(iso) || [];
+      const tieneManana = todosDelDia.some((t) => {
+        const ui = tipoUITurno(t);
+        return ui === "manana" || ui === "manana_extra";
+      });
+      const tieneTarde = todosDelDia.some((t) => {
+        const ui = tipoUITurno(t);
+        return ui === "tarde" || ui === "tarde_extra";
+      });
+      const incompleto = !(tieneManana && tieneTarde);
+      const tipoSugerido = !tieneManana
+        ? "manana"
+        : !tieneTarde
+          ? "tarde"
+          : "refuerzo";
+
       const clases = ["turno-dia"];
       if (dow >= 5) clases.push("finde");
       if (festNombre) clases.push("festivo");
       if (iso === hoyISO) clases.push("hoy");
       if (esPasado) clases.push("pasado");
+      if (incompleto) clases.push("es-incompleto");
 
       const delDia = porFecha.get(iso) || [];
       const chips = delDia
@@ -464,7 +522,7 @@
           const esMio = mismoUsuario(t.usuario, state.yo.usuario);
           const puedeEditar = esJefa || esMio;
           const puedeBorrar = puedeBorrarTurno(t);
-          const chipCls = ["turno-chip", `tipo-${t.tipo}`];
+          const chipCls = ["turno-chip", claseTipoChip(t)];
           if (esHueco) chipCls.push("es-hueco");
           if (esMio) chipCls.push("es-mio");
 
@@ -509,7 +567,7 @@
             <div class="${chipCls.join(" ")}"${metaTitle ? ` title="${esc(metaTitle)}"` : ""}>
               <div class="turno-chip-hora">
                 <span>${esc(hhmm(t.hora_inicio))}–${esc(hhmm(t.hora_fin))}</span>
-                <span class="turno-chip-tipo">${esc(ETIQ_TIPO[t.tipo] || t.tipo)}</span>
+                <span class="turno-chip-tipo">${esc(etiquetaTurno(t))}</span>
               </div>
               <div class="turno-chip-user">${esHueco ? "Libre" : esc(nombreEquipo(t.usuario))}</div>
               ${t.notas ? `<div class="turno-chip-nota">${esc(t.notas)}</div>` : ""}
@@ -521,16 +579,19 @@
         .join("");
 
       const txtAdd = esJefa ? "Añadir turno" : "Añadir mi turno";
-      const btnAddDia = `<button type="button" class="turno-dia-add" data-turno-nuevo-fecha="${iso}" title="${txtAdd} el ${esc(fechaCorta(iso))}" aria-label="${txtAdd} el ${esc(fechaCorta(iso))}"><i class="bi bi-plus-lg" aria-hidden="true"></i></button>`;
+      const btnAddDia = `<button type="button" class="turno-dia-add" data-turno-nuevo-fecha="${iso}" data-turno-sugerido="${tipoSugerido}" title="${txtAdd} el ${esc(fechaCorta(iso))}" aria-label="${txtAdd} el ${esc(fechaCorta(iso))}"><i class="bi bi-plus-lg" aria-hidden="true"></i></button>`;
+      const attrsDia = incompleto
+        ? ` data-turno-dia-add="${iso}" data-turno-sugerido="${tipoSugerido}" role="button" tabindex="0" aria-label="${esc(`${txtAdd} de ${ETIQ_TIPO[tipoSugerido]} el ${fechaCorta(iso)}`)}"`
+        : "";
 
       celdas.push(`
-        <div class="${clases.join(" ")}">
+        <div class="${clases.join(" ")}"${attrsDia}>
           <div class="turno-dia-top">
             <span class="turno-dia-num">${dia}<span class="turno-dia-dow">${NOMBRES_DOW[dow]}</span></span>
             ${btnAddDia}
           </div>
           ${festNombre ? `<div class="turno-festivo-tag">${esc(festNombre)}</div>` : ""}
-          <div class="turno-lista">${chips || '<span class="limp-leyenda" style="font-size:11px">—</span>'}</div>
+          <div class="turno-lista">${chips || '<span class="limp-leyenda turno-vacio-guion">—</span>'}</div>
         </div>
       `);
     }
@@ -557,7 +618,108 @@
     sel.innerHTML = ops.join("");
   }
 
-  function abrirModalTurno(turno = null, fechaDef = null) {
+  function horarioAutomaticoTurno(tipo, fechaISO) {
+    const esExtra = tipo === "manana_extra" || tipo === "tarde_extra";
+    const suf = esExtra ? " extra" : "";
+    if (tipo === "manana" || tipo === "manana_extra") {
+      return {
+        ini: "09:00",
+        fin: "14:00",
+        motivo: `Mañana${suf} (L–D y festivos)`,
+      };
+    }
+    if (tipo === "tarde" || tipo === "tarde_extra") {
+      if (!fechaISO || !/^\d{4}-\d{2}-\d{2}$/.test(fechaISO)) {
+        return {
+          ini: "17:00",
+          fin: "23:30",
+          motivo: `Tarde${suf} (L–J)`,
+        };
+      }
+      const [y, m, d] = fechaISO.split("-").map(Number);
+      const dow = new Date(Date.UTC(y, m - 1, d, 12)).getUTCDay();
+      const festNombre = state.festivos.get(fechaISO);
+      const esFestivo = state.festivos.has(fechaISO);
+      const esCorto = esFestivo || dow === 0 || dow === 5 || dow === 6;
+      const motivo = esFestivo
+        ? `Tarde${suf} festivo${festNombre ? ` (${festNombre})` : ""}`
+        : esCorto
+          ? `Tarde${suf} (V–D)`
+          : `Tarde${suf} (L–J)`;
+      return {
+        ini: "17:00",
+        fin: esCorto ? "22:00" : "23:30",
+        motivo,
+      };
+    }
+    return null;
+  }
+
+  function actualizarHintHorarioTurno(auto, coincide) {
+    const hint = $("turnoHorarioHint");
+    if (!hint) return;
+    if (!auto || !coincide) {
+      hint.textContent = "";
+      hint.hidden = true;
+      return;
+    }
+    hint.textContent = `Horario automático: ${auto.motivo} · ${auto.ini}–${auto.fin} (editable si hay excepción).`;
+    hint.hidden = false;
+  }
+
+  function aplicarHorarioAutomaticoTurno() {
+    const tipo = $("turnoTipo")?.value;
+    const fecha = $("turnoFecha")?.value;
+    const auto = horarioAutomaticoTurno(tipo, fecha);
+    if (!auto) {
+      actualizarHintHorarioTurno(null, false);
+      return;
+    }
+    $("turnoHoraIni").value = auto.ini;
+    $("turnoHoraFin").value = auto.fin;
+    actualizarHintHorarioTurno(auto, true);
+  }
+
+  let _reqFestivoFecha = 0;
+  async function comprobarFestivoFechaYAutoRellenar() {
+    const fecha = $("turnoFecha")?.value;
+    const tipo = $("turnoTipo")?.value;
+    aplicarHorarioAutomaticoTurno();
+    const esTarde = tipo === "tarde" || tipo === "tarde_extra";
+    if (
+      !esTarde ||
+      !fecha ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(fecha) ||
+      typeof supabaseClient === "undefined" ||
+      !supabaseClient
+    ) {
+      return;
+    }
+    const [y, m] = fecha.split("-").map(Number);
+    if (y === state.anio && m === state.mes) return;
+    const reqId = ++_reqFestivoFecha;
+    try {
+      const { data, error } = await supabaseClient
+        .from("dias_festivos")
+        .select("fecha, nombre")
+        .eq("fecha", fecha)
+        .maybeSingle();
+      if (error || reqId !== _reqFestivoFecha) return;
+      const tipoActual = $("turnoTipo")?.value;
+      if (
+        $("turnoFecha")?.value !== fecha ||
+        (tipoActual !== "tarde" && tipoActual !== "tarde_extra")
+      ) {
+        return;
+      }
+      if (data && data.fecha) {
+        state.festivos.set(data.fecha, textoFestivo(data.nombre));
+        aplicarHorarioAutomaticoTurno();
+      }
+    } catch (e) {}
+  }
+
+  function abrirModalTurno(turno = null, fechaDef = null, tipoDef = null) {
     if (!state.yo) return;
     const esJefa = Boolean(state.yo.es_jefa);
     if (turno && !esJefa && !mismoUsuario(turno.usuario, state.yo.usuario))
@@ -585,12 +747,26 @@
       selUser.disabled = true;
     }
 
-    $("turnoFecha").value = turno
-      ? turno.fecha
-      : fechaDef || ahoraMadrid().fecha;
-    $("turnoHoraIni").value = turno ? hhmm(turno.hora_inicio) : "09:00";
-    $("turnoHoraFin").value = turno ? hhmm(turno.hora_fin) : "14:00";
-    $("turnoTipo").value = turno ? turno.tipo : "extra";
+    const fechaIni = turno ? turno.fecha : fechaDef || ahoraMadrid().fecha;
+    const tipoIni = turno ? tipoUITurno(turno) : tipoDef || "manana";
+    $("turnoFecha").value = fechaIni;
+    $("turnoTipo").value = tipoIni;
+    if (turno) {
+      const hi = hhmm(turno.hora_inicio);
+      const hf = hhmm(turno.hora_fin);
+      $("turnoHoraIni").value = hi;
+      $("turnoHoraFin").value = hf;
+      const auto = horarioAutomaticoTurno(tipoIni, fechaIni);
+      actualizarHintHorarioTurno(auto, Boolean(auto && auto.ini === hi && auto.fin === hf));
+    } else {
+      const auto = horarioAutomaticoTurno(tipoIni, fechaIni);
+      $("turnoHoraIni").value = auto ? auto.ini : "09:00";
+      $("turnoHoraFin").value = auto ? auto.fin : "14:00";
+      actualizarHintHorarioTurno(auto, Boolean(auto));
+      if (tipoIni === "tarde" || tipoIni === "tarde_extra") {
+        comprobarFestivoFechaYAutoRellenar();
+      }
+    }
     $("turnoNotas").value = turno && turno.notas ? turno.notas : "";
     $("btnBorrarTurnoModal").hidden = !puedeBorrarTurno(turno);
     mostrarMsg("msgModalTurno", "");
@@ -603,7 +779,7 @@
     const fecha = $("turnoFecha").value;
     const hi = $("turnoHoraIni").value;
     const hf = $("turnoHoraFin").value;
-    const tipo = $("turnoTipo").value;
+    const tipo = tipoDBDesdeUI($("turnoTipo").value);
     const usuario = state.yo.es_jefa
       ? $("turnoUsuario").value || null
       : state.yo.usuario;
@@ -819,7 +995,7 @@
 
     state.petOrigenId = turnoId;
     $("petOrigenResumen").textContent =
-      `${fechaCorta(t.fecha)} · ${hhmm(t.hora_inicio)}–${hhmm(t.hora_fin)} (${ETIQ_TIPO[t.tipo] || t.tipo})`;
+      `${fechaCorta(t.fecha)} · ${hhmm(t.hora_inicio)}–${hhmm(t.hora_fin)} (${etiquetaTurno(t)})`;
     $("petTipo").value = "cambio";
     $("petMotivo").value = "";
     mostrarMsg("msgPeticionTurno", "");
@@ -1018,6 +1194,19 @@
       renderPeticiones();
     });
 
+    $("turnoTipo")?.addEventListener("change", () => {
+      comprobarFestivoFechaYAutoRellenar();
+    });
+    $("turnoFecha")?.addEventListener("change", () => {
+      comprobarFestivoFechaYAutoRellenar();
+    });
+    $("turnoHoraIni")?.addEventListener("input", () => {
+      actualizarHintHorarioTurno(null, false);
+    });
+    $("turnoHoraFin")?.addEventListener("input", () => {
+      actualizarHintHorarioTurno(null, false);
+    });
+
     $("btnGuardarTurno")?.addEventListener("click", guardarTurnoModal);
     $("btnBorrarTurnoModal")?.addEventListener("click", () => {
       if (state.editId) borrarTurno(state.editId);
@@ -1044,7 +1233,11 @@
     $("turnosCalendario")?.addEventListener("click", (e) => {
       const bAdd = e.target.closest("[data-turno-nuevo-fecha]");
       if (bAdd) {
-        abrirModalTurno(null, bAdd.dataset.turnoNuevoFecha);
+        abrirModalTurno(
+          null,
+          bAdd.dataset.turnoNuevoFecha,
+          bAdd.dataset.turnoSugerido || null,
+        );
         return;
       }
       const bEdit = e.target.closest("[data-turno-edit]");
@@ -1068,7 +1261,35 @@
       const bPet = e.target.closest("[data-turno-pet]");
       if (bPet) {
         abrirModalPeticion(Number(bPet.dataset.turnoPet));
+        return;
       }
+      if (e.target.closest("button, a, .turno-chip")) return;
+      const diaCard = e.target.closest(".turno-dia[data-turno-dia-add]");
+      if (diaCard) {
+        abrirModalTurno(
+          null,
+          diaCard.dataset.turnoDiaAdd,
+          diaCard.dataset.turnoSugerido || null,
+        );
+      }
+    });
+
+    $("turnosCalendario")?.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      const diaCard = e.target;
+      if (
+        !diaCard ||
+        !diaCard.matches ||
+        !diaCard.matches(".turno-dia[data-turno-dia-add]")
+      ) {
+        return;
+      }
+      e.preventDefault();
+      abrirModalTurno(
+        null,
+        diaCard.dataset.turnoDiaAdd,
+        diaCard.dataset.turnoSugerido || null,
+      );
     });
 
     $("turnosPeticionesLista")?.addEventListener("click", (e) => {

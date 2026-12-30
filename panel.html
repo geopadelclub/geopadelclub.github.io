@@ -2490,10 +2490,8 @@
                   <option value="manana">Mañana</option>
                   <option value="tarde">Tarde</option>
                   <option value="refuerzo">Refuerzo</option>
-                  <option value="viernes_tarde">Viernes tarde</option>
-                  <option value="finde">Fin de semana</option>
-                  <option value="festivo">Festivo</option>
-                  <option value="extra">Extra</option>
+                  <option value="manana_extra">Mañana extra</option>
+                  <option value="tarde_extra">Tarde extra</option>
                 </select>
               </label>
               <label>Hora inicio<input type="time" id="turnoHoraIni" step="1800" /></label>
@@ -2501,6 +2499,7 @@
               <label class="span2">Asignado a<select id="turnoUsuario"></select></label>
               <label class="span2">Notas (opcional)<input type="text" id="turnoNotas" maxlength="300" /></label>
             </div>
+            <p id="turnoHorarioHint" class="limp-leyenda mt-8" hidden></p>
             <div id="msgModalTurno" class="msg-inline" aria-live="polite"></div>
           </div>
         </div>

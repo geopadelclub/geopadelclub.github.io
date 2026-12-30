@@ -184,13 +184,37 @@
   flex-direction: column;
   gap: 3px;
 }
-.turno-chip.tipo-manana {
+.turno-dia.es-incompleto {
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+.turno-dia.es-incompleto:hover {
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 5%, var(--surface));
+}
+.turno-dia.es-incompleto:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+.turno-vacio-guion {
+  font-size: 11px;
+}
+
+.turno-chip.tipo-manana,
+.turno-chip.tipo-manana_extra {
   background: var(--blue-soft);
   border-color: color-mix(in srgb, var(--blue) 35%, transparent);
 }
-.turno-chip.tipo-tarde {
+.turno-chip.tipo-tarde,
+.turno-chip.tipo-tarde_extra {
   background: var(--orange-soft);
   border-color: color-mix(in srgb, var(--orange) 35%, transparent);
+}
+.turno-chip.tipo-manana_extra,
+.turno-chip.tipo-tarde_extra {
+  border-style: dashed;
 }
 .turno-chip.tipo-refuerzo {
   background: var(--amber-soft);
