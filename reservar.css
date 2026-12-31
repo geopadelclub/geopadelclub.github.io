@@ -1002,28 +1002,37 @@
 
 .contacto-flotante {
   position: fixed;
-  left: 14px;
-  bottom: calc(96px + env(safe-area-inset-bottom));
-  z-index: 100;
+  right: 14px;
+  left: auto;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 90;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
-  max-width: calc(100vw - 28px);
+  align-items: center;
+  gap: 8px;
 }
 
 .btn-whatsapp {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 12px 18px;
-  border-radius: 999px;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border-radius: 50%;
   background: #25d366;
   color: #0b3d1e;
-  font-weight: 800;
-  font-size: 15px;
   text-decoration: none;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+  transition:
+    transform 0.14s var(--ease-md),
+    filter 0.14s var(--ease-md);
+}
+
+.btn-whatsapp span,
+.btn-llamar span,
+.btn-llamar strong {
+  display: none;
 }
 
 .btn-whatsapp i {
@@ -1038,6 +1047,7 @@
 
 .btn-whatsapp:hover {
   filter: brightness(0.95);
+  transform: translateY(-1px);
 }
 
 .btn-whatsapp:focus-visible,
@@ -1050,19 +1060,15 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  min-height: 40px;
-  padding: 7px 14px;
-  border-radius: var(--radius-full, 9999px);
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border-radius: 50%;
   background: var(--surface, #ffffff);
   color: var(--heading, #0f2740);
   border: 1.5px solid var(--border-strong, #b8c8d8);
   box-shadow: var(--shadow-md);
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 1.2;
   text-decoration: none;
-  white-space: nowrap;
   transition:
     transform 0.14s var(--ease-md),
     background 0.14s var(--ease-md),
@@ -1076,11 +1082,11 @@
 }
 
 .btn-llamar:active {
-  transform: scale(0.97);
+  transform: scale(0.95);
 }
 
 .btn-llamar i {
-  font-size: 16px;
+  font-size: 19px;
   color: var(--primary, #143658);
   margin-right: 0;
   line-height: 1;
@@ -1088,12 +1094,6 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-}
-
-.btn-llamar strong {
-  color: var(--blue, #1558b0);
-  font-weight: 900;
-  font-variant-numeric: tabular-nums;
 }
 
 @media (min-width: 700px) {
@@ -1104,24 +1104,19 @@
 
 @media (max-width: 600px) {
   .cl-main {
-    padding-bottom: calc(190px + env(safe-area-inset-bottom));
+    padding-bottom: calc(116px + env(safe-area-inset-bottom));
   }
   .contacto-flotante {
-    bottom: calc(82px + env(safe-area-inset-bottom));
-    left: 12px;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 6px;
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    right: 12px;
+    left: auto;
+    gap: 8px;
   }
-  .btn-whatsapp {
-    min-height: 44px;
-    padding: 9px 14px;
-    font-size: 13.5px;
-  }
+  .btn-whatsapp,
   .btn-llamar {
-    min-height: 40px;
-    padding: 7px 13px;
-    font-size: 12.5px;
+    width: 44px;
+    height: 44px;
+    padding: 0;
   }
   .cl-ok-highlight {
     grid-template-columns: 1fr;

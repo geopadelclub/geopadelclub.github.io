@@ -1,5 +1,5 @@
 /* © Geopadel · Todos los derechos reservados. Queda prohibida la reproducción total o parcial sin autorización. */
-const VERSION = 'geopadel-8995a068b7';
+const VERSION = 'geopadel-7cc18aaf05';
 const BASE = [
   "./",
   "index.html",
@@ -13,6 +13,10 @@ const BASE = [
   "geopadel.webp",
   "geopadel-512.webp",
   "geopadel-128.webp",
+  "geopadel-dark.webp",
+  "geopadel-dark-128.webp",
+  "geopadel-maskable-512.webp",
+  "apple-touch-icon.png",
   "fondo.webp",
   "fondo-mobile.webp",
   "bar.webp",

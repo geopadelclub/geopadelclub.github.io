@@ -4501,7 +4501,11 @@ body {
 }
 
 .loading-overlay-logo {
-  opacity: 0.6;
+  width: 120px;
+  height: 120px;
+  object-fit: contain;
+  background: transparent;
+  opacity: 0.92;
 }
 
 .loading-overlay-text {

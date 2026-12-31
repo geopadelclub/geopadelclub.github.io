@@ -447,7 +447,7 @@ async function imprimirInformeCaja() {
     const html = `
       <section class="fx-page">
         <div class="fx-head">
-          <img src="./geopadel.webp" alt="Geopadel" width="150" height="150">
+          <img src="./geopadel.webp" alt="Geopadel" width="256" height="256">
           <div>
             <h1>Informe de Caja</h1>
             <p>Del ${esc(desde)} al ${esc(hasta)}</p>

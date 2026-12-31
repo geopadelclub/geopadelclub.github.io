@@ -2501,7 +2501,7 @@ function htmlPaginaImpresion(iso, reservas, meta) {
   const fecha = fechaBonita(iso);
   return `<section class="pp-page">
 <div class="pp-head">
-<img src="./geopadel.webp" alt="Geopadel" width="150" height="150">
+<img src="./geopadel.webp" alt="Geopadel" width="256" height="256">
 <div class="pp-title"><h1>${esc(fecha.charAt(0).toUpperCase() + fecha.slice(1))}</h1><p>Cuadrante de reservas · ${minToTimeStr(mIni)} – ${minToTimeStr(mFin)}</p></div>
 <div class="pp-meta">${meta}</div>
 </div>

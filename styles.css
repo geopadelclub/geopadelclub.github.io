@@ -1412,19 +1412,39 @@ button i.bi::before,
   }
 }
 
+.logo-dark {
+  display: none !important;
+}
+
+[data-theme="dark"] .logo-light {
+  display: none !important;
+}
+
+[data-theme="dark"] .logo-dark {
+  display: block !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .logo-light {
+    display: none !important;
+  }
+
+  :root:not([data-theme="light"]) .logo-dark {
+    display: block !important;
+  }
+}
+
 .gp-logo {
   display: block;
   width: var(--brand-logo-size, 44px);
   height: var(--brand-logo-size, 44px);
   aspect-ratio: 1 / 1;
   object-fit: contain;
-  border-radius: 12px;
+  border-radius: 0;
   flex-shrink: 0;
-  box-shadow: var(--shadow-sm);
-}
-
-[data-theme="dark"] .gp-logo {
   background: transparent;
+  padding: 0;
+  box-shadow: none;
 }
 
 .login-card .gp-logo {
@@ -1432,13 +1452,10 @@ button i.bi::before,
   width: 140px;
   aspect-ratio: 1 / 1;
   object-fit: contain;
-  border-radius: 20px;
-  box-shadow: none;
-}
-
-[data-theme="dark"] .login-card .gp-logo {
+  border-radius: 0;
+  background: transparent;
   padding: 0;
-  border-radius: 20px;
+  box-shadow: none;
 }
 
 @media (max-width: 700px) {

@@ -83,7 +83,7 @@
     </script>
     <link rel="manifest" href="manifest-reservar.webmanifest" />
     <link rel="icon" type="image/webp" sizes="256x256" href="./geopadel.webp" />
-    <link rel="apple-touch-icon" href="./geopadel.webp" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <link
       rel="preconnect"
       href="https://gprpyxeamjmvmqtkjvtn.supabase.co"
@@ -124,8 +124,16 @@
         aria-label="Volver al inicio"
       >
         <img
-          class="gp-logo gp-logo-square"
+          class="gp-logo gp-logo-square logo-light"
           src="./geopadel-128.webp"
+          alt="Geopadel"
+          draggable="false"
+          width="128"
+          height="128"
+        />
+        <img
+          class="gp-logo gp-logo-square logo-dark"
+          src="./geopadel-dark-128.webp"
           alt="Geopadel"
           draggable="false"
           width="128"
@@ -1072,11 +1080,18 @@
         href="https://wa.me/34646059962?text=Hola%2C"
         target="_blank"
         rel="noopener noreferrer"
+        aria-label="Hablar por WhatsApp"
+        title="Hablar por WhatsApp"
       >
         <i class="bi bi-whatsapp" aria-hidden="true"></i>
         <span data-i18n="contacto.whatsapp">Hablar por WhatsApp</span>
       </a>
-      <a class="btn-llamar" href="tel:+34646059962">
+      <a
+        class="btn-llamar"
+        href="tel:+34646059962"
+        aria-label="Llamar al club: 646 05 99 62"
+        title="Llamar al club: 646 05 99 62"
+      >
         <i class="bi bi-telephone" aria-hidden="true"></i>
         <span data-i18n="contacto.llamar">Llamar al club</span>
         <strong>646 05 99 62</strong>

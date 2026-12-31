@@ -30,7 +30,7 @@
       type="image/webp"
       fetchpriority="high"
     />
-    <link rel="apple-touch-icon" href="./geopadel.webp" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <link rel="preconnect" href="https://challenges.cloudflare.com" />
     <link
       rel="preconnect"
@@ -78,9 +78,16 @@
       <img
         src="./geopadel.webp"
         alt="Geopadel"
-        width="120"
-        height="120"
-        class="loading-overlay-logo"
+        width="256"
+        height="256"
+        class="loading-overlay-logo logo-light"
+      />
+      <img
+        src="./geopadel-dark.webp"
+        alt="Geopadel"
+        width="256"
+        height="256"
+        class="loading-overlay-logo logo-dark"
       />
       <div class="loading-overlay-text">Cargando panel...</div>
     </div>
@@ -88,13 +95,21 @@
       <div class="login-card">
         <div class="gp-brand">
           <img
-            class="gp-logo"
+            class="gp-logo logo-light"
             src="./geopadel.webp"
             alt="Geopadel"
             draggable="false"
-            width="150"
-            height="150"
+            width="256"
+            height="256"
             fetchpriority="high"
+          />
+          <img
+            class="gp-logo logo-dark"
+            src="./geopadel-dark.webp"
+            alt="Geopadel"
+            draggable="false"
+            width="256"
+            height="256"
           />
         </div>
         <form id="loginForm" novalidate>
@@ -139,12 +154,20 @@
           aria-label="Volver al inicio"
         >
           <img
-            class="gp-logo"
-            src="./geopadel.webp"
+            class="gp-logo logo-light"
+            src="./geopadel-128.webp"
             alt="Geopadel"
             draggable="false"
-            width="150"
-            height="150"
+            width="128"
+            height="128"
+          />
+          <img
+            class="gp-logo logo-dark"
+            src="./geopadel-dark-128.webp"
+            alt="Geopadel"
+            draggable="false"
+            width="128"
+            height="128"
           />
         </a>
         <div class="gp-search" id="gpBuscadorWrap">
