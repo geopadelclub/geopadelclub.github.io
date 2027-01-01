@@ -48,15 +48,28 @@ function htmlEsqueletoAgendaReservas() {
 function htmlEsqueletoGridReservas() {
   const cols = listaPistas.length || 9;
   const heads = listaPistas.length
-    ? listaPistas.map((p) => `<div class="grid-skel-th">${esc(p)}</div>`).join("")
-    : Array.from({ length: cols }, () => '<div class="grid-skel-th"><span class="gp-skel is-md"></span></div>').join("");
-  const filas = [
-    ["10:00", [0, 3, 6]],
-    ["11:30", [1, 2, 5, 8]],
-    ["17:00", [0, 2, 4, 7]],
-    ["18:30", [1, 3, 5, 6]],
-    ["20:00", [0, 4, 8]],
+    ? listaPistas
+        .map((p) => `<div class="grid-skel-th">${esc(p)}</div>`)
+        .join("")
+    : Array.from(
+        { length: cols },
+        () =>
+          '<div class="grid-skel-th"><span class="gp-skel is-md"></span></div>',
+      ).join("");
+  const patron = [
+    [0, 3, 6],
+    [1, 2, 5, 8],
+    [0, 4, 7],
+    [2, 3, 6],
+    [1, 5, 8],
+    [0, 2, 4, 7],
   ];
+  const filas = [];
+  for (let h = 9; h <= 23; h++) {
+    const hora = `${String(h).padStart(2, "0")}:00`;
+    const activos = h === 14 || h === 15 || h === 16 ? [] : patron[h % patron.length];
+    filas.push([hora, activos]);
+  }
   const body = filas
     .map(
       ([hora, activos]) => `<div class="grid-skel-row">
@@ -71,7 +84,7 @@ function htmlEsqueletoGridReservas() {
     .join("");
   return `<div class="grid-skel-wrap" aria-hidden="true">
     <div class="grid-skel-head">
-      <div class="grid-skel-th">Hora</div>${heads}
+      <div class="grid-skel-th grid-skel-corner">Hora</div>${heads}
     </div>
     ${body}
   </div>`;
