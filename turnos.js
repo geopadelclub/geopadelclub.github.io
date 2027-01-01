@@ -652,6 +652,13 @@
         motivo,
       };
     }
+    if (tipo === "refuerzo") {
+      return {
+        ini: "20:00",
+        fin: "23:00",
+        motivo: "Refuerzo",
+      };
+    }
     return null;
   }
 
@@ -879,7 +886,7 @@
     $("genVieIni").value = "17:00";
     $("genVieFin").value = "23:30";
     $("genRefIni").value = "20:00";
-    $("genRefFin").value = "23:30";
+    $("genRefFin").value = "23:00";
     mostrarMsg("msgGenerarTurnos", "");
     await actualizarSugerenciaJefa();
     dlg.showModal();

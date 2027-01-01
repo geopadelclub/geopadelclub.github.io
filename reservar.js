@@ -93,10 +93,11 @@ let fidFiltro = "todos";
 let fidLoginTel = "";
 let fidAbriendo = false;
 let slotsDia = [];
+let diaBloqueado = false;
 let reqHuecos = 0;
 let reqWaitlist = 0;
 let reqConfirmar = 0;
-let cacheHuecos = { fecha: null, t: 0, data: null };
+let cacheHuecos = { fecha: null, t: 0, data: null, bloqueado: false };
 let waitlistHora = null;
 let ultimaReserva = null;
 let ts = {
@@ -113,6 +114,25 @@ const TTL_HUECOS = 3e4;
 let modReserva = null;
 let modSlotsCache = [];
 
+function slotBloqueado(s) {
+  if (!s) return false;
+  return (
+    s.bloqueado === true ||
+    s.cerrado === true ||
+    s.todas_bloqueadas === true ||
+    s.estado === "bloqueado" ||
+    (typeof s.pistas_operativas === "number" && s.pistas_operativas <= 0)
+  );
+}
+function diaRespuestaBloqueado(data) {
+  if (!data) return false;
+  return (
+    data.bloqueado === true ||
+    data.cerrado === true ||
+    data.todo_bloqueado === true ||
+    data.todas_bloqueadas === true
+  );
+}
 function obtenerPistasOpcion(op) {
   if (!op) return [];
   const raw = Array.isArray(op.pistas)
@@ -647,7 +667,10 @@ function renderDuraciones() {
 async function seleccionarDia(fecha, silent = false) {
   if (!silent) resetFlujo();
   document.getElementById("cardOk").hidden = true;
-  if (sel.fecha !== fecha) slotsDia = [];
+  if (sel.fecha !== fecha) {
+    slotsDia = [];
+    diaBloqueado = false;
+  }
   sel.fecha = fecha;
   sel.hora = null;
   document.getElementById("cardDatos").hidden = false;
@@ -669,6 +692,7 @@ async function cargarHuecos() {
   if (cacheHuecos.fecha === fecha && Date.now() - cacheHuecos.t < TTL_HUECOS) {
     cont.removeAttribute("aria-busy");
     slotsDia = cacheHuecos.data;
+    diaBloqueado = Boolean(cacheHuecos.bloqueado);
     renderHuecos();
     return slotsDia;
   }
@@ -683,11 +707,18 @@ async function cargarHuecos() {
     cont.removeAttribute("aria-busy");
     if (!data || !data.ok) {
       slotsDia = [];
+      diaBloqueado = false;
       cont.innerHTML = `<p class="cl-empty">${t("reservar.error")} <button type="button" class="cl-link" data-reintentar>${t("reservar.reintentar")}</button></p>`;
       return slotsDia;
     }
     slotsDia = data.slots || [];
-    cacheHuecos = { fecha, t: Date.now(), data: slotsDia };
+    diaBloqueado = diaRespuestaBloqueado(data);
+    cacheHuecos = {
+      fecha,
+      t: Date.now(),
+      data: slotsDia,
+      bloqueado: diaBloqueado,
+    };
     renderHuecos();
     return slotsDia;
   } catch (e) {
@@ -700,13 +731,17 @@ async function cargarHuecos() {
 }
 function renderHuecos() {
   const cont = document.getElementById("clSlots");
-  const todos = slotsDia
-    .filter((s) => !s.durs_validas || s.durs_validas.includes(sel.dur))
-    .map((s) => ({
-      hora: s.hora,
-      op: (s.opciones || []).find((o) => o.dur === sel.dur),
-    }))
-    .filter((s) => horaReservable(sel.fecha, s.hora));
+  const candidatos = diaBloqueado
+    ? []
+    : slotsDia
+        .filter((s) => !s.durs_validas || s.durs_validas.includes(sel.dur))
+        .map((s) => ({
+          hora: s.hora,
+          op: (s.opciones || []).find((o) => o.dur === sel.dur),
+          bloqueado: slotBloqueado(s),
+        }))
+        .filter((s) => (s.op && s.op.libres > 0) || !s.bloqueado);
+  const todos = candidatos.filter((s) => horaReservable(sel.fecha, s.hora));
 
   if (sel.hora && !todos.some((s) => s.hora === sel.hora && s.op)) {
     sel.hora = null;
@@ -717,7 +752,13 @@ function renderHuecos() {
   }
 
   if (!todos.length) {
-    cont.innerHTML = `<p class="cl-empty">${t("reservar.antelacion", { min: duracionTxt(antMin()) })}${t("reservar.antelacion-llama")}</p>`;
+    const porAntelacion =
+      !diaBloqueado &&
+      candidatos.length > 0 &&
+      sel.fecha === fechaLocalISO();
+    cont.innerHTML = porAntelacion
+      ? `<p class="cl-empty">${t("reservar.antelacion", { min: duracionTxt(antMin()) })}${t("reservar.antelacion-llama")}</p>`
+      : `<p class="cl-empty">${t("reservar.sin-disponibilidad")}</p>`;
     return;
   }
 
@@ -1968,6 +2009,7 @@ async function cargarHorasModificar() {
 
   cont.innerHTML = `<p class="cl-empty">${t("reservar.searching")}</p>`;
   if (wrapPistas) wrapPistas.hidden = true;
+  let modDiaBloqueado = false;
   try {
     const data = await rpc("web_disponibilidad", { p_fecha: fecha });
     if (!data || !data.ok) {
@@ -1975,6 +2017,7 @@ async function cargarHorasModificar() {
       return;
     }
     modSlotsCache = data.slots || [];
+    modDiaBloqueado = diaRespuestaBloqueado(data);
   } catch (e) {
     console.error(e);
     cont.innerHTML = `<p class="cl-empty">${t("reservar.error")}</p>`;
@@ -1983,7 +2026,7 @@ async function cargarHorasModificar() {
 
   const hoy = fechaLocalISO();
   const esMismoDiaOriginal = fecha === modReserva.fecha;
-  const slots = modSlotsCache
+  const candidatos = modSlotsCache
     .filter((s) => !s.durs_validas || s.durs_validas.includes(dur))
     .map((s) => {
       const op = (s.opciones || []).find((o) => o.dur === dur);
@@ -1991,15 +2034,24 @@ async function cargarHorasModificar() {
         esMismoDiaOriginal &&
         s.hora === modReserva.hora &&
         dur === modReserva.duracion;
-      return { hora: s.hora, op, esActual };
+      return { hora: s.hora, op, esActual, bloqueado: slotBloqueado(s) };
     })
-    .filter((s) => {
-      if (fecha === hoy) return horaReservable(fecha, s.hora);
-      return true;
-    });
+    .filter(
+      (s) =>
+        s.esActual ||
+        (!modDiaBloqueado && ((s.op && s.op.libres > 0) || !s.bloqueado)),
+    );
+  const slots = candidatos.filter((s) => {
+    if (fecha === hoy) return horaReservable(fecha, s.hora);
+    return true;
+  });
 
   if (!slots.length) {
-    cont.innerHTML = `<p class="cl-empty">${t("reservar.antelacion", { min: duracionTxt(antMin()) })}${t("reservar.antelacion-llama")}</p>`;
+    const porAntelacion =
+      !modDiaBloqueado && candidatos.length > 0 && fecha === hoy;
+    cont.innerHTML = porAntelacion
+      ? `<p class="cl-empty">${t("reservar.antelacion", { min: duracionTxt(antMin()) })}${t("reservar.antelacion-llama")}</p>`
+      : `<p class="cl-empty">${t("reservar.sin-disponibilidad")}</p>`;
     return;
   }
 

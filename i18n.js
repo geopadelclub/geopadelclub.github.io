@@ -203,6 +203,8 @@ const I18N = {
       "Las reservas se hacen con {min} de antelación como mínimo.",
     "reservar.antelacion-llama":
       " Para reservar con menos antelación, llama al club.",
+    "reservar.sin-disponibilidad":
+      "No hay pistas disponibles para este día.",
     "reservar.two-hours":
       '<i class="bi bi-info-circle" aria-hidden="true"></i>¿Necesitas <b>2 horas o más</b> o no encuentras la <b>hora que buscas</b>? Llámanos al <a href="tel:+34646059962">646 05 99 62</a> o escríbenos por <a href="https://wa.me/34646059962?text=Hola%2C%20quiero%20reservar%202%20horas" target="_blank" rel="noopener noreferrer">WhatsApp</a>.',
     "reservar.penas-torneos":
@@ -584,6 +586,7 @@ const I18N = {
     "reservar.reintentar": "Retry",
     "reservar.antelacion": "Bookings must be made at least {min} in advance.",
     "reservar.antelacion-llama": " To book with less notice, call the club.",
+    "reservar.sin-disponibilidad": "No courts available for this day.",
     "reservar.two-hours":
       '<i class="bi bi-info-circle" aria-hidden="true"></i>Need <b>2 hours or more</b> or can\'t find <b>the time you want</b>? Call us at <a href="tel:+34646059962">646 05 99 62</a> or message us on <a href="https://wa.me/34646059962?text=Hola%2C%20quiero%20reservar%202%20horas" target="_blank" rel="noopener noreferrer">WhatsApp</a>.',
     "reservar.penas-torneos":

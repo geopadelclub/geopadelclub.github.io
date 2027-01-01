@@ -205,9 +205,16 @@ function slotsVisibles(slots, fecha, durFiltro = null) {
         if (!esHoy) return true;
         return iniMin - ahora.minutos >= _landingAntelacion;
       });
+      const bloqueado =
+        s.bloqueado === true ||
+        s.cerrado === true ||
+        s.todas_bloqueadas === true ||
+        s.estado === "bloqueado" ||
+        (typeof s.pistas_operativas === "number" && s.pistas_operativas <= 0);
+      if (bloqueado && opciones.length === 0) return null;
       return { hora: s.hora, iniMin, opciones };
     })
-    .filter((s) => s.opciones.length > 0);
+    .filter((s) => s && s.opciones.length > 0);
 }
 
 function opcionMasBarata(opciones) {
