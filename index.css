@@ -961,7 +961,7 @@ img {
 .huecos-vacio a {
   color: var(--blue, #1558b0);
   font-weight: 800;
-  text-decoration: underline;
+  text-decoration: none;
 }
 
 .hueco-chip-skel {
@@ -1705,7 +1705,7 @@ img {
 
 .link-inherit:hover {
   color: var(--blue, #1558b0);
-  text-decoration: underline;
+  text-decoration: none;
 }
 
 .estado-apertura {
@@ -1863,13 +1863,14 @@ img {
 
 .landing-footer .footer-links a:hover {
   color: var(--blue, #1558b0);
-  text-decoration: underline;
+  text-decoration: none;
 }
 
 .landing-footer .footer-links a.acceso-trabajadores {
   color: var(--muted, #506273);
   font-size: 12.5px;
-  text-decoration: underline;
+  font-weight: 700;
+  text-decoration: none;
 }
 
 [data-theme="dark"] .landing-footer {
@@ -2217,7 +2218,7 @@ img {
   }
 
   .hero-bg {
-    object-position: center 26%;
+    object-position: 18% 24%;
   }
 
   .hero-overlay {

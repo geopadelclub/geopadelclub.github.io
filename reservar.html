@@ -16,6 +16,7 @@
     <meta name="color-scheme" content="light dark" />
     <meta name="geo.region" content="ES-GR" />
     <meta name="geo.placename" content="Ogíjares, Granada" />
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="Geopadel LLM Summary" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Geopadel" />
     <meta property="og:locale" content="es_ES" />
@@ -556,11 +557,66 @@
             </button>
           </div>
 
+          <div class="cl-review-card" id="bloqueResena" hidden>
+            <div class="cl-review-body" data-review-body>
+              <div class="cl-review-head">
+                <p class="cl-review-title" data-i18n="resena.titulo">
+                  ¿Nos dejas una reseña en Google?
+                </p>
+                <span class="cl-review-badge" data-i18n="resena.badge">
+                  +5 pts en el club
+                </span>
+              </div>
+              <div class="cl-review-stars" role="group" aria-label="Valorar en Google">
+                <a class="cl-review-star" href="#" target="_blank" rel="noopener noreferrer" data-review-star="5" aria-label="5 estrellas"><svg class="cl-review-star-svg" viewBox="0 0 16 16" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z"/></svg></a>
+                <a class="cl-review-star" href="#" target="_blank" rel="noopener noreferrer" data-review-star="4" aria-label="4 estrellas"><svg class="cl-review-star-svg" viewBox="0 0 16 16" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z"/></svg></a>
+                <a class="cl-review-star" href="#" target="_blank" rel="noopener noreferrer" data-review-star="3" aria-label="3 estrellas"><svg class="cl-review-star-svg" viewBox="0 0 16 16" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z"/></svg></a>
+                <a class="cl-review-star" href="#" target="_blank" rel="noopener noreferrer" data-review-star="2" aria-label="2 estrellas"><svg class="cl-review-star-svg" viewBox="0 0 16 16" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z"/></svg></a>
+                <a class="cl-review-star" href="#" target="_blank" rel="noopener noreferrer" data-review-star="1" aria-label="1 estrella"><svg class="cl-review-star-svg" viewBox="0 0 16 16" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z"/></svg></a>
+              </div>
+              <p class="cl-review-text" data-i18n="resena.texto">
+                Tu opinión ayuda a que más jugadores nos descubran. Enséñala al
+                trabajador en el club y suma +5 pts (una sola vez).
+              </p>
+              <div class="cl-ok-extras-actions">
+                <a
+                  id="btnResenaGoogle"
+                  href="#"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn-add blue"
+                  data-review-cta
+                >
+                  <i class="bi bi-google" aria-hidden="true"></i>
+                  <span data-i18n="resena.cta">Dejar reseña en Google</span>
+                </a>
+                <button
+                  type="button"
+                  id="btnResenaCerrar"
+                  class="btn-add gray"
+                  data-review-dismiss
+                >
+                  <span data-i18n="resena.ahora-no">Ahora no</span>
+                </button>
+              </div>
+            </div>
+            <div class="cl-review-thanks" data-review-thanks hidden>
+              <i class="bi bi-check-circle" aria-hidden="true"></i>
+              <div>
+                <b data-i18n="resena.graciasTitulo">¡Gracias por tu apoyo!</b>
+                <p data-i18n="resena.graciasTexto">
+                  Cuando vengas al club, enséñasela al trabajador para que
+                  valide tus +5 pts (una sola vez por cliente).
+                </p>
+              </div>
+            </div>
+          </div>
+
           <details class="cl-ok-extras">
             <summary>
               <i class="bi bi-plus-circle" aria-hidden="true"></i>
               <span data-i18n="reservar.anadirExtras"
-                >Añadir email, recordatorio o reseña</span
+                >Añadir email o recordatorio</span
               >
             </summary>
             <div class="cl-ok-extras-body">
@@ -609,38 +665,6 @@
                     >Activar recordatorio</span
                   >
                 </button>
-              </div>
-
-              <div class="cl-ok-extras-block" id="bloqueResena" hidden>
-                <p class="cl-ok-extras-title">
-                  <i class="bi bi-star" aria-hidden="true"></i>
-                  <span data-i18n="resena.titulo"
-                    >¿Te ha gustado Geopadel?</span
-                  >
-                </p>
-                <p class="cl-hint" data-i18n="resena.texto">
-                  Si al jugar has disfrutado de nuestras pistas, déjanos una
-                  reseña en Google. ¡Nos ayuda muchísimo a seguir creciendo!
-                </p>
-                <div class="cl-ok-extras-actions">
-                  <a
-                    id="btnResenaGoogle"
-                    href="#"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="btn-add blue"
-                  >
-                    <i class="bi bi-google" aria-hidden="true"></i>
-                    <span data-i18n="resena.cta">Dejar reseña en Google</span>
-                  </a>
-                  <button
-                    type="button"
-                    id="btnResenaCerrar"
-                    class="btn-add gray"
-                  >
-                    <span data-i18n="resena.ahora-no">Ahora no</span>
-                  </button>
-                </div>
               </div>
             </div>
           </details>
@@ -858,6 +882,54 @@
             </button>
           </div>
           <div id="misLista"></div>
+          <div class="cl-review-card cl-review-card--compact" id="misResenaCard" hidden>
+            <div class="cl-review-body" data-review-body>
+              <div class="cl-review-head">
+                <p class="cl-review-title" data-i18n="resena.titulo">
+                  ¿Nos dejas una reseña en Google?
+                </p>
+                <span class="cl-review-badge" data-i18n="resena.badge">
+                  +5 pts en el club
+                </span>
+              </div>
+              <div class="cl-review-stars" role="group" aria-label="Valorar en Google">
+                <a class="cl-review-star" href="#" target="_blank" rel="noopener noreferrer" data-review-star="5" aria-label="5 estrellas"><svg class="cl-review-star-svg" viewBox="0 0 16 16" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z"/></svg></a>
+                <a class="cl-review-star" href="#" target="_blank" rel="noopener noreferrer" data-review-star="4" aria-label="4 estrellas"><svg class="cl-review-star-svg" viewBox="0 0 16 16" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z"/></svg></a>
+                <a class="cl-review-star" href="#" target="_blank" rel="noopener noreferrer" data-review-star="3" aria-label="3 estrellas"><svg class="cl-review-star-svg" viewBox="0 0 16 16" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z"/></svg></a>
+                <a class="cl-review-star" href="#" target="_blank" rel="noopener noreferrer" data-review-star="2" aria-label="2 estrellas"><svg class="cl-review-star-svg" viewBox="0 0 16 16" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z"/></svg></a>
+                <a class="cl-review-star" href="#" target="_blank" rel="noopener noreferrer" data-review-star="1" aria-label="1 estrella"><svg class="cl-review-star-svg" viewBox="0 0 16 16" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z"/></svg></a>
+              </div>
+              <p class="cl-review-text" data-i18n="resena.texto">
+                Tu opinión ayuda a que más jugadores nos descubran. Enséñala al
+                trabajador en el club y suma +5 pts (una sola vez).
+              </p>
+              <div class="cl-ok-extras-actions">
+                <a
+                  href="#"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn-add blue"
+                  data-review-cta
+                >
+                  <i class="bi bi-google" aria-hidden="true"></i>
+                  <span data-i18n="resena.cta">Dejar reseña en Google</span>
+                </a>
+                <button type="button" class="btn-add gray" data-review-dismiss>
+                  <span data-i18n="resena.ahora-no">Ahora no</span>
+                </button>
+              </div>
+            </div>
+            <div class="cl-review-thanks" data-review-thanks hidden>
+              <i class="bi bi-check-circle" aria-hidden="true"></i>
+              <div>
+                <b data-i18n="resena.graciasTitulo">¡Gracias por tu apoyo!</b>
+                <p data-i18n="resena.graciasTexto">
+                  Cuando vengas al club, enséñasela al trabajador para que
+                  valide tus +5 pts (una sola vez por cliente).
+                </p>
+              </div>
+            </div>
+          </div>
           <p class="cl-privacidad">
             <button
               type="button"
@@ -1020,6 +1092,55 @@
             </button>
 
             <div id="fidResultado" class="fid-resultado" hidden aria-live="polite"></div>
+          </div>
+
+          <div class="cl-review-card cl-review-card--compact" id="fidResenaCard" hidden>
+            <div class="cl-review-body" data-review-body>
+              <div class="cl-review-head">
+                <p class="cl-review-title" data-i18n="resena.titulo">
+                  ¿Nos dejas una reseña en Google?
+                </p>
+                <span class="cl-review-badge" data-i18n="resena.badge">
+                  +5 pts en el club
+                </span>
+              </div>
+              <div class="cl-review-stars" role="group" aria-label="Valorar en Google">
+                <a class="cl-review-star" href="#" target="_blank" rel="noopener noreferrer" data-review-star="5" aria-label="5 estrellas"><svg class="cl-review-star-svg" viewBox="0 0 16 16" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z"/></svg></a>
+                <a class="cl-review-star" href="#" target="_blank" rel="noopener noreferrer" data-review-star="4" aria-label="4 estrellas"><svg class="cl-review-star-svg" viewBox="0 0 16 16" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z"/></svg></a>
+                <a class="cl-review-star" href="#" target="_blank" rel="noopener noreferrer" data-review-star="3" aria-label="3 estrellas"><svg class="cl-review-star-svg" viewBox="0 0 16 16" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z"/></svg></a>
+                <a class="cl-review-star" href="#" target="_blank" rel="noopener noreferrer" data-review-star="2" aria-label="2 estrellas"><svg class="cl-review-star-svg" viewBox="0 0 16 16" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z"/></svg></a>
+                <a class="cl-review-star" href="#" target="_blank" rel="noopener noreferrer" data-review-star="1" aria-label="1 estrella"><svg class="cl-review-star-svg" viewBox="0 0 16 16" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z"/></svg></a>
+              </div>
+              <p class="cl-review-text" data-i18n="resena.texto">
+                Tu opinión ayuda a que más jugadores nos descubran. Enséñala al
+                trabajador en el club y suma +5 pts (una sola vez).
+              </p>
+              <div class="cl-ok-extras-actions">
+                <a
+                  href="#"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn-add blue"
+                  data-review-cta
+                >
+                  <i class="bi bi-google" aria-hidden="true"></i>
+                  <span data-i18n="resena.cta">Dejar reseña en Google</span>
+                </a>
+                <button type="button" class="btn-add gray" data-review-dismiss>
+                  <span data-i18n="resena.ahora-no">Ahora no</span>
+                </button>
+              </div>
+            </div>
+            <div class="cl-review-thanks" data-review-thanks hidden>
+              <i class="bi bi-check-circle" aria-hidden="true"></i>
+              <div>
+                <b data-i18n="resena.graciasTitulo">¡Gracias por tu apoyo!</b>
+                <p data-i18n="resena.graciasTexto">
+                  Cuando vengas al club, enséñasela al trabajador para que
+                  valide tus +5 pts (una sola vez por cliente).
+                </p>
+              </div>
+            </div>
           </div>
 
           <div class="card">

@@ -941,7 +941,7 @@ async function abrirFichaCliente(c) {
 
   try {
     const hoy = fechaLocalISO();
-    const [resR, resD, resB] = await Promise.all([
+    const [resR, resD, resB, resResena] = await Promise.all([
       supabaseClient
         .from("reservas")
         .select("id, fecha, hora_inicio, duracion_min, pista, pago_estado, precio")
@@ -961,6 +961,12 @@ async function abrirFichaCliente(c) {
         .select("motivo, expira_at")
         .ilike("telefono_norm", `%${tel9}`)
         .limit(1),
+      supabaseClient
+        .rpc("gp_fid_estado_resena", { p_telefono: c.telefono })
+        .then(
+          (r) => r,
+          (e) => ({ data: null, error: e }),
+        ),
     ]);
 
     if (miReq !== _cliSheetReq) return;
@@ -1054,7 +1060,9 @@ async function abrirFichaCliente(c) {
           <p class="cli-sheet-empty">No tiene reservas futuras registradas.</p>
         </div>`;
 
-    if (body) body.innerHTML = htmlBloq + htmlDeuda + htmlRes;
+    const htmlResena = _renderCliSheetResena(resResena);
+
+    if (body) body.innerHTML = htmlBloq + htmlResena + htmlDeuda + htmlRes;
   } catch (err) {
     if (miReq !== _cliSheetReq) return;
     if (body) {
@@ -1114,9 +1122,108 @@ async function abrirFichaCliente(c) {
       } else if (modo === "borrar") {
         await cliBorrarDatos(c, act);
         cerrarFichaCliente();
+      } else if (modo === "resena") {
+        await cliValidarResena(c, act);
       }
     })();
   });
 })();
+
+function _renderCliSheetResena(resResena) {
+  const err = resResena && resResena.error;
+  const data = resResena && resResena.data;
+  if (err || !data || !data.ok) {
+    return `<div class="cli-sheet-section" id="cliSheetResenaSec">
+      <h5>Reseña en Google</h5>
+      <div class="cli-resena-box is-pending">
+        <p class="cli-sheet-empty">No disponible todavía. Activa las funciones de reseña en Supabase para sumar +5 pts desde el mostrador.</p>
+      </div>
+    </div>`;
+  }
+  if (data.validada) {
+    const fechaTxt = data.validada_at ? ` · ${esc(fechaCorta(data.validada_at))}` : "";
+    return `<div class="cli-sheet-section" id="cliSheetResenaSec">
+      <h5>Reseña en Google</h5>
+      <div class="cli-resena-box is-done">
+        <span class="cli-resena-done"><i class="bi bi-check-circle" aria-hidden="true"></i> Reseña ya validada (+5 pts)${fechaTxt}</span>
+      </div>
+    </div>`;
+  }
+  if (!esPersonal()) {
+    return `<div class="cli-sheet-section" id="cliSheetResenaSec">
+      <h5>Reseña en Google</h5>
+      <p class="cli-sheet-empty">Pendiente de validar por el personal.</p>
+    </div>`;
+  }
+  return `<div class="cli-sheet-section" id="cliSheetResenaSec">
+    <h5>Reseña en Google</h5>
+    <div class="cli-resena-box">
+      <p class="cli-resena-hint">Púlsalo solo si el cliente te enseña su reseña publicada en Google (una sola vez).</p>
+      <button type="button" class="btn-add blue cli-resena-btn" data-cli-sheet="resena">
+        <i class="bi bi-star" aria-hidden="true"></i>Validar reseña (+5 pts)
+      </button>
+    </div>
+  </div>`;
+}
+
+async function cliValidarResena(c, btn) {
+  if (!esPersonal()) {
+    return toast("No tienes permiso para validar reseñas", "err");
+  }
+  if (!c || !c.telefono) {
+    return toast("El cliente no tiene teléfono", "warn");
+  }
+  const ok = await customConfirm(
+    `¿Confirmas que «${c.nombre}» te ha enseñado su reseña publicada en Google?\n\nSe sumarán +5 puntos a su cuenta. Esta bonificación solo se puede aplicar una vez.`,
+  );
+  if (!ok) return;
+  setBusy(btn, true, CLI_SPIN + "Validando...");
+  try {
+    const { data, error } = await supabaseClient.rpc("gp_fid_validar_resena", {
+      p_telefono: c.telefono,
+    });
+    if (error) throw error;
+    if (!data || !data.ok) {
+      const code = data && data.error;
+      const msgs = {
+        ya_validada: "Este cliente ya recibió los +5 pts por reseña.",
+        sin_permiso: "No tienes permiso para validar reseñas.",
+        telefono_invalido: "El teléfono no es válido.",
+        cliente_no_encontrado: "No se encontró el cliente en el sistema.",
+      };
+      if (code === "ya_validada") {
+        const sec = $("cliSheetResenaSec");
+        if (sec) {
+          sec.outerHTML = _renderCliSheetResena({
+            data: { ok: true, validada: true, validada_at: data.validada_at || "" },
+            error: null,
+          });
+        }
+      }
+      return toast(msgs[code] || "No se pudo validar la reseña", "err");
+    }
+    const totalTxt =
+      data.puntos !== undefined && data.puntos !== null
+        ? ` (saldo: ${Number(data.puntos)} pts)`
+        : "";
+    toast(`Reseña validada: +5 pts añadidos${totalTxt}`);
+    const sec = $("cliSheetResenaSec");
+    if (sec) {
+      sec.outerHTML = _renderCliSheetResena({
+        data: {
+          ok: true,
+          validada: true,
+          validada_at: data.validada_at || new Date().toISOString(),
+        },
+        error: null,
+      });
+    }
+  } catch (err) {
+    toast("No se pudo validar la reseña: " + (err.message || err), "err");
+  } finally {
+    if (btn && btn.isConnected) setBusy(btn, false);
+  }
+}
+
 
 

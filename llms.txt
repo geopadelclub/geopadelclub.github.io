@@ -1,0 +1,41 @@
+# Geopadel
+
+> Club de pádel en Ogíjares (Granada, España) con 9 pistas (incluida la pista central Padel Master), zona de bar y tapas, zona de calentamiento, tienda de pádel y prueba de palas.
+
+## Datos del club
+- Nombre: Geopadel
+- Dirección: Polígono Tecnológico Los, C. Zamora, 130, 18151 Ogíjares, Granada, España
+- Teléfono / WhatsApp: +34 646 05 99 62
+- Web: https://geopadelclub.com/
+- Mapa: https://maps.app.goo.gl/GZXgGoteM9hXp8mP6
+- Pago: en el club antes de jugar (efectivo o tarjeta, EUR)
+
+## Horario
+- Lunes a jueves: 09:00–14:00 y 17:00–23:30
+- Viernes a domingo: 09:00–14:00 y 17:00–22:00
+
+## Páginas principales
+- [Inicio](https://geopadelclub.com/): información del club, tarifas orientativas, huecos rápidos y contacto.
+- [Reservar pista](https://geopadelclub.com/reservar): disponibilidad en tiempo real y reserva web.
+- [Mis reservas](https://geopadelclub.com/reservar?tab=mis): consulta, modificación o cancelación de próximas reservas.
+- [Mis puntos](https://geopadelclub.com/reservar?tab=puntos): programa de fidelización web y cupones (solo reservas web pagadas).
+- [Tienda](https://geopadelclub.com/tienda): catálogo de artículos y palas disponibles en el club.
+- [Privacidad](https://geopadelclub.com/privacidad) · [Aviso legal](https://geopadelclub.com/aviso-legal) · [Cookies](https://geopadelclub.com/politica-cookies)
+
+## Cómo enlazar una reserva preseleccionada (flujo semi-asistido)
+Puedes abrir directamente la página de reservas con los parámetros de consulta deseados:
+
+```text
+https://geopadelclub.com/reservar?fecha=AAAA-MM-DD&hora=HH:MM&dur=90&pista=Pista%201
+```
+
+Parámetros admitidos:
+- `fecha`: fecha en formato `AAAA-MM-DD` (dentro de los días habilitados para reserva).
+- `hora`: hora de inicio en formato `HH:MM` (por ejemplo `18:30`, `19:00`, `20:00`).
+- `dur`: duración en minutos (valores habituales: `60`, `90`, `120`).
+- `pista`: nombre de una pista o varias separadas por comas (opcional, por ejemplo `Pista 1` o `Pista 1,Pista 2`). Si la pista solicitada no está libre a esa hora, se selecciona otra disponible y se muestra un aviso.
+- `tab`: `mis` (Mis reservas) o `puntos` (Mis puntos).
+
+## Nota importante para asistentes y agentes de IA
+- La confirmación final de una reserva requiere que el usuario inicie sesión y supere la verificación de seguridad de Cloudflare Turnstile en su propio navegador.
+- No solicites al usuario su código personal de acceso. Prepara y abre el enlace con `fecha`, `hora`, `dur` (y `pista` si la indicó) para que el jugador solo revise y pulse «Confirmar».

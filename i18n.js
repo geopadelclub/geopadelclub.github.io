@@ -12,7 +12,7 @@ const I18N = {
     "nav.puntos": "Puntos",
     "nav.inicio": "Inicio",
 
-    "hero.titulo": "Tu pista de pádel en Ogíjares",
+    "hero.titulo": "Tu pista de pádel en Ogíjares, Granada",
     "hero.subtitulo":
       "Consulta disponibilidad al instante, elige tu hora y juega. El pago se realiza cómodamente en el club.",
     "hero.cta": "Reservar pista ahora",
@@ -27,7 +27,7 @@ const I18N = {
     "reservar.sesion-nota": "Tu sesión se mantendrá guardada en este dispositivo. Si usas un móvil compartido, pulsa Salir al terminar.",
     "reservar.codigo.ver": "Mostrar código",
     "reservar.codigo.ocultar": "Ocultar código",
-    "hero.meta": "9 pistas · Ogíjares, Granada · Pago en el club · Sin prepago",
+    "hero.meta": "9 pistas · A minutos de Granada capital · Pago en el club · Sin prepago",
     "qb.dia": "Día",
     "qb.duracion": "Duración",
     "qb.hoy": "Hoy",
@@ -228,7 +228,7 @@ const I18N = {
     "reservar.compartir": "Compartir",
     "reservar.otra": "Reservar otra",
     "reservar.ver-mis": "Ver mis reservas",
-    "reservar.anadirExtras": "Añadir email, recordatorio o reseña",
+    "reservar.anadirExtras": "Añadir email o recordatorio",
     "reservar.confirmacionEmailTitulo": "¿Quieres la confirmación por email?",
     "reservar.emailOpcional": "Correo electrónico",
     "reservar.emailHint": "Si no lo indicas, no se enviará ningún correo.",
@@ -319,11 +319,16 @@ const I18N = {
     "tienda.retry": "Reintentar",
     "tienda.cerrar": "Cerrar",
 
-    "resena.titulo": "¿Te ha gustado Geopadel?",
+    "resena.titulo": "¿Nos dejas una reseña en Google?",
     "resena.texto":
-      "Si al jugar has disfrutado de nuestras pistas, déjanos una reseña en Google. ¡Nos ayuda muchísimo a seguir creciendo!",
+      "Tu opinión ayuda a que más jugadores nos descubran. Enséñala al trabajador en el club y suma +5 pts (una sola vez).",
+    "resena.badge": "+5 pts en el club",
+    "resena.starsAria": "Valorar con {n} de 5 estrellas en Google",
     "resena.cta": "Dejar reseña en Google",
     "resena.ahora-no": "Ahora no",
+    "resena.graciasTitulo": "¡Gracias por tu apoyo!",
+    "resena.graciasTexto":
+      "Cuando vengas al club, enséñasela al trabajador para que valide tus +5 pts (una sola vez por cliente).",
 
     "wa.titulo": "Únete a nuestra comunidad",
     "wa.desc": "Recibe avisos de huecos libres y novedades del club.",
@@ -395,7 +400,7 @@ const I18N = {
     "nav.puntos": "Points",
     "nav.inicio": "Home",
 
-    "hero.titulo": "Your padel court in Ogíjares",
+    "hero.titulo": "Your padel court in Ogíjares, Granada",
     "hero.subtitulo":
       "Check availability instantly, pick your time and play. Payment is made at the club.",
     "hero.cta": "Book a court now",
@@ -408,7 +413,7 @@ const I18N = {
     "reservar.sesion-nota": "Your session stays saved on this device. If you're using a shared phone, tap Log out when you finish.",
     "reservar.codigo.ver": "Show code",
     "reservar.codigo.ocultar": "Hide code",
-    "hero.meta": "9 courts · Ogíjares, Granada · Pay at the club · No prepayment",
+    "hero.meta": "9 courts · Minutes from Granada city · Pay at the club · No prepayment",
     "qb.dia": "Day",
     "qb.duracion": "Duration",
     "qb.hoy": "Today",
@@ -604,7 +609,7 @@ const I18N = {
     "reservar.compartir": "Share",
     "reservar.otra": "Book another",
     "reservar.ver-mis": "View my bookings",
-    "reservar.anadirExtras": "Add email, reminder or review",
+    "reservar.anadirExtras": "Add email or reminder",
     "reservar.confirmacionEmailTitulo": "Want the confirmation by email?",
     "reservar.emailOpcional": "Email",
     "reservar.emailHint": "If you don't enter one, no email will be sent.",
@@ -694,11 +699,16 @@ const I18N = {
     "tienda.retry": "Retry",
     "tienda.cerrar": "Close",
 
-    "resena.titulo": "Did you enjoy Geopadel?",
+    "resena.titulo": "Leave us a Google review?",
     "resena.texto":
-      "If you enjoyed playing on our courts, leave us a review on Google. It helps us grow a lot!",
+      "Your review helps more players find us. Show it to our staff at the desk to earn +5 pts (once per player).",
+    "resena.badge": "+5 pts at the club",
+    "resena.starsAria": "Rate {n} out of 5 stars on Google",
     "resena.cta": "Leave a review on Google",
     "resena.ahora-no": "Not now",
+    "resena.graciasTitulo": "Thank you for your support!",
+    "resena.graciasTexto":
+      "Next time you visit the club, show it to our staff so they can validate your +5 pts (once per player).",
 
     "wa.titulo": "Join our community",
     "wa.desc": "Get notified about free slots and club news.",

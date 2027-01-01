@@ -31,6 +31,7 @@
 .legal a {
   color: var(--blue);
   font-weight: 700;
+  text-decoration: none;
 }
 .legal .upd {
   color: var(--muted);

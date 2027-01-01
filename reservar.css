@@ -430,7 +430,7 @@
   color: var(--blue);
   font: inherit;
   font-weight: 700;
-  text-decoration: underline;
+  text-decoration: none;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -494,8 +494,7 @@
 .cl-hint-info a {
   color: var(--blue);
   font-weight: 800;
-  text-decoration: underline;
-  text-underline-offset: 2px;
+  text-decoration: none;
 }
 
 .cl-hint-info a:hover {
@@ -878,6 +877,160 @@
   justify-content: center;
 }
 
+.cl-review-card {
+  margin-top: 14px;
+  padding: 16px;
+  text-align: left;
+  border-radius: var(--radius-md);
+  border: 1px solid color-mix(in srgb, #f5b301 42%, var(--border));
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, #f5b301 10%, var(--surface)) 0%,
+    var(--surface) 100%
+  );
+  box-shadow: var(--shadow-sm);
+}
+
+.cl-review-card--compact {
+  margin-top: 12px;
+  margin-bottom: 12px;
+  padding: 14px;
+}
+
+.cl-review-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cl-review-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--heading);
+  line-height: 1.25;
+}
+
+.cl-review-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: var(--radius-xs, 6px);
+  background: color-mix(in srgb, var(--green) 14%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--green) 36%, transparent);
+  color: var(--green-text, var(--green));
+  font-size: 11.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.cl-review-stars {
+  display: inline-flex;
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  gap: 4px;
+  margin: 10px 0 8px;
+}
+
+.cl-review-star {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  color: color-mix(in srgb, var(--muted) 45%, transparent);
+  font-size: 24px;
+  line-height: 1;
+  text-decoration: none;
+  transition: transform 0.14s ease, color 0.14s ease, background 0.14s ease;
+}
+
+.cl-review-star-svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+.cl-review-star:hover,
+.cl-review-star:hover ~ .cl-review-star,
+.cl-review-star:active,
+.cl-review-star:active ~ .cl-review-star,
+.cl-review-star:focus-visible,
+.cl-review-star:focus-visible ~ .cl-review-star {
+  color: #f5b301;
+}
+
+.cl-review-star:hover,
+.cl-review-star:focus-visible {
+  transform: scale(1.12);
+  background: color-mix(in srgb, #f5b301 12%, transparent);
+}
+
+.cl-review-star:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+
+.cl-review-text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.cl-review-thanks {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.cl-review-thanks i {
+  font-size: 20px;
+  color: var(--green);
+  flex: 0 0 auto;
+  margin-top: 1px;
+}
+
+.cl-review-thanks b {
+  display: block;
+  color: var(--heading);
+  font-size: 14px;
+  margin-bottom: 2px;
+}
+
+.cl-review-thanks p {
+  margin: 0;
+  color: var(--muted);
+}
+
+[data-theme="dark"] .cl-review-card {
+  border-color: color-mix(in srgb, #f5b301 38%, var(--border));
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, #f5b301 12%, var(--surface)) 0%,
+    var(--surface) 100%
+  );
+}
+
+[data-theme="dark"] .cl-review-badge {
+  color: #7ee29a;
+}
+
+@media (max-width: 480px) {
+  .cl-review-star {
+    width: 34px;
+    height: 34px;
+    font-size: 22px;
+  }
+}
+
 .cl-mis-head {
   display: flex;
   justify-content: space-between;
@@ -1004,8 +1157,8 @@
   position: fixed;
   right: 14px;
   left: auto;
-  bottom: calc(16px + env(safe-area-inset-bottom));
-  z-index: 90;
+  bottom: calc(86px + env(safe-area-inset-bottom));
+  z-index: 210;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1102,12 +1255,19 @@
   }
 }
 
+@media (min-width: 900px) {
+  .contacto-flotante {
+    bottom: calc(18px + env(safe-area-inset-bottom));
+    right: 18px;
+  }
+}
+
 @media (max-width: 600px) {
   .cl-main {
-    padding-bottom: calc(116px + env(safe-area-inset-bottom));
+    padding-bottom: calc(140px + env(safe-area-inset-bottom));
   }
   .contacto-flotante {
-    bottom: calc(14px + env(safe-area-inset-bottom));
+    bottom: calc(84px + env(safe-area-inset-bottom));
     right: 12px;
     left: auto;
     gap: 8px;

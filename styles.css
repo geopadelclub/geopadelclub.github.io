@@ -201,6 +201,10 @@ img {
   user-select: none;
 }
 
+a {
+  text-decoration: none;
+}
+
 button,
 [role="button"],
 .nav-tab,
@@ -713,6 +717,7 @@ header.app-header {
   font-size: 14px;
   line-height: 1.25;
   text-align: center;
+  text-decoration: none;
   max-width: 100%;
   display: inline-flex;
   align-items: center;
@@ -1647,7 +1652,7 @@ button i.bi::before,
 
 #gpCookieBanner a {
   color: var(--blue, #3f6fa8);
-  text-decoration: underline;
+  text-decoration: none;
   font-weight: 700;
 }
 

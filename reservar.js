@@ -635,10 +635,12 @@ function renderDuraciones() {
     setStep(1);
   }
   document.getElementById("clDur").innerHTML = durs
-    .map(
-      (d) =>
-        `<button type="button" class="cl-dur${d === sel.dur ? " active" : ""}" data-dur="${d}" aria-pressed="${d === sel.dur}">${esc(duracionTxt(d))}</button>`,
-    )
+    .map((d) => {
+      const txt = duracionTxt(d);
+      const aria =
+        _idioma === "en" ? `Duration: ${txt}` : `Duración: ${txt}`;
+      return `<button type="button" class="cl-dur${d === sel.dur ? " active" : ""}" data-dur="${d}" aria-pressed="${d === sel.dur}" aria-label="${esc(aria)}">${esc(txt)}</button>`;
+    })
     .join("");
 }
 
@@ -741,7 +743,16 @@ function renderHuecos() {
           ? `<span class="cl-slot-hh-tag">${s.op.happy_hour_tipo === "ultima" ? "ÚLTIMA PISTA" : "HAPPY HOUR"}</span>`
           : "";
 
-        return `<button type="button" class="cl-slot ${urgencia}${hhClass}${s.hora === sel.hora ? " active" : ""}" data-hora="${esc(s.hora)}" data-precio="${esc(s.op.precio)}" data-libres="${libres}" aria-pressed="${s.hora === sel.hora}">${hhIcon}${esc(s.hora)}<span>${eur(s.op.precio)}${libresTxt}</span></button>`;
+        const hhLabel = isHH
+          ? s.op.happy_hour_tipo === "ultima"
+            ? _idioma === "en"
+              ? ", last court"
+              : ", última pista"
+            : ", Happy Hour"
+          : "";
+        const ariaSlot = `${s.hora}, ${duracionTxt(sel.dur)}, ${eur(s.op.precio)}${libresTxt}${hhLabel}`;
+
+        return `<button type="button" class="cl-slot ${urgencia}${hhClass}${s.hora === sel.hora ? " active" : ""}" data-hora="${esc(s.hora)}" data-precio="${esc(s.op.precio)}" data-libres="${libres}" aria-pressed="${s.hora === sel.hora}" aria-label="${esc(ariaSlot)}">${hhIcon}${esc(s.hora)}<span>${eur(s.op.precio)}${libresTxt}</span></button>`;
       }
       return `<button type="button" class="cl-slot cl-slot-ocupado" data-espera-hora="${esc(s.hora)}" aria-label="${esc(t("reservar.waitlist.cta"))} ${esc(s.hora)}">${esc(s.hora)}<span>${t("reservar.waitlist.cta")}</span></button>`;
     })
@@ -886,7 +897,14 @@ function renderSelectorPistasStep2() {
     .map((pista) => {
       const activa = sel.pistasSeleccionadas.includes(pista);
       const icono = activa ? "bi bi-check-square-fill" : "bi bi-square";
-      return `<button type="button" class="cl-pista-btn${activa ? " active" : ""}" data-pista="${esc(pista)}" aria-pressed="${activa}">
+      const estadoTxt = activa
+        ? _idioma === "en"
+          ? "selected"
+          : "seleccionada"
+        : _idioma === "en"
+          ? "available"
+          : "disponible";
+      return `<button type="button" class="cl-pista-btn${activa ? " active" : ""}" data-pista="${esc(pista)}" aria-pressed="${activa}" aria-label="${esc(`${pista}, ${estadoTxt}`)}">
         <span class="cl-pista-name">${esc(pista)}</span>
         <i class="${icono} cl-pista-check" aria-hidden="true"></i>
       </button>`;
@@ -959,9 +977,18 @@ function renderResumenPaso2() {
       sel.numPistas = sel.pistasSeleccionadas.length;
 
       gridPistas.querySelectorAll(".cl-pista-btn").forEach((b) => {
-        const activa = sel.pistasSeleccionadas.includes(b.dataset.pista);
+        const nombrePista = b.dataset.pista || "";
+        const activa = sel.pistasSeleccionadas.includes(nombrePista);
         b.classList.toggle("active", activa);
         b.setAttribute("aria-pressed", activa ? "true" : "false");
+        const estadoTxt = activa
+          ? _idioma === "en"
+            ? "selected"
+            : "seleccionada"
+          : _idioma === "en"
+            ? "available"
+            : "disponible";
+        b.setAttribute("aria-label", `${nombrePista}, ${estadoTxt}`);
         const ic = b.querySelector(".cl-pista-check");
         if (ic) {
           ic.className = `${activa ? "bi bi-check-square-fill" : "bi bi-square"} cl-pista-check`;
@@ -1353,22 +1380,70 @@ function mostrarExito(reservas) {
   cargarHuecos();
   mostrarResena();
 }
-function mostrarResena() {
-  const bloque = document.getElementById("bloqueResena");
-  if (!bloque) return;
+let resenaValidadaServidor = false;
+
+function _obtenerUrlResena() {
   const url =
     typeof GOOGLE_REVIEW_URL !== "undefined" ? String(GOOGLE_REVIEW_URL) : "";
-  if (!url || url.includes("REEMPLAZA")) {
-    bloque.hidden = true;
+  if (!url || url.includes("REEMPLAZA")) return "";
+  return url;
+}
+
+function _resenaOcultaGlobal() {
+  if (resenaValidadaServidor) return true;
+  if (typeof fidData !== "undefined" && fidData && fidData.resena_validada) {
+    resenaValidadaServidor = true;
+    return true;
+  }
+  try {
+    if (localStorage.getItem("gp-review-dismissed")) return true;
+  } catch (e) {}
+  return false;
+}
+
+function _sincronizarEstadoResenaServidor(data) {
+  if (data && data.resena_validada) {
+    resenaValidadaServidor = true;
+    document.querySelectorAll(".cl-review-card").forEach((c) => {
+      c.hidden = true;
+    });
+  }
+}
+
+function _configurarTarjetaResena(id) {
+  const card = document.getElementById(id);
+  if (!card) return;
+  const url = _obtenerUrlResena();
+  if (!url || _resenaOcultaGlobal()) {
+    card.hidden = true;
     return;
   }
-  if (localStorage.getItem("gp-review-dismissed")) {
-    bloque.hidden = true;
-    return;
-  }
-  const btn = document.getElementById("btnResenaGoogle");
-  if (btn) btn.href = url;
-  bloque.hidden = false;
+  card.querySelectorAll("[data-review-cta], [data-review-star]").forEach((a) => {
+    a.href = url;
+  });
+  card.querySelectorAll("[data-review-star]").forEach((a) => {
+    const n = a.getAttribute("data-review-star") || "5";
+    a.setAttribute("aria-label", t("resena.starsAria", { n }));
+  });
+  const body = card.querySelector("[data-review-body]");
+  const thanks = card.querySelector("[data-review-thanks]");
+  if (body) body.hidden = false;
+  if (thanks) thanks.hidden = true;
+  card.hidden = false;
+}
+
+function mostrarResena() {
+  _configurarTarjetaResena("bloqueResena");
+}
+
+function actualizarResenaMis(data) {
+  _sincronizarEstadoResenaServidor(data);
+  _configurarTarjetaResena("misResenaCard");
+}
+
+function actualizarResenaFid(data) {
+  _sincronizarEstadoResenaServidor(data);
+  _configurarTarjetaResena("fidResenaCard");
 }
 
 async function compartir() {
@@ -1724,6 +1799,7 @@ function dibujarMisReservas(data) {
         })
         .join("")
     : `<p class="cl-empty">${t("mis-reservas.vacio")}</p>`;
+  actualizarResenaMis(data);
 }
 
 async function repetirReserva(btn) {
@@ -2095,24 +2171,33 @@ document
   .getElementById("btnEnviarEmail")
   .addEventListener("click", guardarEmail);
 document.getElementById("btnPush").addEventListener("click", suscribirPush);
-if (document.getElementById("btnResenaGoogle")) {
-  document.getElementById("btnResenaGoogle").addEventListener("click", () => {
-    try {
-      localStorage.setItem("gp-review-dismissed", "1");
-    } catch (e) {}
-    const b = document.getElementById("bloqueResena");
-    if (b) b.hidden = true;
+document.querySelectorAll(".cl-review-card").forEach((card) => {
+  card.addEventListener("click", (e) => {
+    const dismiss = e.target.closest("[data-review-dismiss]");
+    if (dismiss) {
+      try {
+        localStorage.setItem("gp-review-dismissed", "1");
+      } catch (err) {}
+      document.querySelectorAll(".cl-review-card").forEach((c) => {
+        c.hidden = true;
+      });
+      return;
+    }
+    const cta = e.target.closest("[data-review-cta], [data-review-star]");
+    if (cta) {
+      try {
+        localStorage.setItem("gp-review-dismissed", "1");
+      } catch (err) {}
+      const body = card.querySelector("[data-review-body]");
+      const thanks = card.querySelector("[data-review-thanks]");
+      if (body) body.hidden = true;
+      if (thanks) thanks.hidden = false;
+      document.querySelectorAll(".cl-review-card").forEach((c) => {
+        if (c !== card) c.hidden = true;
+      });
+    }
   });
-}
-if (document.getElementById("btnResenaCerrar")) {
-  document.getElementById("btnResenaCerrar").addEventListener("click", () => {
-    try {
-      localStorage.setItem("gp-review-dismissed", "1");
-    } catch (e) {}
-    const b = document.getElementById("bloqueResena");
-    if (b) b.hidden = true;
-  });
-}
+});
 
 document
   .getElementById("misBtnTel")
@@ -2402,6 +2487,7 @@ function cerrarSesionCliente() {
   cuenta = null;
   guardarSesionCliente(null);
   fidData = null;
+  resenaValidadaServidor = false;
   fidLoginTel = "";
   window.__misReservasCache = [];
   flujo.tel = "";
@@ -2651,6 +2737,7 @@ function renderFidelizacion(data) {
   }
 
   renderCuponesFid();
+  actualizarResenaFid(data);
 
   const movsEl = document.getElementById("fidMovsLista");
   if (movsEl) {
@@ -2995,11 +3082,45 @@ window.addEventListener("DOMContentLoaded", async () => {
     sincronizarFlujoConCuenta();
   }
   await seleccionarDia(fechaIni, true);
+  const paramPistaRaw = params.get("pista");
   if (paramHora) {
     const slot = Array.from(document.querySelectorAll(".cl-slot")).find(
       (b) => b.dataset.hora === paramHora,
     );
-    if (slot) slot.click();
+    if (slot) {
+      slot.click();
+      if (paramPistaRaw && sel.pistasDisponibles.length) {
+        const norm = (s) =>
+          String(s || "")
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .trim()
+            .toLowerCase();
+        const pedidas = paramPistaRaw
+          .split(",")
+          .map((x) => norm(x))
+          .filter(Boolean);
+        const coincidentes = sel.pistasDisponibles.filter((p) =>
+          pedidas.includes(norm(p)),
+        );
+        if (coincidentes.length) {
+          sel.pistasSeleccionadas = coincidentes;
+          sel.numPistas = coincidentes.length;
+          renderResumenPaso2();
+        } else {
+          toast(
+            _idioma === "en"
+              ? "The requested court is not available at that time. Another court was preselected."
+              : "La pista indicada no está libre a esa hora. Hemos preseleccionado otra disponible.",
+            "warn",
+          );
+        }
+      }
+      const step2 = document.getElementById("cardStep2");
+      if (step2 && !step2.hidden) {
+        step2.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
   }
   const paramTab = params.get("tab") || window.location.hash.replace("#", "");
   if (paramTab === "puntos" || paramTab === "mis") {
