@@ -756,9 +756,15 @@ function renderHuecos() {
       !diaBloqueado &&
       candidatos.length > 0 &&
       sel.fecha === fechaLocalISO();
+    const sinParaDuracion =
+      !diaBloqueado &&
+      candidatos.length === 0 &&
+      slotsDia.some((s) => !slotBloqueado(s));
     cont.innerHTML = porAntelacion
       ? `<p class="cl-empty">${t("reservar.antelacion", { min: duracionTxt(antMin()) })}${t("reservar.antelacion-llama")}</p>`
-      : `<p class="cl-empty">${t("reservar.sin-disponibilidad")}</p>`;
+      : sinParaDuracion
+        ? `<p class="cl-empty">${t("reservar.sin-disponibilidad-dur", { dur: duracionTxt(sel.dur) })}</p>`
+        : `<p class="cl-empty">${t("reservar.sin-disponibilidad")}</p>`;
     return;
   }
 
@@ -3093,7 +3099,7 @@ window.addEventListener("DOMContentLoaded", async () => {
   try {
     cache = JSON.parse(localStorage.getItem("gp_web_config"));
   } catch (e) {}
-  if (cache && Date.now() - cache.t < 36e5) {
+  if (cache && cache.v === 2 && Date.now() - cache.t < 3e5) {
     cfg = { ...cfg, ...cache.data };
   } else {
     try {
@@ -3102,7 +3108,7 @@ window.addEventListener("DOMContentLoaded", async () => {
         cfg = { ...cfg, ...data };
         localStorage.setItem(
           "gp_web_config",
-          JSON.stringify({ t: Date.now(), data }),
+          JSON.stringify({ v: 2, t: Date.now(), data }),
         );
       }
     } catch (e) {

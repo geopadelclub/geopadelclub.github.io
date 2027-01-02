@@ -1,5 +1,5 @@
 /* © Geopadel · Todos los derechos reservados. Queda prohibida la reproducción total o parcial sin autorización. */
-const VERSION = 'geopadel-db65581055';
+const VERSION = 'geopadel-05c3fe9baf';
 const BASE = [
   "./",
   "index.html",

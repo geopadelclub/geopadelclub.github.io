@@ -205,8 +205,10 @@ const I18N = {
       " Para reservar con menos antelación, llama al club.",
     "reservar.sin-disponibilidad":
       "No hay pistas disponibles para este día.",
+    "reservar.sin-disponibilidad-dur":
+      "No hay huecos de {dur} disponibles para este día. Prueba otra duración o llama al club.",
     "reservar.two-hours":
-      '<i class="bi bi-info-circle" aria-hidden="true"></i>¿Necesitas <b>2 horas o más</b> o no encuentras la <b>hora que buscas</b>? Llámanos al <a href="tel:+34646059962">646 05 99 62</a> o escríbenos por <a href="https://wa.me/34646059962?text=Hola%2C%20quiero%20reservar%202%20horas" target="_blank" rel="noopener noreferrer">WhatsApp</a>.',
+      '<i class="bi bi-info-circle" aria-hidden="true"></i><b>2 h online</b> disponibles todas las mañanas (incl. festivos) y tardes V–D (no festivos). ¿Necesitas <b>otro horario o más tiempo</b>? Llámanos al <a href="tel:+34646059962">646 05 99 62</a> o escríbenos por <a href="https://wa.me/34646059962?text=Hola%2C%20quiero%20reservar%202%20horas" target="_blank" rel="noopener noreferrer">WhatsApp</a>.',
     "reservar.penas-torneos":
       '<i class="bi bi-people" aria-hidden="true"></i>¿Quieres reservar para una <b>peña</b> o un <b>torneo</b>? Consulta con el club por <a href="https://wa.me/34646059962?text=Hola%2C%20quiero%20informaci%C3%B3n%20sobre%20pe%C3%B1as%20o%20torneos" target="_blank" rel="noopener noreferrer">WhatsApp</a> o llamando al <a href="tel:+34646059962">646 05 99 62</a>.',
     "reservar.valid-phone": "Teléfono válido",
@@ -587,8 +589,10 @@ const I18N = {
     "reservar.antelacion": "Bookings must be made at least {min} in advance.",
     "reservar.antelacion-llama": " To book with less notice, call the club.",
     "reservar.sin-disponibilidad": "No courts available for this day.",
+    "reservar.sin-disponibilidad-dur":
+      "No {dur} slots available for this day. Try another duration or call the club.",
     "reservar.two-hours":
-      '<i class="bi bi-info-circle" aria-hidden="true"></i>Need <b>2 hours or more</b> or can\'t find <b>the time you want</b>? Call us at <a href="tel:+34646059962">646 05 99 62</a> or message us on <a href="https://wa.me/34646059962?text=Hola%2C%20quiero%20reservar%202%20horas" target="_blank" rel="noopener noreferrer">WhatsApp</a>.',
+      '<i class="bi bi-info-circle" aria-hidden="true"></i><b>2 h online</b> available every morning (incl. holidays) and Fri–Sun afternoons (excl. holidays). Need <b>another time or longer</b>? Call us at <a href="tel:+34646059962">646 05 99 62</a> or message us on <a href="https://wa.me/34646059962?text=Hola%2C%20quiero%20reservar%202%20horas" target="_blank" rel="noopener noreferrer">WhatsApp</a>.',
     "reservar.penas-torneos":
       '<i class="bi bi-people" aria-hidden="true"></i>Booking for a <b>group</b> or a <b>tournament</b>? Contact the club via <a href="https://wa.me/34646059962?text=Hola%2C%20quiero%20informaci%C3%B3n%20sobre%20pe%C3%B1as%20o%20torneos" target="_blank" rel="noopener noreferrer">WhatsApp</a> or call <a href="tel:+34646059962">646 05 99 62</a>.',
     "reservar.valid-phone": "Valid phone",
